@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1088" height="315" viewBox="0 0 1088 315" role="img" aria-labelledby="title desc">
+  <title id="title">LCU circuit with an optional label measurement</title>
+  <desc id="desc">The label ancillas pass through PREPARE and UNPREPARE. They control SELECT on the system. Measuring the label after UNPREPARE and obtaining all zeros identifies the H psi over alpha system component.</desc>
+  <defs>
+    <marker id="arrowhead" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 Z" fill="#76b900"/>
+    </marker>
+  </defs>
+  <style>
+    .wire { stroke: #9ca3af; stroke-width: 1.25; }
+    .box { fill: #f1f8dc; stroke: #76b900; stroke-width: 1.25; }
+    .step { fill: #5f9600; font: 700 10px Arial, sans-serif; letter-spacing: 1px; }
+    .register { fill: #101828; font: 15px Arial, sans-serif; }
+    .gate { fill: #000000; font: 600 15px Arial, sans-serif; }
+    .note { fill: #4b5563; font: 14px Arial, sans-serif; }
+    .measure-label { fill: #4b5563; font: 700 10px Arial, sans-serif; letter-spacing: .6px; }
+    .control { fill: #76b900; }
+    .control-line { stroke: #76b900; stroke-width: 1.5; }
+    .meter { fill: #ffffff; stroke: #4b5563; stroke-width: 1.5; }
+    .meter-mark { fill: none; stroke: #4b5563; stroke-width: 1.4; }
+    .arrow { fill: none; stroke: #76b900; stroke-width: 2; marker-end: url(#arrowhead); }
+    .check { fill: #eef8d9; stroke: #76b900; stroke-width: 1.25; }
+    .check-title { fill: #4e7f00; font: 14px Arial, sans-serif; }
+    .check-text { fill: #101828; font: 15px Arial, sans-serif; }
+  </style>
+
+  <rect width="1088" height="315" fill="#ffffff"/>
+
+  <text x="22" y="77" class="register">label ancillas  |0ᵃ⟩</text>
+  <text x="22" y="177" class="register">system  |ψ⟩</text>
+  <line x1="172" y1="73" x2="924" y2="73" class="wire"/>
+  <line x1="172" y1="175" x2="924" y2="175" class="wire"/>
+  <text x="933" y="179" class="note">→</text>
+
+  <text x="231" y="38" class="step">STEP 1</text>
+  <rect x="231" y="47" width="150" height="54" rx="4" class="box"/>
+  <text x="306" y="80" text-anchor="middle" class="gate">PREPARE</text>
+  <text x="306" y="125" text-anchor="middle" class="note">create label amplitudes with</text>
+  <text x="306" y="145" text-anchor="middle" class="note">√(|hⱼ| / α)</text>
+
+  <circle cx="517" cy="75" r="6" class="control"/>
+  <line x1="517" y1="81" x2="517" y2="147" class="control-line"/>
+  <text x="442" y="138" class="step">STEP 2</text>
+  <rect x="442" y="147" width="150" height="55" rx="4" class="box"/>
+  <text x="517" y="181" text-anchor="middle" class="gate">SELECT</text>
+  <text x="517" y="226" text-anchor="middle" class="note">label chooses a Pauli word to</text>
+  <text x="517" y="247" text-anchor="middle" class="note">apply to the system</text>
+
+  <text x="683" y="38" class="step">STEP 3</text>
+  <rect x="683" y="47" width="150" height="54" rx="4" class="box"/>
+  <text x="758" y="80" text-anchor="middle" class="gate">UNPREPARE</text>
+  <text x="758" y="125" text-anchor="middle" class="note">recombine label branches into</text>
+  <text x="758" y="145" text-anchor="middle" class="note">their weighted sum</text>
+
+  <text x="858" y="39" class="measure-label">MEASURE LABEL</text>
+  <rect x="880" y="59" width="32" height="32" rx="5" class="meter"/>
+  <path d="M886 82 A10 10 0 0 1 906 82" class="meter-mark"/>
+  <line x1="896" y1="82" x2="902" y2="73" class="meter-mark"/>
+  <path d="M896 91 V222" class="arrow"/>
+
+  <rect x="643" y="232" width="428" height="70" rx="5" class="check"/>
+  <text x="662" y="257" class="check-title">Optional measurement check</text>
+  <text x="662" y="282" class="check-text">label = |0…0⟩  ·  system component = H|ψ⟩ / α</text>
+</svg>

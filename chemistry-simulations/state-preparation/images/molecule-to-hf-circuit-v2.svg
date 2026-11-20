@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="580" viewBox="0 0 1600 580" role="img" aria-labelledby="title desc">
+  <title id="title">From an H2 molecule to a Hartree-Fock preparation circuit</title>
+  <desc id="desc">A five-stage workflow: H2 molecule, electronic integrals, Jordan-Wigner qubit Hamiltonian, Hartree-Fock occupations, and a circuit with X gates on q0 and q1.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#76b900"/></marker>
+    <style>
+      .title { font-family: Arial, Helvetica, sans-serif; font-size: 32px; font-weight: 700; fill: #ffffff; }
+      .subtitle { font-family: Arial, Helvetica, sans-serif; font-size: 17px; fill: #b8b8b8; }
+      .step { font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: 700; fill: #76b900; letter-spacing: 1.5px; }
+      .heading { font-family: Arial, Helvetica, sans-serif; font-size: 21px; font-weight: 700; fill: #ffffff; }
+      .body { font-family: Arial, Helvetica, sans-serif; font-size: 16px; fill: #d7d7d7; }
+      .small { font-family: Arial, Helvetica, sans-serif; font-size: 14px; fill: #b8b8b8; }
+      .math { font-family: Georgia, 'Times New Roman', serif; font-size: 18px; font-style: italic; fill: #ffffff; }
+      .card { fill: #151515; stroke: #383838; stroke-width: 1.5; }
+      .line { stroke: #f0f0f0; stroke-width: 2; }
+      .arrowline { stroke: #76b900; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1600" height="580" fill="#080808"/>
+  <rect x="54" y="48" width="7" height="58" fill="#76b900"/>
+  <text class="title" x="82" y="76">From a molecule to a Hartree–Fock reference state</text>
+  <text class="subtitle" x="82" y="103">A classical chemistry workflow supplies the orbital occupations; Jordan–Wigner makes that occupation pattern a simple qubit circuit.</text>
+
+  <path class="arrowline" d="M332 292 H364"/>
+  <path class="arrowline" d="M631 292 H663"/>
+  <path class="arrowline" d="M930 292 H962"/>
+  <path class="arrowline" d="M1229 292 H1261"/>
+
+  <g transform="translate(64 165)">
+    <rect class="card" width="268" height="258" rx="12"/>
+    <text class="step" x="28" y="35">01 · MOLECULE</text>
+    <text class="heading" x="28" y="69">H₂ geometry and basis</text>
+    <line x1="28" y1="91" x2="240" y2="91" stroke="#343434"/>
+    <line x1="105" y1="151" x2="163" y2="151" stroke="#76b900" stroke-width="5"/>
+    <circle cx="82" cy="151" r="28" fill="#f4f4f4"/>
+    <circle cx="186" cy="151" r="28" fill="#f4f4f4"/>
+    <text x="82" y="159" text-anchor="middle" style="font-family:Arial,Helvetica,sans-serif;font-size:25px;font-weight:700;fill:#111">H</text>
+    <text x="186" y="159" text-anchor="middle" style="font-family:Arial,Helvetica,sans-serif;font-size:25px;font-weight:700;fill:#111">H</text>
+    <text class="body" x="28" y="217">Choose a geometry and</text>
+    <text class="body" x="28" y="239">one-electron orbital basis.</text>
+  </g>
+
+  <g transform="translate(363 165)">
+    <rect class="card" width="268" height="258" rx="12"/>
+    <text class="step" x="28" y="35">02 · CLASSICAL CHEMISTRY</text>
+    <text class="heading" x="28" y="69">Electronic integrals</text>
+    <line x1="28" y1="91" x2="240" y2="91" stroke="#343434"/>
+    <rect x="28" y="117" width="212" height="48" rx="6" fill="#202020"/>
+    <text class="body" x="44" y="138">one-electron</text>
+    <text class="math" x="44" y="157">hₚq = ⟨p|ĥ|q⟩</text>
+    <rect x="28" y="178" width="212" height="48" rx="6" fill="#202020"/>
+    <text class="body" x="44" y="199">two-electron</text>
+    <text class="math" x="44" y="218">⟨pq|r₁₂⁻¹|rs⟩</text>
+  </g>
+
+  <g transform="translate(662 165)">
+    <rect class="card" width="268" height="258" rx="12"/>
+    <text class="step" x="28" y="35">03 · ENCODING</text>
+    <text class="heading" x="28" y="69">Qubit Hamiltonian</text>
+    <line x1="28" y1="91" x2="240" y2="91" stroke="#343434"/>
+    <text class="body" x="28" y="130">Jordan–Wigner maps</text>
+    <text class="body" x="28" y="153">fermionic operators to</text>
+    <text class="body" x="28" y="176">Pauli strings on qubits.</text>
+    <rect x="28" y="199" width="212" height="37" rx="6" fill="#76b900"/>
+    <text x="134" y="224" text-anchor="middle" style="font-family:Georgia,'Times New Roman',serif;font-size:18px;font-style:italic;fill:#101010">H₍qubit₎ = Σⱼ cⱼPⱼ</text>
+  </g>
+
+  <g transform="translate(961 165)">
+    <rect class="card" width="268" height="258" rx="12"/>
+    <text class="step" x="28" y="35">04 · HARTREE–FOCK</text>
+    <text class="heading" x="28" y="69">Orbital occupations</text>
+    <line x1="28" y1="91" x2="240" y2="91" stroke="#343434"/>
+    <text class="small" x="28" y="119">spin orbital</text><text class="small" x="186" y="119">occupation</text>
+    <line x1="28" y1="130" x2="240" y2="130" stroke="#343434"/>
+    <text class="body" x="28" y="156">q₀   σg α</text><circle cx="220" cy="151" r="8" fill="#76b900"/>
+    <text class="body" x="28" y="181">q₁   σg β</text><circle cx="220" cy="176" r="8" fill="#76b900"/>
+    <text class="body" x="28" y="206">q₂   σu α</text><circle cx="220" cy="201" r="8" fill="#575757"/>
+    <text class="body" x="28" y="231">q₃   σu β</text><circle cx="220" cy="226" r="8" fill="#575757"/>
+  </g>
+
+  <g transform="translate(1260 165)">
+    <rect class="card" width="276" height="258" rx="12"/>
+    <text class="step" x="28" y="35">05 · PREPARE</text>
+    <text class="heading" x="28" y="69">HF circuit</text>
+    <line x1="28" y1="91" x2="248" y2="91" stroke="#343434"/>
+    <text class="small" x="28" y="119">occupied orbitals receive X</text>
+    <g class="body">
+      <text x="28" y="151">q₀</text><text x="58" y="151">|0⟩</text>
+      <text x="28" y="177">q₁</text><text x="58" y="177">|0⟩</text>
+      <text x="28" y="203">q₂</text><text x="58" y="203">|0⟩</text>
+      <text x="28" y="229">q₃</text><text x="58" y="229">|0⟩</text>
+    </g>
+    <line class="line" x1="101" y1="146" x2="242" y2="146"/>
+    <line class="line" x1="101" y1="172" x2="242" y2="172"/>
+    <line class="line" x1="101" y1="198" x2="242" y2="198"/>
+    <line class="line" x1="101" y1="224" x2="242" y2="224"/>
+    <rect x="153" y="132" width="28" height="28" rx="3" fill="#76b900"/>
+    <rect x="153" y="158" width="28" height="28" rx="3" fill="#76b900"/>
+    <text x="167" y="153" text-anchor="middle" style="font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:700;fill:#101010">X</text>
+    <text x="167" y="179" text-anchor="middle" style="font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:700;fill:#101010">X</text>
+  </g>
+
+  <line x1="64" y1="472" x2="1536" y2="472" stroke="#303030"/>
+  <text class="subtitle" x="64" y="511">The final preparation is a computational-basis state: |0, 0, 1, 1⟩₍q₃q₂q₁q₀₎.</text>
+  <text class="subtitle" x="64" y="538">The qubit ordering is a convention; retain it consistently when interpreting occupation strings and measurement results.</text>
+</svg>

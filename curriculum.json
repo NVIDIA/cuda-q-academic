@@ -1,7 +1,7 @@
 {
   "metadata": {
     "schema_version": 1,
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-11-20",
     "source_of_truth": "This file is the canonical machine-readable inventory for CUDA-Q Academic lessons, learning track membership, and live visualization-gallery widgets.",
     "lesson_policy": "Use lessons for content discovery and learning track routing. For deeper notebook detail or when updating a lesson, consult the notebook intro cell when it exists.",
     "widget_policy": "Widget metadata is sourced from visualization-gallery.html on the widgets-as-html branch because the main branch does not contain the full live gallery inventory.",
@@ -63,7 +63,10 @@
         "quantum-fourier-transform",
         "quantum-phase-estimation",
         "grovers-algorithm",
-        "shors-algorithm"
+        "shors-algorithm",
+        "hamiltonian-simulation",
+        "lcu-block-encoding",
+        "quantum-walks"
       ]
     },
     "qec-101": {
@@ -98,7 +101,9 @@
         "adapt-vqe",
         "quantum-phase-estimation",
         "krylov-subspace-diagonalization",
-        "qmmm-hybrid-simulation"
+        "qmmm-hybrid-simulation",
+        "state-preparation",
+        "double-factorization"
       ]
     },
     "applications-to-finance": {
@@ -1495,6 +1500,139 @@
       "widget_ids": [
         "ising-api-key-setup"
       ]
+    },
+    "state-preparation": {
+      "title": "State Preparation",
+      "primary_track_id": "chemistry-simulations",
+      "track_ids": [
+        "chemistry-simulations"
+      ],
+      "source_kind": "local_notebook",
+      "repo_path": "chemistry-simulations/state-preparation/lesson.ipynb",
+      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/chemistry-simulations/state-preparation/lesson.ipynb",
+      "difficulty": "advanced",
+      "prerequisites": [
+        "Python",
+        "state-vector notation",
+        "quantum gates and measurement"
+      ],
+      "keywords": [
+        "Hartree–Fock",
+        "UCCSD",
+        "VQE"
+      ],
+      "summary": "A quantum algorithm starts with a prepared state. This lesson uses molecular examples to compare simple reference states with circuits that capture more electron correlation, and to judge their usefulness with CUDA-Q.",
+      "metadata_source": "lesson.md",
+      "widget_ids": [],
+      "is_new": true,
+      "added_date": "2026-11-20"
+    },
+    "hamiltonian-simulation": {
+      "title": "Hamiltonian Evolution with Product Formulas",
+      "primary_track_id": "qis-foundational-algorithms",
+      "track_ids": [
+        "qis-foundational-algorithms"
+      ],
+      "source_kind": "local_notebook",
+      "repo_path": "qis-examples/hamiltonian-simulation/lesson.ipynb",
+      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/qis-examples/hamiltonian-simulation/lesson.ipynb",
+      "difficulty": "advanced",
+      "prerequisites": [
+        "Python",
+        "state vectors",
+        "quantum gates and measurement",
+        "matrix multiplication"
+      ],
+      "keywords": [
+        "Trotterization",
+        "product formulas",
+        "Hamiltonian evolution"
+      ],
+      "summary": "This lesson follows a prepared state through time. Using small spin models and CUDA-Q, we connect Hamiltonian evolution to measurable predictions and build approximate evolution circuits with product formulas.",
+      "metadata_source": "lesson.md",
+      "widget_ids": [],
+      "is_new": true,
+      "added_date": "2026-11-20"
+    },
+    "lcu-block-encoding": {
+      "title": "Block Encoding with Linear Combination of Unitaries",
+      "primary_track_id": "qis-foundational-algorithms",
+      "track_ids": [
+        "qis-foundational-algorithms"
+      ],
+      "source_kind": "local_notebook",
+      "repo_path": "qis-examples/lcu-block-encoding/lesson.ipynb",
+      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/qis-examples/lcu-block-encoding/lesson.ipynb",
+      "difficulty": "advanced",
+      "prerequisites": [
+        "Python",
+        "quantum circuits and measurement",
+        "Pauli words",
+        "Hermitian and unitary matrices"
+      ],
+      "keywords": [
+        "LCU",
+        "block encoding",
+        "Pauli sums"
+      ],
+      "summary": "This lesson uses a linear combination of unitaries (LCU) to embed a scaled Hamiltonian inside a larger quantum circuit. Small CUDA-Q examples show how the construction works and how its accuracy and resource requirements change.",
+      "metadata_source": "lesson.md",
+      "widget_ids": [],
+      "is_new": true,
+      "added_date": "2026-11-20"
+    },
+    "double-factorization": {
+      "title": "Double Factorization",
+      "primary_track_id": "chemistry-simulations",
+      "track_ids": [
+        "chemistry-simulations"
+      ],
+      "source_kind": "local_notebook",
+      "repo_path": "chemistry-simulations/double-factorization/lesson.ipynb",
+      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/chemistry-simulations/double-factorization/lesson.ipynb",
+      "difficulty": "advanced",
+      "prerequisites": [
+        "Python",
+        "matrix algebra",
+        "Pauli sums",
+        "LCU block encoding"
+      ],
+      "keywords": [
+        "electron-repulsion integrals",
+        "X-DF",
+        "C-DF"
+      ],
+      "summary": "Double factorization exposes structure in a molecular Hamiltonian that can make it more compact to represent and encode. This lesson uses CUDA-Q Algorithms to explore that structure, compare approximations, and connect them to LCU.",
+      "metadata_source": "lesson.md",
+      "widget_ids": [],
+      "is_new": true,
+      "added_date": "2026-11-20"
+    },
+    "quantum-walks": {
+      "title": "Quantum Walks",
+      "primary_track_id": "qis-foundational-algorithms",
+      "track_ids": [
+        "qis-foundational-algorithms"
+      ],
+      "source_kind": "local_notebook",
+      "repo_path": "qis-examples/quantum-walks/lesson.ipynb",
+      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/qis-examples/quantum-walks/lesson.ipynb",
+      "difficulty": "advanced",
+      "prerequisites": [
+        "quantum states and measurement",
+        "expectation values",
+        "LCU block encoding"
+      ],
+      "keywords": [
+        "qubitization",
+        "Chebyshev moments",
+        "quantum walks"
+      ],
+      "summary": "A block encoding gives coherent access to a Hamiltonian. This lesson turns that encoding into a quantum walk and uses the walk to obtain information about a prepared state's energy distribution.",
+      "metadata_source": "lesson.md",
+      "widget_ids": [],
+      "is_new": true,
+      "added_date": "2026-11-20"
     }
   },
   "widget_gallery_order": [
