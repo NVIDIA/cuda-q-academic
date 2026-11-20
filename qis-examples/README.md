@@ -14,10 +14,8 @@ Otherwise, explore our [Learning Pathways page](https://nvidia.github.io/cuda-q-
 
 ## CUDA-Q Algorithms lessons
 
-These lessons are authored in Markdown. Open the notebook to run and edit the examples in order. Keep the lesson folder together so the notebook can load its figures and Python helpers.
+Read each lesson in Markdown and run the linked Python scripts for its exercises.
 
-- Hamiltonian Evolution with Product Formulas · [Lesson](hamiltonian-simulation/lesson.md) · [Notebook](hamiltonian-simulation/lesson.ipynb)
-- Block Encoding with Linear Combination of Unitaries · [Lesson](lcu-block-encoding/lesson.md) · [Notebook](lcu-block-encoding/lesson.ipynb)
-- Quantum Walks · [Lesson](quantum-walks/lesson.md) · [Notebook](quantum-walks/lesson.ipynb)
-
-After editing a lesson or exercise, regenerate its notebook from the repository root with `python utilities/lesson_to_notebook.py path/to/lesson.md`.
+- [Hamiltonian Evolution with Product Formulas](hamiltonian-simulation/lesson.md)
+- [Block Encoding with Linear Combination of Unitaries](lcu-block-encoding/lesson.md)
+- [Quantum Walks](quantum-walks/lesson.md)

@@ -16,7 +16,7 @@ A block encoding gives coherent access to a Hamiltonian. This lesson turns that 
 
 **Solutions:** The [exercise scripts](exercise/) contain the worked examples.
 
-Run the notebook from this lesson folder in a CUDA-Q 0.15 environment with CUDA-Q Algorithms 0.1.0.
+Run the Python exercises in a CUDA-Q 0.15 environment with CUDA-Q Algorithms 0.1.0.
 
 ## Motivation: what can we do with an encoded Hamiltonian?
 
@@ -279,7 +279,7 @@ The remainder has nonzero labels. The zero-label part is generally unnormalized:
 >
 > Full complex amplitudes are simulator diagnostics, not direct hardware measurements. Keep the extracted columns unnormalized for this comparison.
 
-[Run example](exercise/01_walk_blocks.py)
+[Exercise script](exercise/01_walk_blocks.py)
 
 ## How can a walk help us learn properties of a Hamiltonian?
 
@@ -362,7 +362,7 @@ The energy spread describes the input state, not measurement error from taking f
 > 2. **Identify the new information.** Compare $\mu_1$ and $\mu_2$ between A and B, then compare $\mu_3$. What difference between these distributions would we miss if we stopped at the first two moments?
 > 3. **Separate Hamiltonian from input.** Without running another circuit, predict what would happen to the figure if we prepared $|000\rangle$ instead. It has energy $2.7$ for both Hamiltonians. Which energy weights, mean, and variance would change? Would skewness still be defined?
 
-[Run example](exercise/02_walk_moments.py)
+[Exercise script](exercise/02_walk_moments.py)
 
 ## Key takeaways
 

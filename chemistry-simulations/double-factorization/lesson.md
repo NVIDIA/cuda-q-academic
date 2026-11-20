@@ -23,7 +23,7 @@ the orbital and electron-interaction concepts are introduced below.
 
 **Solutions:** The [exercise scripts](exercise/) contain the worked examples.
 
-Run the notebook from this lesson folder in a CUDA-Q 0.15 environment with CUDA-Q Algorithms 0.1.0 and PySCF.
+Run the Python exercises in a CUDA-Q 0.15 environment with CUDA-Q Algorithms 0.1.0 and PySCF.
 
 ## Motivation
 
@@ -113,7 +113,7 @@ count table.</p>
 
 </div>
 
-[Run example](exercise/01_jordan_wigner_hamiltonian.py)
+[Exercise script](exercise/01_jordan_wigner_hamiltonian.py)
 
 ## What is double factorization?
 
@@ -266,7 +266,7 @@ each leaf, it prints the leaf matrix <em>L<sup>t</sup></em>, orbital rotation
 
 </div>
 
-[Run example](exercise/03_widget_api_factorization.py)
+[Exercise script](exercise/03_widget_api_factorization.py)
 
 Lesson 3 built LCU from a flat list of Pauli words. A **direct DF encoding**
 instead keeps groups of terms in their orbital frames. Inside SELECT, Givens
@@ -341,7 +341,7 @@ four-leaf budget, with full X-DF as the exact reference.</p>
 
 </div>
 
-[Run example](exercise/04_cudaq_algorithms_compression.py)
+[Exercise script](exercise/04_cudaq_algorithms_compression.py)
 
 
 C-DF fixes the leaf count and fits orbital rotations and cores to the ERIs.
@@ -413,7 +413,7 @@ FP64 and can be slow on CPU.</p>
 
 </div>
 
-[Run example](exercise/05_direct_df_vs_flat_lcu.py)
+[Exercise script](exercise/05_direct_df_vs_flat_lcu.py)
 
 ### Reducing alpha while preserving a chosen observable
 
@@ -469,7 +469,7 @@ All three numerical columns use the Hamiltonian's arbitrary energy units.</p>
 
 </div>
 
-[Run example](exercise/06_term_removal_sensitivity.py)
+[Exercise script](exercise/06_term_removal_sensitivity.py)
 
 ## Key takeaways
 

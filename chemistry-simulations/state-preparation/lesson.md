@@ -20,7 +20,7 @@ the chemistry concepts are introduced as needed.
 
 **Solutions:** The [exercise scripts](exercise/) contain the worked examples.
 
-Run the notebook from this lesson folder in a CUDA-Q 0.15 environment with CUDA-Q Algorithms 0.1.0 and PySCF.
+Run the Python exercises in a CUDA-Q 0.15 environment with CUDA-Q Algorithms 0.1.0 and PySCF.
 
 ## Motivation
 
@@ -148,7 +148,7 @@ expectation-value computation.
 
 </div>
 
-[Run example](exercise/02_hartree_fock_reference.py)
+[Exercise script](exercise/02_hartree_fock_reference.py)
 
 ## Building correlated states with quantum circuits
 
@@ -257,7 +257,7 @@ allowed correlated states, but usually add parameters and circuit cost.
 
 </div>
 
-[Run example](exercise/03_h2o_vqe_ansatz_comparison.py)
+[Exercise script](exercise/03_h2o_vqe_ansatz_comparison.py)
 
 ## VQE as a teaching example and its limits at scale
 

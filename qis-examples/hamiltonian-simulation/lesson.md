@@ -23,7 +23,7 @@ Pauli words and evolution conventions are introduced below.
 
 **GPU Required:** The dynamics exercises use the CUDA-Q Dynamics target.
 
-Run the notebook from this lesson folder in a CUDA-Q 0.15 environment with CUDA-Q Algorithms 0.1.0.
+Run the Python exercises in a CUDA-Q 0.15 environment with CUDA-Q Algorithms 0.1.0.
 
 ## Motivation
 
@@ -182,7 +182,7 @@ $e^{-iHt}$. Here we deliberately hold $H$ fixed after preparation.
 
 </div>
 
-[Run example](exercise/01_dynamics_observables.py)
+[Exercise script](exercise/01_dynamics_observables.py)
 
 This closed-system exercise uses CUDA-Q Dynamics as a direct classical
 numerical simulation: it stores and evolves the statevector rather than
@@ -341,7 +341,7 @@ increase it until the norm approaches one and the two methods agree closely.</p>
 
 </div>
 
-[Run example](exercise/02_matrix_exponential.py)
+[Exercise script](exercise/02_matrix_exponential.py)
 
 ### What changes when the Hamiltonian has more than one Pauli word?
 
@@ -393,7 +393,7 @@ full-Hamiltonian reference.</p>
 
 </div>
 
-[Run example](exercise/03_commutation_check.py)
+[Exercise script](exercise/03_commutation_check.py)
 
 
 ## Trotterization: product formulas for a Pauli sum
@@ -559,7 +559,7 @@ observable error on the displayed grid and labelled logical resource estimates.
 
 </div>
 
-[Run example](exercise/04_trotter_mechanics.py)
+[Exercise script](exercise/04_trotter_mechanics.py)
 
 ## Beyond the basic sliced formula
 
@@ -631,7 +631,7 @@ exchange model.</p>
 
 </div>
 
-[Run example](exercise/05_advanced_product_formulas.py)
+[Exercise script](exercise/05_advanced_product_formulas.py)
 
 `trotter.apply_trotter(...)` inserts a built-in product formula on a live
 register inside a larger kernel. For a Hamiltonian with no identity term, QPE

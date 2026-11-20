@@ -21,7 +21,7 @@ provided Python scripts. Block encoding and LCU are introduced here.
 
 **Solutions:** The [exercise scripts](exercise/) contain the worked examples.
 
-Run the notebook from this lesson folder in a CUDA-Q 0.15 environment with CUDA-Q Algorithms 0.1.0.
+Run the Python exercises in a CUDA-Q 0.15 environment with CUDA-Q Algorithms 0.1.0.
 
 ## Motivation
 
@@ -96,7 +96,7 @@ The exercise below will solidify this idea with a simple toy model.
 > $e^{-itH}$ with a product of individual term exponentials. See
 > [Lesson 2 on Trotter products](../hamiltonian-simulation/lesson.md).
 
-[Run example](exercise/01_hamiltonian_is_not_gate.py)
+[Exercise script](exercise/01_hamiltonian_is_not_gate.py)
 
 
 
@@ -246,7 +246,7 @@ hardware experiment instead estimates quantities from measurement statistics.
 >
 > **Answers:** Answers to these questions are printed in the script’s output.
 
-[Run example](exercise/03_lcu_algorithms.py)
+[Exercise script](exercise/03_lcu_algorithms.py)
 
 The program prints the relevant API immediately before using it. Read the
 output first, then read the matching A, B, or C section of the code to see how
@@ -294,7 +294,7 @@ the accuracy--cost trade-off visible.
 >
 > **Answers:** Answers to these questions are printed in the script’s output.
 
-[Run example](exercise/04_lcu_settings_lab.py)
+[Exercise script](exercise/04_lcu_settings_lab.py)
 
 
 

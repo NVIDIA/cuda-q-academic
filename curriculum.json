@@ -1507,9 +1507,9 @@
       "track_ids": [
         "chemistry-simulations"
       ],
-      "source_kind": "local_notebook",
-      "repo_path": "chemistry-simulations/state-preparation/lesson.ipynb",
-      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/chemistry-simulations/state-preparation/lesson.ipynb",
+      "source_kind": "local_markdown",
+      "repo_path": "chemistry-simulations/state-preparation/lesson.md",
+      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/chemistry-simulations/state-preparation/lesson.md",
       "difficulty": "advanced",
       "prerequisites": [
         "Python",
@@ -1533,9 +1533,9 @@
       "track_ids": [
         "qis-foundational-algorithms"
       ],
-      "source_kind": "local_notebook",
-      "repo_path": "qis-examples/hamiltonian-simulation/lesson.ipynb",
-      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/qis-examples/hamiltonian-simulation/lesson.ipynb",
+      "source_kind": "local_markdown",
+      "repo_path": "qis-examples/hamiltonian-simulation/lesson.md",
+      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/qis-examples/hamiltonian-simulation/lesson.md",
       "difficulty": "advanced",
       "prerequisites": [
         "Python",
@@ -1560,9 +1560,9 @@
       "track_ids": [
         "qis-foundational-algorithms"
       ],
-      "source_kind": "local_notebook",
-      "repo_path": "qis-examples/lcu-block-encoding/lesson.ipynb",
-      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/qis-examples/lcu-block-encoding/lesson.ipynb",
+      "source_kind": "local_markdown",
+      "repo_path": "qis-examples/lcu-block-encoding/lesson.md",
+      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/qis-examples/lcu-block-encoding/lesson.md",
       "difficulty": "advanced",
       "prerequisites": [
         "Python",
@@ -1587,9 +1587,9 @@
       "track_ids": [
         "chemistry-simulations"
       ],
-      "source_kind": "local_notebook",
-      "repo_path": "chemistry-simulations/double-factorization/lesson.ipynb",
-      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/chemistry-simulations/double-factorization/lesson.ipynb",
+      "source_kind": "local_markdown",
+      "repo_path": "chemistry-simulations/double-factorization/lesson.md",
+      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/chemistry-simulations/double-factorization/lesson.md",
       "difficulty": "advanced",
       "prerequisites": [
         "Python",
@@ -1614,9 +1614,9 @@
       "track_ids": [
         "qis-foundational-algorithms"
       ],
-      "source_kind": "local_notebook",
-      "repo_path": "qis-examples/quantum-walks/lesson.ipynb",
-      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/qis-examples/quantum-walks/lesson.ipynb",
+      "source_kind": "local_markdown",
+      "repo_path": "qis-examples/quantum-walks/lesson.md",
+      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/qis-examples/quantum-walks/lesson.md",
       "difficulty": "advanced",
       "prerequisites": [
         "quantum states and measurement",
