@@ -173,7 +173,10 @@ class ExamplesTest(unittest.TestCase):
         write(self.r, "widget-examples/a.py", "# pip install cudaq\nif True\n    pass\n")
         errors = check_examples(json.loads(self.read("widget-examples/manifest.json")), self.read, ["widget-examples/a.py"])
         self.assertEqual(len(errors), 1)
-        self.assertIn("invalid syntax", errors[0])
+        # Assert the parts we produce, not CPython's wording: 3.11 reports
+        # "invalid syntax" where 3.12 reports "expected ':'" for this source.
+        self.assertIn("widget-examples/a.py", errors[0])
+        self.assertIn("line 2", errors[0])
 
     def test_missing_pip_comment_caught(self):
         write(self.r, "widget-examples/a.py", "import cudaq\n")
