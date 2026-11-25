@@ -1,20 +1,3 @@
-// Post the daily live-site check result to the Slack incoming webhook.
-//
-// Reads the JUnit report Playwright already writes (test-results/junit.xml),
-// so the test jobs need no changes. Behaviour deliberately mirrors
-// ci/notify_slack.py on main, which notifies for the nightly notebook run:
-//
-//   - A *missing* report is reported, not ignored. For the scheduled widgets
-//     run that is the most important alert: the job waits for a successful
-//     GitHub Pages deployment before Playwright starts, so "the site is not
-//     deploying at all" produces no report rather than a failed test.
-//   - An unset SLACK_WEBHOOK_URL is a notice, not a failure, so the job is
-//     safe to run before the variable is configured.
-//   - Standard library only (Node 20 has global fetch); no new dependency.
-//
-// Usage: node ci/widgets/notify-slack.mjs [--on-failure]
-//   --on-failure  stay silent when everything passed.
-
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

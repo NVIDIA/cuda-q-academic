@@ -5,10 +5,6 @@ stages:
   - verify
   - notify
 
-# This pipeline is scoped to the widgets-as-html branch: merge requests that
-# target it, pushes to it, and the daily schedule that smoke-tests the
-# published site. Nothing here runs on main, whose notebook pipeline is a
-# separate .gitlab-ci.yml on that branch. See ci/README.md.
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "widgets-as-html"'
@@ -37,9 +33,7 @@ default:
     reports:
       junit: test-results/junit.xml
 
-# Unit tests plus the Playwright suite against the checkout. This is the gate
-# for merge requests; the scheduled pipeline skips it because the checkout has
-# not changed since the push that already tested it.
+# Unit tests plus the Playwright suite against the checkout.
 widgets:check:
   stage: test
   timeout: 15 minutes
@@ -54,9 +48,6 @@ widgets:check:
 # every file parses, the manifest is complete and accurate, and the code shown
 # in each widget page still matches its .py source. Python-only and stdlib-only,
 # so it runs on a small image without the Playwright toolchain or npm install.
-#
-# --skip-missing makes the job a no-op on revisions that predate
-# widget-examples/, so this can merge independently of the MR that adds it.
 widgets:examples:
   stage: test
   image: python:3.12-slim
@@ -75,17 +66,6 @@ widgets:examples:
     when: always
     expire_in: 1 week
 
-# Behavioural check: actually execute each example against CUDA-Q, so a renamed
-# or removed CUDA-Q API fails here instead of reaching learners. No example
-# calls set_target, so everything runs on the default qpp-cpu simulator and no
-# GPU runner is needed; none exceeds 8 qubits.
-#
-# One job per dependency environment, because the chemistry examples pin
-# CUDA-Q 0.15.1 and must not share an environment with the rest.
-# The environments and their package lists live in ci/widgets/run_examples.py.
-#
-# `exists:` keeps the job out of the pipeline entirely until widget-examples/
-# is on the branch, so no CUDA-Q install is paid for on revisions without it.
 widgets:examples-run:
   stage: test
   image: python:3.11-slim
@@ -96,10 +76,6 @@ widgets:examples-run:
     matrix:
       - EXAMPLE_ENV: [general, qec, chemistry]
   rules:
-    # Runs on schedules too, unlike the other test jobs. Most of the examples
-    # float on unpinned `cudaq`, so a breaking change upstream arrives without
-    # any commit here; only a scheduled run catches that within a day instead
-    # of whenever someone next touches the branch.
     - exists:
         - widget-examples/manifest.json
   script:
@@ -126,10 +102,7 @@ widgets:verify-live:
   script:
     - npm run test:live
 
-# Daily scheduled smoke test of the deployed site. Unlike the push job this
-# does not pin a commit: it takes whatever github-pages currently serves, so a
-# site that rots after the last push (a broken asset, a reverted deployment)
-# is still caught. Configure in CI/CD -> Schedules on widgets-as-html.
+# Daily scheduled smoke test of the deployed site.
 widgets:verify-live-scheduled:
   stage: verify
   timeout: 20 minutes
@@ -138,14 +111,6 @@ widgets:verify-live-scheduled:
   script:
     - npm run test:live:latest
 
-# Posts the daily result to the same Slack channel as the nightly notebook run,
-# reusing the existing SLACK_WEBHOOK_URL variable. Scheduled runs only, so
-# merge requests and pushes stay silent.
-#
-# `when: always` because the interesting case is the live check *failing*; the
-# notifier reads the JUnit report, and treats a missing report (the job died,
-# or GitHub Pages never published) as an alert rather than silence.
-# allow_failure keeps a Slack outage from failing the pipeline.
 notify:slack:scheduled:
   stage: notify
   image: node:20-slim
@@ -155,8 +120,6 @@ notify:slack:scheduled:
   needs:
     - job: widgets:verify-live-scheduled
       artifacts: true
-    # optional: widget-examples/ is not on the branch yet, so this job may not
-    # exist in the pipeline. Without `optional` that would be a config error.
     - job: widgets:examples-run
       artifacts: true
       optional: true
