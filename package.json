@@ -10,7 +10,9 @@
     "test": "node --test tests/unit.test.mjs && playwright test",
     "test:unit": "node --test tests/unit.test.mjs",
     "test:widgets": "playwright test",
-    "test:live": "node ci/widgets/wait-for-deployment.mjs && WIDGETS_LIVE=1 playwright test"
+    "test:live": "node ci/widgets/wait-for-deployment.mjs && WIDGETS_LIVE=1 playwright test",
+    "test:live:latest": "node ci/widgets/wait-for-deployment.mjs --latest && WIDGETS_LIVE=1 playwright test",
+    "test:examples": "python3 ci/widgets/check_examples.py --skip-missing && python3 tests/test_check_examples.py && python3 tests/test_run_examples.py"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1"

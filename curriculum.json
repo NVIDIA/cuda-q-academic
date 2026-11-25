@@ -1525,11 +1525,17 @@
     "error-digitization-explorer",
     "cudaq-logical-layers",
     "cudaq-logical-rotation-synthesis",
+    "elevator-code",
+    "neutral-atom-error-lab",
     "qaoa-max-cut-explorer",
     "qaoa-optimization-landscape",
     "choosing-the-next-operator-adapt-qaoa",
     "adapt-qaoa-vs-standard-qaoa",
     "bits-vs-qubits-vertex-coloring",
+    "route-explorer",
+    "drone-delivery-optimizer",
+    "qsvm",
+    "pagerank",
     "ising-api-key-setup",
     "time-of-flight",
     "resonator-spectroscopy",
@@ -2342,8 +2348,8 @@
       "gallery_section": "calibration",
       "coming_soon": false,
       "live_url": "https://nvidia.github.io/cuda-q-academic/interactive_widgets/t1-energy-lifetime.html",
-      "source_url": "interactive_widgets/t1-energy-lifetime.html",
-      "source_repo_path": null,
+      "source_url": "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/t1-energy-lifetime.html",
+      "source_repo_path": "interactive_widgets/t1-energy-lifetime.html",
       "related_content": [
         "Calibration"
       ],
@@ -2556,6 +2562,131 @@
         "surface code",
         "fault tolerance",
         "resource estimation"
+      ],
+      "metadata_source": "visualization-gallery.html (widgets-as-html branch)"
+    },
+    "elevator-code": {
+      "title": "Elevator Code Syndrome Extraction",
+      "gallery_section": "domain-specific",
+      "live_url": "https://nvidia.github.io/cuda-q-academic/interactive_widgets/elevator-code-widget.html",
+      "source_url": "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/elevator-code-widget.html",
+      "source_repo_path": "interactive_widgets/elevator-code-widget.html",
+      "related_content": [],
+      "related_track_ids": [
+        "qec-101"
+      ],
+      "summary": "Move a reusable logical ancilla through a column of logical data qubits to extract Hamming bit-flip syndromes using transversal CNOT gates.",
+      "keywords": [
+        "elevator code",
+        "syndrome extraction",
+        "logical ancilla",
+        "Hamming code",
+        "transversal CNOT",
+        "quantum error correction"
+      ],
+      "metadata_source": "visualization-gallery.html (widgets-as-html branch)"
+    },
+    "drone-delivery-optimizer": {
+      "title": "TSP: Classical & Quantum Tactics",
+      "gallery_section": "domain-specific",
+      "live_url": "https://nvidia.github.io/cuda-q-academic/interactive_widgets/drone-delivery-optimizer.html",
+      "source_url": "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/drone-delivery-optimizer.html",
+      "source_repo_path": "interactive_widgets/drone-delivery-optimizer.html",
+      "related_content": [],
+      "related_track_ids": [
+        "qaoa-for-max-cut"
+      ],
+      "summary": "Through a Traveling Salesperson problem, learn about optimization patterns—warm starts, parallel starts, and related ideas—that arise in both classical solvers and quantum approaches such as QAOA.",
+      "keywords": [
+        "traveling salesperson",
+        "TSP",
+        "optimization",
+        "warm start",
+        "QAOA",
+        "heuristics"
+      ],
+      "metadata_source": "visualization-gallery.html (widgets-as-html branch)"
+    },
+    "neutral-atom-error-lab": {
+      "title": "Neutral Atom Leakage and Loss Errors",
+      "gallery_section": "domain-specific",
+      "live_url": "https://nvidia.github.io/cuda-q-academic/interactive_widgets/neutral-atom-error-lab.html",
+      "source_url": "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/neutral-atom-error-lab.html",
+      "source_repo_path": "interactive_widgets/neutral-atom-error-lab.html",
+      "related_content": [],
+      "related_track_ids": [
+        "qec-101"
+      ],
+      "summary": "Learn how neutral-atom leakage and loss errors manifest during operations, and what readout can and cannot detect.",
+      "keywords": [
+        "neutral atom",
+        "leakage",
+        "atom loss",
+        "readout",
+        "error models",
+        "quantum error correction"
+      ],
+      "metadata_source": "visualization-gallery.html (widgets-as-html branch)"
+    },
+    "route-explorer": {
+      "title": "Route Explorer",
+      "gallery_section": "domain-specific",
+      "live_url": "https://nvidia.github.io/cuda-q-academic/interactive_widgets/route-explorer.html",
+      "source_url": "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/route-explorer.html",
+      "source_repo_path": "interactive_widgets/route-explorer.html",
+      "related_content": [],
+      "related_track_ids": [
+        "qaoa-for-max-cut"
+      ],
+      "summary": "For the Traveling Salesperson Problem, enumerate every tour as you add stops and watch the number of possible routes multiply out of reach — intuition for why exhaustive search fails at modest sizes.",
+      "keywords": [
+        "traveling salesperson",
+        "TSP",
+        "combinatorial explosion",
+        "exhaustive search",
+        "optimization"
+      ],
+      "metadata_source": "visualization-gallery.html (widgets-as-html branch)"
+    },
+    "qsvm": {
+      "title": "QSVM Explorer",
+      "gallery_section": "domain-specific",
+      "live_url": "https://nvidia.github.io/cuda-q-academic/quantum-machine-learning-and-data-analysis/interactive_widget/qsvm.html",
+      "source_url": "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/quantum-machine-learning-and-data-analysis/interactive_widget/qsvm.html",
+      "source_repo_path": "quantum-machine-learning-and-data-analysis/interactive_widget/qsvm.html",
+      "related_content": [],
+      "related_track_ids": [
+        "quantum-machine-learning-and-data-analysis"
+      ],
+      "summary": "Explore a quantum support-vector machine decision boundary, its margin, and the training points that become support vectors.",
+      "keywords": [
+        "QSVM",
+        "support vector machine",
+        "decision boundary",
+        "margin",
+        "kernel methods",
+        "quantum machine learning"
+      ],
+      "metadata_source": "visualization-gallery.html (widgets-as-html branch)"
+    },
+    "pagerank": {
+      "title": "Quantum PageRank",
+      "gallery_section": "domain-specific",
+      "live_url": "https://nvidia.github.io/cuda-q-academic/quantum-machine-learning-and-data-analysis/interactive_widget/pagerank.html",
+      "source_url": "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/quantum-machine-learning-and-data-analysis/interactive_widget/pagerank.html",
+      "source_repo_path": "quantum-machine-learning-and-data-analysis/interactive_widget/pagerank.html",
+      "related_content": [],
+      "related_track_ids": [
+        "quantum-machine-learning-and-data-analysis"
+      ],
+      "summary": "Build a PageRank transition matrix, vary the teleportation probability, and inspect convergence across the graph.",
+      "keywords": [
+        "PageRank",
+        "transition matrix",
+        "teleportation probability",
+        "convergence",
+        "graphs",
+        "quantum machine learning"
       ],
       "metadata_source": "visualization-gallery.html (widgets-as-html branch)"
     }
