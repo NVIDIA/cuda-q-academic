@@ -1,0 +1,1 @@
+Compare the T1 lifetimes in these two figures. Return ONLY three short sentences, under 65 words total: (1) Figure A: approximate T1 in microseconds, estimated from the decay above its nonzero baseline; (2) Figure B: the printed T1 and uncertainty in microseconds; (3) which T1 is larger. Do not include reasoning, intermediate analysis, headings, lists, JSON, or a preamble.

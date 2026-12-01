@@ -1,0 +1,21 @@
+{
+  "benchmark_sha256": "eddc4188ca34d0a86d4e5c9f3760e7a6d109f9238b8d7f606b424d038f484c8f",
+  "cases": {
+    "qaoa_depth15": {
+      "exact_energy": -5.797,
+      "initial_parameters_sha256": "66f5085d19cdf8016eb6a1eb4e89d8341b3bf665fad5b827736b2d7c81d772a2",
+      "max_calls": 300,
+      "time_budget_seconds": 120,
+      "optimizer_seed": 12029,
+      "energy_delta_tolerance": 1e-6,
+      "energy_delta_patience": 3,
+      "minimum_accepted_iterations": 5,
+      "energy_tie_tolerance": 1e-6
+    }
+  },
+  "circuit_call_definition": "one invocation of cudaq.observe at one 30-parameter depth-15 QAOA vector",
+  "reference_method": "exact brute-force weighted Max-Cut over all 64 bitstrings; diagnostic only",
+  "scoring_method": "lowest energy observed within 300 counted calls; energies within 1e-6 prefer convergence or early completion, then lower elapsed time",
+  "target": "nvidia",
+  "target_option": "fp64"
+}

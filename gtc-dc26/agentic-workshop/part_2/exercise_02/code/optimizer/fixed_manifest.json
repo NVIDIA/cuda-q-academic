@@ -1,0 +1,23 @@
+{
+  "files": {
+    ".gitignore": "599e8d09a18b6bac6f70ed12bf96f67e49c4d992ee2601bc173d92fbcb64b11d",
+    "AGENTS.md": "78882fbf6ab12fe3ea733c07f96793aa505b95b9009febc4eaf1a300f6149fef",
+    "DESIGN.md": "caf4fdd4ffb409cbff1a7b5edb0972c2e399fd1758c486bc556eed45753d5c35",
+    "LAUNCH_PROMPT.md": "64a29caeb3ef2810b975ba06e0f5477a80d27c7acf9862b95a8df0cf1d6a51ce",
+    "README.md": "3b3119076e479a4f52aa7ca72fc8c7a25cc991aae960eed94e40acdc5c59c0f2",
+    "STUDY_STATE.md": "f7c58f77858ef4535406b02c3c2ba3b9d761bfb027a7f72a06a7c06f99053d45",
+    "TWO_AGENT_PROTOCOL_DRAFT.md": "b42dc5d60ffe8ee20eefa99fa90734bf871aceb0690ddaeffb5fc978721c261e",
+    "benchmark.py": "35b7c69743ff2da00c547c9cf89f319f3390544467f52485c981ce4d7dce0d07",
+    "build_demo_widget.py": "727c634bcce7b1d7f1ef57b9234746b7b69568a722fd5306c008a35dcaabf184",
+    "evaluate.py": "8abc066f6258e610eaf19558a475006199443292f058f39f612f562aa3912a57",
+    "initial_optimizer.py": "85852592980bc1517a6614405f7550ee96586c2490caca8bbf04e5f0db0ea01e",
+    "integrity.py": "343517ec896b31475b2b33fac4426dde70bd39a41ef891ff5d210682017db5f9",
+    "plot_results.py": "6b7aa06dbae4214c9c3cd57b6b135440fce763472558e81b0c0a950112a922a5",
+    "program.md": "ec2d281023f258b5dbd92fe27864c5f00329b3bd2ab36324f279d81f858d102e",
+    "reference.json": "97e6ad3192e68da653bd8c54d6275d8656081d1747e61fa4c75e59534afd6e3c",
+    "run_round.py": "ac390b0e63730b700efcc9b186f387e1df15a7f78cc9b9999944d30e9533f09f",
+    "summarize_results.py": "c7c665b83baf7893d4e530d8bf053be1a0b7c7c3bd9694d66d616f235ba81b49",
+    "verify_study.py": "5e446856b21410e96ac2716f47fd2a20f185037a3522cd97663cfde2d01d7972"
+  },
+  "sha256_format": "lowercase hexadecimal digest of exact file bytes"
+}
