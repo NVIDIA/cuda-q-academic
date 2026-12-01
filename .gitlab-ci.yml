@@ -3,11 +3,13 @@ image: mcr.microsoft.com/playwright:v1.64.1-noble
 stages:
   - test
   - verify
+  - notify
 
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "widgets-as-html"'
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "widgets-as-html"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == "widgets-as-html"'
 
 variables:
   npm_config_cache: "$CI_PROJECT_DIR/.npm"
@@ -31,12 +33,65 @@ default:
     reports:
       junit: test-results/junit.xml
 
+# Unit tests plus the Playwright suite against the checkout.
 widgets:check:
   stage: test
   timeout: 15 minutes
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
+    - when: on_success
   script:
     - npm test
 
+# Static checks for the standalone CUDA-Q examples in widget-examples/:
+# every file parses, the manifest is complete and accurate, and the code shown
+# in each widget page still matches its .py source. Python-only and stdlib-only,
+# so it runs on a small image without the Playwright toolchain or npm install.
+widgets:examples:
+  stage: test
+  image: python:3.12-slim
+  timeout: 5 minutes
+  before_script: []
+  cache: []
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
+    - when: on_success
+  script:
+    - python3 tests/test_check_examples.py
+    - python3 tests/test_run_examples.py
+    - python3 ci/widgets/check_examples.py --skip-missing
+  artifacts:
+    when: always
+    expire_in: 1 week
+
+widgets:examples-run:
+  stage: test
+  image: python:3.11-slim
+  timeout: 45 minutes
+  before_script: []
+  cache: []
+  parallel:
+    matrix:
+      - EXAMPLE_ENV: [general, qec, chemistry]
+  rules:
+    - exists:
+        - widget-examples/manifest.json
+  script:
+    - python3 -m pip install --upgrade pip
+    - python3 -m pip install --no-cache-dir $(python3 ci/widgets/run_examples.py --requirements "$EXAMPLE_ENV")
+    - python3 ci/widgets/run_examples.py --group "$EXAMPLE_ENV"
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      # A job-level artifacts block replaces the default one entirely, so the
+      # path has to be restated here or the Slack notifier gets nothing.
+      - test-results/
+
+# Push verification: wait for GitHub Pages to publish this exact commit, then
+# run the live smoke subset against the public site.
 widgets:verify-live:
   stage: verify
   timeout: 20 minutes
@@ -46,3 +101,32 @@ widgets:verify-live:
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "widgets-as-html"'
   script:
     - npm run test:live
+
+# Daily scheduled smoke test of the deployed site.
+widgets:verify-live-scheduled:
+  stage: verify
+  timeout: 20 minutes
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == "widgets-as-html"'
+  script:
+    - npm run test:live:latest
+
+notify:slack:scheduled:
+  stage: notify
+  image: node:20-slim
+  timeout: 5 minutes
+  before_script: []
+  cache: []
+  needs:
+    - job: widgets:verify-live-scheduled
+      artifacts: true
+    - job: widgets:examples-run
+      artifacts: true
+      optional: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == "widgets-as-html"'
+      when: always
+  allow_failure: true
+  artifacts: {}
+  script:
+    - node ci/widgets/notify-slack.mjs

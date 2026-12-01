@@ -8,7 +8,13 @@ import {
   htmlFiles,
   sitePath,
   validateCatalog,
+  validateCurriculum,
+  validateGalleryParity,
 } from '../ci/widgets/site.mjs';
+
+function countComingSoon(catalog) {
+  return Object.values(catalog.widgets).filter(widget => widget.coming_soon === true).length;
+}
 
 const live = process.env.WIDGETS_LIVE === '1';
 const LIVE_PAGES = [
@@ -85,6 +91,12 @@ test.describe('widget pages', () => {
       const catalog = JSON.parse(readFileSync(join(ROOT, 'curriculum.json'), 'utf8'));
       const paths = validateCatalog(catalog);
       expect(paths.length).toBeGreaterThan(0);
+      // Catalog-internal consistency: tracks, lessons, gallery order, and the
+      // Python example manifest when it is present on the branch.
+      expect(validateCurriculum(catalog).length).toBe(paths.length + countComingSoon(catalog));
+      // And the reverse direction: nothing published in the gallery may be
+      // missing from the catalog.
+      validateGalleryParity(catalog, readFileSync(join(ROOT, 'visualization-gallery.html'), 'utf8'));
     });
 
     test('production URLs are served from the local checkout', async ({ page }) => {
