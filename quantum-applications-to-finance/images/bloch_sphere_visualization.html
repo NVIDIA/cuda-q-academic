@@ -126,9 +126,14 @@
             margin-top: 4px;
         }
         .rotation-playback { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-        .rotation-playback button { min-width: 44px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--nvidia-accent); border-radius: 6px; background: var(--nvidia-dark); color: var(--nvidia-light); font: inherit; cursor: pointer; }
+        .rotation-playback button, .rotation-trail-controls button { min-width: 44px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--nvidia-accent); border-radius: 6px; background: var(--nvidia-dark); color: var(--nvidia-light); font: inherit; cursor: pointer; }
         .rotation-playback #rotation-play { background: var(--nvidia-green); color: #000; font-weight: 600; }
-        .rotation-playback button:focus-visible { outline: 3px solid var(--nvidia-green); outline-offset: 2px; }
+        .rotation-playback button:focus-visible, .rotation-trail-controls :is(button, input):focus-visible { outline: 3px solid var(--nvidia-green); outline-offset: 2px; }
+        .rotation-trail-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; width: 100%; }
+        .rotation-trail-controls label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+        .rotation-trail-controls input { width: 20px; height: 20px; accent-color: var(--nvidia-green); }
+        .rotation-trail-controls button:disabled { opacity: 0.5; cursor: default; }
+        #rotation-trail-help { color: var(--nvidia-gray); font-size: 0.85rem; line-height: 1.5; }
         #rotation-status { margin: 12px 0 0; line-height: 1.5; color: var(--nvidia-light); }
         .circuit-gate-box.circuit-gate-active { stroke: #FFFFFF; stroke-width: 3; }
         .widget-footer { margin-top: 32px; border-top: 1px solid var(--nvidia-accent); padding-top: 16px; text-align: center; }
@@ -230,6 +235,7 @@
                 <li>Choose <strong>Radians</strong> or <strong>Degrees</strong>, then type rotation angles for R<sub>x</sub>, R<sub>y</sub>, and R<sub>z</sub> into the input fields (0 &ndash; 2&pi; radians, or 0 &ndash; 360&deg;). Use <strong>Tab</strong> to move between fields.</li>
                 <li>Watch the circuit diagram and the Bloch sphere update in real time as you type.</li>
                 <li>Choose <strong>Play</strong> to start at |0⟩ and watch R<sub>x</sub>, R<sub>y</sub>, then R<sub>z</sub> in order. Choose <strong>Pause</strong> to stop at an intermediate point, or <strong>Step</strong> to apply one complete rotation at a time. The current gate has a white outline.</li>
+                <li>Turn on <strong>Show trail</strong> to keep the path of the rotations on the sphere. <strong>Clear trail</strong> removes the path without changing the state.</li>
                 <li><strong>Reset to |0⟩</strong> clears all three angles. Changing an angle shows the complete circuit's output again. Rotation order matters: try swapping the <code>ry</code> and <code>rz</code> lines in the CUDA-Q example below.</li>
                 <li><strong>Bloch sphere:</strong> Click or <strong>Tab</strong> to focus the sphere window; then drag to rotate the view, or use <strong>Arrow keys</strong> to rotate. A green outline shows when the sphere has keyboard focus.</li>
             </ol>
@@ -286,6 +292,11 @@
                  <div class="flex flex-col items-center space-y-2">
                     <h2 class="bloch-panel-title">Bloch sphere</h2>
                     <div id="bloch-sphere-container" class="w-full h-[32rem] rounded-lg overflow-hidden p-0" tabindex="0" role="img" aria-label="Bloch sphere: 3D view of the qubit state. Use arrow keys to rotate when focused."></div>
+                    <div class="rotation-trail-controls" role="group" aria-label="Rotation trail">
+                        <label for="show-rotation-trail"><input id="show-rotation-trail" type="checkbox" aria-describedby="rotation-trail-help">Show trail</label>
+                        <button type="button" id="clear-rotation-trail" disabled>Clear trail</button>
+                    </div>
+                    <p id="rotation-trail-help">The trail follows R<sub>x</sub> → R<sub>y</sub> → R<sub>z</sub> during Play or Step. Changing an angle or replaying the circuit starts a new trail.</p>
                 </div>
             </div>
 
@@ -530,7 +541,7 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
             onWindowResize();
             window.addEventListener('resize', onWindowResize);
 
-            return { scene, camera, renderer, controls, vectorGeom, onWindowResize };
+            return { scene, camera, renderer, controls, vectorGeom, stateGroup: group, onWindowResize };
         }
 
         function updateVectorPosition(vector, coords) {
@@ -580,6 +591,28 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
         let announcedGate = -1;
         let stageElapsed = 0;
         const gateNames = ['Rx', 'Ry', 'Rz'];
+
+        // Keep the trail in the same coordinate frame as the state vector.
+        const showTrail = document.getElementById('show-rotation-trail');
+        const clearTrailButton = document.getElementById('clear-rotation-trail');
+        const MAX_TRAIL_POINTS = 1200;
+        const TRAIL_ANGLE_STEP = 0.04;
+        const trailPoints = [];
+        // Small cylinders keep the path visible on high-density phone screens.
+        const trailGeometry = new THREE.CylinderGeometry(0.009, 0.009, 1, 6);
+        const trailLine = new THREE.InstancedMesh(trailGeometry, new THREE.MeshBasicMaterial({ color: 0xb388ff }), MAX_TRAIL_POINTS - 1);
+        trailLine.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        trailLine.count = 0;
+        trailLine.frustumCulled = false;
+        trailLine.scale.setScalar(1.006);
+        trailLine.visible = false;
+        blochSphereViz.stateGroup.add(trailLine);
+        const segmentDirection = new THREE.Vector3();
+        const segmentMidpoint = new THREE.Vector3();
+        const segmentScale = new THREE.Vector3();
+        const segmentRotation = new THREE.Quaternion();
+        const segmentMatrix = new THREE.Matrix4();
+        const cylinderAxis = new THREE.Vector3(0, 1, 0);
 
         // --- Angle units (radians / degrees) ---
         const UNITS = {
@@ -636,27 +669,72 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
             progress = 3;
             stageElapsed = 0;
             renderProgress(progress);
+            clearTrail();
             rotationStatus.textContent = 'Complete circuit: Rx → Ry → Rz. Play or Step starts again from |0⟩.';
         }
 
-        function renderProgress(value) {
-            const shown_x = clampAngle(inputX.value);
-            const shown_y = clampAngle(inputY.value);
-            const shown_z = clampAngle(inputZ.value);
-            const theta_x = toRadians(shown_x);
-            const theta_y = toRadians(shown_y);
-            const theta_z = toRadians(shown_z);
+        function stateAtProgress(value) {
+            const theta_x = toRadians(clampAngle(inputX.value));
+            const theta_y = toRadians(clampAngle(inputY.value));
+            const theta_z = toRadians(clampAngle(inputZ.value));
 
             const initialState = { alpha: complex(1, 0), beta: complex(0, 0) };
             const fraction = index => Math.max(0, Math.min(1, value - index));
             const stateAfterRx = applyRx(theta_x * fraction(0), initialState);
             const stateAfterRy = applyRy(theta_y * fraction(1), stateAfterRx);
-            const finalState = applyRz(theta_z * fraction(2), stateAfterRy);
+            return applyRz(theta_z * fraction(2), stateAfterRy);
+        }
 
-            const blochCoords = stateToBloch(finalState);
+        function renderProgress(value) {
+            const blochCoords = stateToBloch(stateAtProgress(value));
             updateVectorPosition(blochSphereViz.vectorGeom, blochCoords);
             const activeGate = value >= 3 ? (playing ? 2 : -1) : Math.floor(value);
-            updateCircuitDiagram(shown_x, shown_y, shown_z, activeGate);
+            const angles = [inputX, inputY, inputZ].map(el => clampAngle(el.value));
+            updateCircuitDiagram(...angles, activeGate);
+        }
+
+        function appendTrailPoint(value) {
+            const { theta, phi } = stateToBloch(stateAtProgress(value));
+            const point = [Math.sin(theta) * Math.cos(phi), Math.sin(theta) * Math.sin(phi), Math.cos(theta)];
+            const last = trailPoints[trailPoints.length - 1];
+            if (!last || Math.hypot(...point.map((v, i) => v - last[i])) > 1e-8) trailPoints.push(point);
+        }
+
+        function updateTrailGeometry() {
+            if (trailPoints.length > MAX_TRAIL_POINTS) trailPoints.splice(0, trailPoints.length - MAX_TRAIL_POINTS);
+            for (let i = 1; i < trailPoints.length; i++) {
+                const start = trailPoints[i - 1], end = trailPoints[i];
+                segmentDirection.set(end[0] - start[0], end[1] - start[1], end[2] - start[2]);
+                const length = segmentDirection.length();
+                segmentRotation.setFromUnitVectors(cylinderAxis, segmentDirection.normalize());
+                segmentMidpoint.set((start[0] + end[0]) / 2, (start[1] + end[1]) / 2, (start[2] + end[2]) / 2);
+                segmentScale.set(1, length, 1);
+                segmentMatrix.compose(segmentMidpoint, segmentRotation, segmentScale);
+                trailLine.setMatrixAt(i - 1, segmentMatrix);
+            }
+            trailLine.count = Math.max(0, trailPoints.length - 1);
+            trailLine.instanceMatrix.needsUpdate = true;
+            trailLine.visible = showTrail.checked && trailPoints.length > 1;
+        }
+
+        function clearTrail() {
+            trailPoints.length = 0;
+            if (showTrail.checked) appendTrailPoint(progress);
+            updateTrailGeometry();
+        }
+
+        function traceProgress(from, to) {
+            if (!showTrail.checked || to <= from) return;
+            const angles = [inputX, inputY, inputZ].map(el => toRadians(clampAngle(el.value)));
+            // Split at each gate boundary so Step and slow frames follow the actual rotations.
+            for (let start = from; start < to;) {
+                const gate = Math.floor(start);
+                const end = Math.min(to, gate + 1);
+                const steps = Math.max(1, Math.ceil(angles[gate] * (end - start) / TRAIL_ANGLE_STEP));
+                for (let i = 1; i <= steps; i++) appendTrailPoint(start + (end - start) * i / steps);
+                start = end;
+            }
+            updateTrailGeometry();
         }
 
         function announceProgress() {
@@ -678,6 +756,7 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
                 progress = 0;
                 stageElapsed = 0;
                 announcedGate = -1;
+                clearTrail();
             }
             playing = true;
             lastFrame = null;
@@ -692,8 +771,14 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
             playButton.textContent = 'Play';
             lastFrame = null;
             stageElapsed = 0;
-            progress = progress >= 3 ? 1 : Math.min(3, Math.floor(progress) + 1);
+            if (progress >= 3) {
+                progress = 0;
+                clearTrail();
+            }
+            const previousProgress = progress;
+            progress = Math.min(3, Math.floor(progress) + 1);
             playButton.textContent = progress < 3 ? 'Resume' : 'Play';
+            traceProgress(previousProgress, progress);
             renderProgress(progress);
             rotationStatus.textContent = `After ${gateNames[progress - 1]} (${progress} of 3). ${progress === 3 ? 'Circuit complete.' : 'Choose Step for the next rotation.'}`;
             // Keep the gate that just completed visibly marked while stepping.
@@ -709,6 +794,7 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
             progress = 0;
             [inputX, inputY, inputZ].forEach(el => { el.value = '0'; });
             renderProgress(0);
+            clearTrail();
             updateCircuitDiagram(0, 0, 0);
             rotationStatus.textContent = 'Reset to |0⟩. All rotation angles are zero.';
         }
@@ -717,6 +803,7 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
             requestAnimationFrame(animate);
             if (playing && !document.hidden) {
                 const elapsed = lastFrame === null ? 0 : Math.min(timestamp - lastFrame, 100);
+                const previousProgress = progress;
                 if (reducedMotion.matches) {
                     // Show discrete gate outputs, without sweeping the sphere.
                     stageElapsed += elapsed;
@@ -727,6 +814,7 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
                 } else {
                     progress = Math.min(3, progress + elapsed / 1200);
                 }
+                traceProgress(previousProgress, progress);
                 renderProgress(progress);
                 announceProgress();
                 if (progress >= 3) {
@@ -750,6 +838,14 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
         playButton.addEventListener('click', playRotations);
         document.getElementById('rotation-step').addEventListener('click', stepRotation);
         document.getElementById('rotation-reset').addEventListener('click', resetRotations);
+        showTrail.addEventListener('change', () => {
+            clearTrailButton.disabled = !showTrail.checked;
+            clearTrail();
+        });
+        clearTrailButton.addEventListener('click', () => {
+            clearTrail();
+            document.getElementById('status-announce').textContent = 'Trail cleared. The qubit state is unchanged.';
+        });
 
         // Bloch sphere: arrow-key rotation when container is focused
         const blochContainer = document.getElementById('bloch-sphere-container');

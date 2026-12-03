@@ -1034,25 +1034,25 @@ input[type=range]::-moz-range-thumb {
         <svg class="chip-svg" viewBox="0 0 420 180" role="group" aria-labelledby="chip-legend">
           <line class="chip-link" x1="90" y1="90" x2="210" y2="90"></line>
           <line class="chip-link" x1="210" y1="90" x2="330" y2="90"></line>
-          <g class="qubit-node" id="node-A" role="button" tabindex="0" aria-pressed="false" data-qubit="A" aria-label="Qubit Q0, T1 not yet measured">
+          <g class="qubit-node" id="node-A" role="button" tabindex="0" aria-pressed="false" data-qubit="A" aria-label="Qubit q0, T1 not yet measured">
             <circle class="qubit-hit" cx="90" cy="90" r="38"></circle>
             <circle class="qubit-ring" cx="90" cy="90" r="44"></circle>
             <circle class="qubit-focus" cx="90" cy="90" r="51"></circle>
-            <text class="qubit-id" x="90" y="84">Q0</text>
+            <text class="qubit-id" x="90" y="84">q0</text>
             <text class="qubit-t1" x="90" y="104">T₁ ?</text>
           </g>
-          <g class="qubit-node" id="node-B" role="button" tabindex="0" aria-pressed="false" data-qubit="B" aria-label="Qubit Q1, T1 not yet measured">
+          <g class="qubit-node" id="node-B" role="button" tabindex="0" aria-pressed="false" data-qubit="B" aria-label="Qubit q1, T1 not yet measured">
             <circle class="qubit-hit" cx="210" cy="90" r="38"></circle>
             <circle class="qubit-ring" cx="210" cy="90" r="44"></circle>
             <circle class="qubit-focus" cx="210" cy="90" r="51"></circle>
-            <text class="qubit-id" x="210" y="84">Q1</text>
+            <text class="qubit-id" x="210" y="84">q1</text>
             <text class="qubit-t1" x="210" y="104">T₁ ?</text>
           </g>
-          <g class="qubit-node" id="node-C" role="button" tabindex="0" aria-pressed="false" data-qubit="C" aria-label="Qubit Q2, T1 not yet measured">
+          <g class="qubit-node" id="node-C" role="button" tabindex="0" aria-pressed="false" data-qubit="C" aria-label="Qubit q2, T1 not yet measured">
             <circle class="qubit-hit" cx="330" cy="90" r="38"></circle>
             <circle class="qubit-ring" cx="330" cy="90" r="44"></circle>
             <circle class="qubit-focus" cx="330" cy="90" r="51"></circle>
-            <text class="qubit-id" x="330" y="84">Q2</text>
+            <text class="qubit-id" x="330" y="84">q2</text>
             <text class="qubit-t1" x="330" y="104">T₁ ?</text>
           </g>
         </svg>
@@ -1220,9 +1220,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const QUBITS = {
-  A: { id: 'Q0', t1: 20, label: 'short' },
-  B: { id: 'Q1', t1: 80, label: 'typical' },
-  C: { id: 'Q2', t1: 200, label: 'long' }
+  A: { id: 'q0', t1: 20, label: 'short' },
+  B: { id: 'q1', t1: 80, label: 'typical' },
+  C: { id: 'q2', t1: 200, label: 'long' }
 };
 const QUBIT_ORDER = ['A', 'B', 'C'];
 const T_DEFAULT = 40;

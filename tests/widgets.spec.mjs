@@ -144,4 +144,30 @@ test.describe('widget pages', () => {
     await expect(page.locator('#preview-modal')).not.toHaveClass(/open/);
     await expect(page.locator('#preview-frame')).toHaveAttribute('src', '');
   });
+
+  test('Hello World drags gates and copied gates onto the circuit', async ({ page }) => {
+    test.skip(live, 'This regression checks the local checkout.');
+    await openPage(page, 'quick-start-to-quantum/interactive_widget/cudaq-hello-world.html');
+    await page.selectOption('#qubit-select', '2');
+    await page.getByRole('button', { name: 'Clear Circuit', exact: true }).click();
+
+    const circuitSvg = page.locator('#circuit-svg');
+    await page.locator('[data-type="h"]').dragTo(circuitSvg, {
+      targetPosition: { x: 160, y: 400 / 3 },
+    });
+    await expect(page.locator('.gate-group')).toHaveCount(1);
+    await page.locator('.gate-group').first().click();
+    await page.locator('#btn-popup-copy').click();
+    await expect(page.locator('#btn-paste')).toBeEnabled();
+    await page.locator('#btn-paste').dragTo(circuitSvg, {
+      targetPosition: { x: 220, y: 800 / 3 },
+    });
+
+    await expect(page.locator('.gate-group')).toHaveCount(2);
+    expect(await page.evaluate(() => circuit.map(op => [op.gate, op.target])))
+      .toEqual([['h', 0], ['h', 1]]);
+    await expect.poll(async () =>
+      ((await page.locator('#code-kernel').innerText()).match(/\bh\(/g) || []).length
+    ).toBe(2);
+  });
 });

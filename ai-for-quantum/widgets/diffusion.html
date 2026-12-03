@@ -256,6 +256,12 @@
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
 </style>
+    <style id="widget-reset-styles">
+        .widget-reset-controls { margin: 0 0 16px; }
+        button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
+        button.widget-reset:hover { background: #3a3a3a; }
+        button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
+    </style>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -272,6 +278,7 @@
             </ol>
             <p><strong>Keyboard:</strong> <span class="kbd">Enter</span>/<span class="kbd">Space</span> to activate buttons. <span class="kbd">ESC</span> to stop or reset if applicable.</p>
         </details>
+<div class="widget-reset-controls"><button type="button" class="widget-reset" id="widget-reset">Reset</button></div>
         <div id="status-announce" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
 
     <section id="forward-process">
@@ -541,6 +548,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }, delay);
     }
 
+    function resetDiffusion() {
+        clearInterval(generationInterval);
+        generationInterval = null;
+        generateBtn.disabled = false;
+        noiseSlider.value = 0;
+        updateCorruptedImage();
+        document.querySelectorAll('canvas[id^="canvas-generated-"]').forEach(canvas => {
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#111';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        });
+        generationStatus.textContent = '';
+    }
+    document.getElementById('widget-reset').addEventListener('click', resetDiffusion);
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); resetDiffusion(); } });
     noiseSlider.addEventListener('input', updateCorruptedImage);
     generateBtn.addEventListener('click', generateImages);
 

@@ -657,7 +657,7 @@ See the License for the specific language governing permissions and limitations 
                 </div>
 
                 <div class="svg-container" tabindex="-1" aria-label="Quantum Circuit Container">
-                    <svg id="circuit-svg" role="img" aria-labelledby="circuit-title circuit-desc" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropOnSvg(event)" onclick="bgClick(event)">
+                    <svg id="circuit-svg" role="img" aria-labelledby="circuit-title circuit-desc" onclick="bgClick(event)">
                         <title id="circuit-title">Quantum Circuit Visualization</title>
                         <desc id="circuit-desc">Visual representation of the quantum circuit. Gates are placed on horizontal qubit lines.</desc>
                         <line id="drop-indicator" x1="0" y1="0" x2="0" y2="400"></line>
@@ -797,6 +797,9 @@ See the License for the specific language governing permissions and limitations 
 
     const MAX_GATES_PER_QUBIT = 10;
     const svg = document.getElementById('circuit-svg');
+    svg.addEventListener('dragover', dragOver);
+    svg.addEventListener('dragleave', dragLeave);
+    svg.addEventListener('drop', dropOnSvg);
     const indicator = document.getElementById('drop-indicator');
     const popup = document.getElementById('action-popup');
     const ghost = document.getElementById('ghost-gate');
@@ -1059,8 +1062,8 @@ See the License for the specific language governing permissions and limitations 
         container.addEventListener('focusout', (e) => {
             const popup = document.getElementById('action-popup');
             // If focus moves to something that is NOT the container and NOT the popup
-            if ( !(e.relatedTarget && container.contains(e.relatedTarget)) && 
-                 !(e.relatedTarget && popup.contains(e.relatedTarget)) ) {
+            if (e.relatedTarget && !container.contains(e.relatedTarget) &&
+                !popup.contains(e.relatedTarget)) {
                 clearGateSelection();
             }
         });

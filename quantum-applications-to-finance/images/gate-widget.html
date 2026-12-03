@@ -481,15 +481,16 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
             const GATE_WIDTH = 44;
             const GATE_HEIGHT = 36;
             const GATE_SPACING = 15;
-            // Updated start position for gates
-            const START_X = 60;
+            const START_X = 72;
 
             const totalWidth = START_X + sequence.length * (GATE_WIDTH + GATE_SPACING) + 40;
-            svg.setAttribute('width', String(Math.max(svgContainer.clientWidth, totalWidth)));
+            const padding = getComputedStyle(svgContainer);
+            const availableWidth = Math.max(0, svgContainer.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight));
+            svg.setAttribute('width', String(Math.max(availableWidth, totalWidth)));
 
             const line = document.createElementNS(svgNS, 'line');
-            // Updated line start position to create space for the |0> label
-            line.setAttribute('x1', '40');
+            // Leave space between the initial-state label and the wire.
+            line.setAttribute('x1', '48');
             line.setAttribute('y1', '30');
             line.setAttribute('x2', String(totalWidth - 10));
             line.setAttribute('y2', '30');
@@ -498,8 +499,7 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
             svg.appendChild(line);
 
             const initialText = document.createElementNS(svgNS, 'text');
-            // Updated text position to be before the line starts
-            initialText.setAttribute('x', '20');
+            initialText.setAttribute('x', '24');
             initialText.setAttribute('y', '35');
             initialText.setAttribute('fill', '#E0E0E0');
             initialText.setAttribute('font-family', 'Inter, sans-serif');

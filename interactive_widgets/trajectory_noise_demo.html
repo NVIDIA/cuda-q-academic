@@ -479,6 +479,12 @@
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
     </style>
+    <style id="widget-reset-styles">
+        .widget-reset-controls { margin: 0 0 16px; }
+        button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
+        button.widget-reset:hover { background: #3a3a3a; }
+        button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
+    </style>
 </head>
 <body>
 
@@ -502,6 +508,7 @@
             </ol>
             <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> to move between slider and buttons. <span class="kbd">ESC</span> — reset. <span class="kbd">Enter</span> or <span class="kbd">Space</span> — activate focused button. <span class="kbd">←</span>/<span class="kbd">→</span> to move between No Error / Error buttons. Arrow keys adjust the slider when it is focused.</p>
         </details>
+<div class="widget-reset-controls"><button type="button" class="widget-reset" id="widget-reset">Reset</button></div>
 
         <!-- ARIA Live Region for Screen Readers -->
         <div id="status-announce" role="status" aria-live="polite" class="sr-only"></div>
@@ -762,14 +769,14 @@ result = ptsbe.sample(
                 const a1 = (b1 === q1State);
                 const err1 = b1 === 1;
                 html += `<li class='${a1 ? 'active' : ''}'>`;
-                html += `<div class='node${err1 ? ' node-error' : ''}'>Q1=${b1}</div><ul>`;
+                html += `<div class='node${err1 ? ' node-error' : ''}'>q1=${b1}</div><ul>`;
 
                 // Level 2 (Qubit 2)
                 for (let b2 of [0, 1]) {
                     const a2 = a1 && (b2 === q2State);
                     const err2 = b2 === 1;
                     html += `<li class='${a2 ? 'active' : ''}'>`;
-                    html += `<div class='node${err2 ? ' node-error' : ''}'>Q2=${b2}</div><ul>`;
+                    html += `<div class='node${err2 ? ' node-error' : ''}'>q2=${b2}</div><ul>`;
 
                     // Level 3 (Qubit 3) & Leaves
                     for (let b3 of [0, 1]) {
@@ -846,5 +853,8 @@ result = ptsbe.sample(
                 new MutationObserver(keep).observe(sec, { subtree: true, attributes: true, attributeFilter: ['tabindex'] }));
         })();
     </script>
+<script>
+document.getElementById('widget-reset').addEventListener('click', resetSimulation);
+</script>
 </body>
 </html>
