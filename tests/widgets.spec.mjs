@@ -151,6 +151,11 @@ test.describe('widget pages', () => {
     await page.selectOption('#qubit-select', '2');
     await page.getByRole('button', { name: 'Clear Circuit', exact: true }).click();
 
+    await page.locator('[data-type="x"]').hover();
+    await expect(page.locator('#matrix-tooltip .tt-description'))
+      .toHaveText('Flips the bit: swaps |0⟩ and |1⟩.');
+    await expect(page.locator('#matrix-tooltip .tt-matrix > span')).toHaveCount(4);
+
     const circuitSvg = page.locator('#circuit-svg');
     await page.locator('[data-type="h"]').dragTo(circuitSvg, {
       targetPosition: { x: 160, y: 400 / 3 },

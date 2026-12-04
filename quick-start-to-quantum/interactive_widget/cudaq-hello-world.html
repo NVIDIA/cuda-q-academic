@@ -324,6 +324,7 @@ See the License for the specific language governing permissions and limitations 
         #matrix-tooltip { font-family: inherit !important; font-size: 13px; padding: 10px 12px; }
         #matrix-tooltip .tt-title { text-align: center; font-weight: 700; font-size: 12px; letter-spacing: 0.5px; color: #aaa; margin-bottom: 6px; }
         #matrix-tooltip .tt-body { display: flex; align-items: center; justify-content: center; gap: 6px; font-variant-numeric: tabular-nums; }
+        #matrix-tooltip .tt-description { max-width: 280px; margin: 0 0 8px; white-space: normal; line-height: 1.4; }
         #matrix-tooltip .tt-matrix { position: relative; display: inline-grid; grid-template-columns: auto auto; column-gap: 16px; row-gap: 4px; padding: 3px 10px; text-align: center; }
         #matrix-tooltip .tt-matrix::before, #matrix-tooltip .tt-matrix::after { content: ""; position: absolute; top: 0; bottom: 0; width: 5px; border: 1.5px solid currentColor; }
         #matrix-tooltip .tt-matrix::before { left: 0; border-right: none; }
@@ -1039,6 +1040,22 @@ See the License for the specific language governing permissions and limitations 
         'ry': '[[cos(θ/2), -sin(θ/2)], [sin(θ/2), cos(θ/2)]]', 'rz': '[[e^(-iλ/2), 0], [0, e^(iλ/2)]]',
         'u3': '[[cos(θ/2), -e^(iλ)sin(θ/2)], [e^(iϕ)sin(θ/2), e^(i(ϕ+λ))cos(θ/2)]]', 'cx': '4x4 CNOT (Control-X)', 'cz': '4x4 CZ (Control-Z)', 'swap': '4x4 SWAP'
     };
+    const GATE_DESCRIPTIONS = {
+        'h': 'Creates an equal superposition from |0⟩ or |1⟩.',
+        'x': 'Flips the bit: swaps |0⟩ and |1⟩.',
+        'y': 'Combines a bit flip and a phase flip.',
+        'z': 'Changes the sign of the |1⟩ part, leaving |0⟩ unchanged.',
+        's': 'Adds a 90° phase shift to the |1⟩ part of the state.',
+        't': 'Adds a 45° phase shift to the |1⟩ part of the state.',
+        'cx': 'Flips the target qubit when the control is |1⟩.',
+        'cz': 'Changes the sign of the |11⟩ part of the two-qubit state.',
+        'swap': 'Exchanges the states of two qubits.',
+        'rx': 'Rotates the state around the Bloch sphere’s x-axis by the chosen angle.',
+        'ry': 'Rotates the state around the Bloch sphere’s y-axis by the chosen angle.',
+        'rz': 'Rotates the state around the Bloch sphere’s z-axis by the chosen angle.',
+        'u3': 'Uses three angles to define a general one-qubit gate.',
+        'custom': 'Applies the one-qubit operation defined by your matrix.'
+    };
 
     // --- NEW HELPER: Centralized selection clearing ---
     function clearGateSelection() {
@@ -1054,6 +1071,21 @@ See the License for the specific language governing permissions and limitations 
             btn.addEventListener('touchstart', handleTouchStart, {passive: false});
             btn.addEventListener('touchmove', handleTouchMove, {passive: false});
             btn.addEventListener('touchend', handleTouchEnd);
+            const type = btn.dataset.type;
+            if (GATE_DESCRIPTIONS[type]) {
+                btn.addEventListener('focus', event => {
+                    showTooltip(event, type);
+                    btn.setAttribute('aria-describedby', 'matrix-tooltip');
+                });
+                btn.addEventListener('blur', () => {
+                    hideTooltip();
+                    btn.removeAttribute('aria-describedby');
+                });
+                if (type === 'custom') {
+                    btn.addEventListener('mouseenter', event => showTooltip(event, type));
+                    btn.addEventListener('mouseleave', hideTooltip);
+                }
+            }
         });
         
         const container = document.querySelector('.svg-container');
@@ -1263,7 +1295,9 @@ See the License for the specific language governing permissions and limitations 
     }
 
     function showTooltip(e, type) {
-        const raw = GATE_MATRICES[type]; if(!raw) return;
+        const raw = GATE_MATRICES[type] || '';
+        const description = GATE_DESCRIPTIONS[type];
+        if (!raw && !description) return;
         let html = '';
         if (raw.includes('[[')) {
             let prefix = raw.split('[[')[0].trim();
@@ -1277,9 +1311,12 @@ See the License for the specific language governing permissions and limitations 
             [r1[0], r1[1], r2[0], r2[1]].forEach(v => { html += `<span>${prettyMath(v)}</span>`; });
             html += `</span></div>`;
         } else html = `<div class="tt-title">${type.toUpperCase()} gate</div><div class="tt-body">${raw}</div>`;
+        const titleEnd = html.indexOf('</div>') + 6;
+        html = html.slice(0, titleEnd) + `<p class="tt-description">${description}</p>` + html.slice(titleEnd);
         tooltip.innerHTML = html; tooltip.style.display = 'block';
         const rect = e.target.getBoundingClientRect();
-        tooltip.style.left = (rect.left + window.scrollX - 20) + 'px';
+        tooltip.style.left = Math.max(window.scrollX + 8,
+            Math.min(rect.left + window.scrollX - 20, window.scrollX + window.innerWidth - tooltip.offsetWidth - 8)) + 'px';
         tooltip.style.top = (rect.bottom + window.scrollY + 5) + 'px';
     }
     
