@@ -175,4 +175,70 @@ test.describe('widget pages', () => {
       ((await page.locator('#code-kernel').innerText()).match(/\bh\(/g) || []).length
     ).toBe(2);
   });
+
+  test('Quantum Gate trail follows rotations and respects Clear, Backstep, and Reset', async ({ page }) => {
+    test.skip(live, 'This regression checks the local checkout.');
+    const path = 'quantum-applications-to-finance/images/gate-widget.html';
+    const source = readFileSync(join(ROOT, path), 'utf8');
+    // Expose read-only geometry in the test response, not in the delivered widget.
+    await page.route(`**/${path}`, route => route.fulfill({
+      contentType: 'text/html',
+      body: source.replace('// --- Initial Call ---', `
+        window.gateTrailSnapshot = () => ({
+          points: trailPoints.map(point => point.toArray()),
+          segments: trailLine.count,
+          visible: trailLine.visible,
+          circuit: circuitSequence.slice(),
+          direction: new THREE.Vector3(0, 0, 1).applyQuaternion(blochSphereViz.vectorGeom.quaternion).toArray()
+        });
+        // --- Initial Call ---`),
+    }));
+    await openPage(page, path);
+    const snapshot = () => page.evaluate(() => window.gateTrailSnapshot());
+    const closeTo = (actual, expected) => actual.forEach((value, index) =>
+      expect(value).toBeCloseTo(expected[index], 7));
+    const toggle = page.getByRole('checkbox', { name: 'Show trail', exact: true });
+    const clear = page.getByRole('button', { name: 'Clear trail', exact: true });
+    await expect(toggle).not.toBeChecked();
+    await expect(clear).toBeDisabled();
+    await toggle.check();
+    await page.locator('#gate-h').click();
+    let state = await snapshot();
+    closeTo(state.direction, [1, 0, 0]);
+    for (const point of state.points) {
+      expect(Math.hypot(...point)).toBeCloseTo(1, 10);
+      expect((point[0] + point[2]) / Math.SQRT2).toBeCloseTo(1 / Math.SQRT2, 7);
+    }
+    const hCount = state.points.length;
+    await page.locator('#gate-t').click();
+    state = await snapshot();
+    closeTo(state.direction, [Math.SQRT1_2, Math.SQRT1_2, 0]);
+    for (const point of state.points.slice(hCount - 1)) expect(point[2]).toBeCloseTo(0, 7);
+    await page.locator('#backstep-btn').click();
+    expect((await snapshot()).points).toHaveLength(hCount);
+    await clear.click();
+    state = await snapshot();
+    expect(state.circuit).toEqual(['H']);
+    closeTo(state.direction, [1, 0, 0]);
+    expect(state.segments).toBe(0);
+    await page.locator('#gate-s').click();
+    closeTo((await snapshot()).direction, [0, 1, 0]);
+    await page.locator('#backstep-btn').click();
+    expect((await snapshot()).segments).toBe(0);
+    await page.locator('#reset-btn').click();
+    state = await snapshot();
+    expect(state.circuit).toEqual([]);
+    expect(state.visible).toBe(false);
+    closeTo(state.direction, [0, 0, 1]);
+    await page.locator('#gate-x').evaluate(button => {
+      for (let index = 0; index < 20; index++) button.click();
+    });
+    state = await snapshot();
+    expect(state.points).toHaveLength(1200);
+    expect(state.segments).toBe(1199);
+    closeTo(state.direction, [0, 0, 1]);
+    await toggle.uncheck();
+    expect((await snapshot()).segments).toBe(0);
+    await expect(clear).toBeDisabled();
+  });
 });
