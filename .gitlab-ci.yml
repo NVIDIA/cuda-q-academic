@@ -498,6 +498,8 @@ test:notebooks:markdown:
     OPENBLAS_NUM_THREADS: "1"
   script:
     - python utilities/lesson_to_notebook.py --execute-built
+    - find lesson-artifacts -name lesson.executed.ipynb -exec
+        jupyter nbconvert --to html --output lesson {} +
   artifacts:
     name: "markdown-lessons-executed-$CI_COMMIT_SHORT_SHA"
     when: always
