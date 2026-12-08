@@ -365,4 +365,4 @@ State preparation is part of an algorithm's cost and credibility argument. A
 useful candidate balances physical structure, target overlap, circuit
 complexity, and parameter-search effort. Once the input state is fixed, how
 accurately can a circuit implement the evolution $e^{-iHt}$ needed for simulation
-or controlled evolution in QPE? [Hamiltonian Evolution with Product Formulas](../../qis-examples/hamiltonian-simulation/lesson.md) explores this question.
+or controlled evolution in QPE? [Hamiltonian Simulation with Product Formulas](../../qis-examples/hamiltonian-simulation/lesson.md) explores this question.

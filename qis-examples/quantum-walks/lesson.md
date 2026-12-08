@@ -43,7 +43,7 @@ Having a circuit that contains $H/\alpha$ is a starting point. Depending on the 
 | Estimate individual energies, such as a molecule's lowest energy. | **Quantum phase estimation** uses controlled repetitions of a walk to estimate an energy-dependent phase and convert it into an energy. Which energies can be observed depends on the prepared state's overlap with the corresponding energy states. [Electronic-spectrum example](https://arxiv.org/abs/1805.03662). |
 | Characterize the energy content of a trial state. | **Energy moments**, averages of powers or polynomials of $H$, describe features such as mean energy and spread. Walk measurements supply polynomial moments; **quantum Lanczos methods** use related data to build a smaller classical energy-estimation problem. [Lanczos example](https://arxiv.org/abs/2208.00567). |
 | Retain selected energy components when preparing a state. | **Quantum singular value transformation (QSVT)** combines walks with chosen phases to create a polynomial filter: different energies receive different amplitude factors. |
-| Predict how a quantum system evolves. | **Hamiltonian simulation** can combine walks and chosen phases to approximate the physical evolution $e^{-iHt}$, giving another route to the dynamics introduced in [Hamiltonian Evolution with Product Formulas](../hamiltonian-simulation/lesson.md). [Qubitization construction](https://quantum-journal.org/papers/q-2019-07-12-163/). |
+| Predict how a quantum system evolves. | **Hamiltonian simulation** can combine walks and chosen phases to approximate the physical evolution $e^{-iHt}$, giving another route to the dynamics introduced in [Hamiltonian Simulation with Product Formulas](../hamiltonian-simulation/lesson.md). [Qubitization construction](https://quantum-journal.org/papers/q-2019-07-12-163/). |
 
 The common opportunity is to turn access to the encoded matrix into repeatable, energy-dependent interference. This lesson develops that construction and demonstrates how measurements reveal selected features of the prepared state's energy distribution, including its mean, variance, and skewness.
 
@@ -69,7 +69,7 @@ H=0.50I+0.75X-0.25Y+1.00Z,
 \qquad \alpha=2.50.
 $$
 
-Many quantum algorithms make useful information accessible by repeating an operation. In [Hamiltonian Evolution with Product Formulas](../hamiltonian-simulation/lesson.md), Trotterization builds longer evolution by repeating a short evolution step; quantum phase estimation uses controlled powers of a unitary to reveal its eigenphases. Here, we will develop a way to repeat operations built from our encoding so that the output contains polynomials involving powers of $H$.
+Many quantum algorithms make useful information accessible by repeating an operation. In [Hamiltonian Simulation with Product Formulas](../hamiltonian-simulation/lesson.md), Trotterization builds longer evolution by repeating a short evolution step; quantum phase estimation uses controlled powers of a unitary to reveal its eigenphases. Here, we will develop a way to repeat operations built from our encoding so that the output contains polynomials involving powers of $H$.
 
 <!-- notebook: prose -->
 

@@ -1,6 +1,6 @@
 <!-- notebook: prose -->
 
-# Hamiltonian Evolution with Product Formulas
+# Hamiltonian Simulation with Product Formulas
 
 A Hamiltonian describes the energy of a quantum system, including the interactions among its parts. Given an initial state, how can we predict how that state changes over time? In this lesson, you’ll explore two ways to simulate the evolution governed by the Hamiltonian.
 

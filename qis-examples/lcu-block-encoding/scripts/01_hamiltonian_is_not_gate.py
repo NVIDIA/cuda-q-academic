@@ -96,7 +96,7 @@ def main() -> None:
     print("   Here, Z0 and Z1 each fail to commute with X0 X1. This causes")
     print("   Trotter approximation error when replacing exp(-itH) with")
     print("   a product of individual term exponentials.")
-    print("   Hamiltonian Evolution with Product Formulas (from the repository root):\n"
+    print("   Hamiltonian Simulation with Product Formulas (from the repository root):\n"
           "   qis-examples/hamiltonian-simulation/lesson.md")
 
 

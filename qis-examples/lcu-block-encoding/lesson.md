@@ -18,7 +18,7 @@ A *block encoding* gives a quantum circuit a way to use that sum. You’ll add e
 **Prerequisites:**
 
 - Basic Python and familiarity with quantum circuits, measurement, and Pauli operations.
-- Familiarity with Hamiltonians and the distinction between Hermitian and unitary matrices. For an example of how a Hamiltonian governs a system’s dynamics, see [Hamiltonian Evolution with Product Formulas](../hamiltonian-simulation/lesson.md).
+- Familiarity with Hamiltonians and the distinction between Hermitian and unitary matrices. For an example of how a Hamiltonian governs a system’s dynamics, see [Hamiltonian Simulation with Product Formulas](../hamiltonian-simulation/lesson.md).
 
 **Key Terminology:**
 
@@ -40,7 +40,7 @@ A *block encoding* gives a quantum circuit a way to use that sum. You’ll add e
 
 ## Motivation
 
-[Hamiltonian Evolution with Product Formulas](../hamiltonian-simulation/lesson.md) shows how to build circuits that approximate the evolution $e^{-iHt}$.
+[Hamiltonian Simulation with Product Formulas](../hamiltonian-simulation/lesson.md) shows how to build circuits that approximate the evolution $e^{-iHt}$.
 Some algorithms instead need access to $H$ itself inside a larger circuit.
 Because a Hamiltonian is Hermitian but generally not unitary, it cannot
 usually serve as a gate directly.
@@ -115,7 +115,7 @@ The exercise below will solidify this idea with a simple toy model.
 > In this example, $Z_0$ and $Z_1$ each fail to commute with $X_0X_1$;
 > that noncommutation introduces approximation error when replacing
 > $e^{-itH}$ with a product of individual term exponentials. See
-> [Hamiltonian Evolution with Product Formulas](../hamiltonian-simulation/lesson.md).
+> [Hamiltonian Simulation with Product Formulas](../hamiltonian-simulation/lesson.md).
 
 <!-- notebook: code scripts/01_hamiltonian_is_not_gate.py -->
 

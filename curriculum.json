@@ -1534,7 +1534,7 @@
       "added_date": "2026-11-20"
     },
     "hamiltonian-simulation": {
-      "title": "Hamiltonian Evolution with Product Formulas",
+      "title": "Hamiltonian Simulation with Product Formulas",
       "primary_track_id": "qis-foundational-algorithms",
       "track_ids": [
         "qis-foundational-algorithms"

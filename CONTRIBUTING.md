@@ -79,7 +79,7 @@ its output in the notebook.
 
 ### Opening the generated notebooks
 
-The module README’s **Jupyter notebook** link opens an HTML preview with the
+The Chemistry module README’s **Jupyter notebook** link opens an HTML preview with the
 executed cell outputs. Its **Download .ipynb** link retrieves the clean
 notebook for Jupyter or Colab. Previewing HTML artifacts in a private GitLab
 project requires GitLab Pages and Pages access control on the instance.
