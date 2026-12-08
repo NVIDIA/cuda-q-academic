@@ -16,4 +16,4 @@ Otherwise, explore our [Learning Pathways page](https://nvidia.github.io/cuda-q-
 >
 > Some lessons, such as [Linear Combination of Unitaries (LCU)](lcu-block-encoding/lesson.md), use an **agentic-friendly format**. Open the lesson folder in VS Code or another editor to read `lesson.md` and run the Python exercises in `scripts/`. The lesson ends with an open-ended challenge you can tackle with a coding agent.
 >
-> CI builds a Jupyter notebook (`lesson.ipynb`) alongside the scripts in each [lesson artifact](../CONTRIBUTING.md#opening-the-generated-notebooks). Downloading the notebook requires GitLab project access with the Developer role or higher. In Colab, uncomment the setup cell to install CUDA-Q and download the lesson files.
+> You can also work through these lessons in Jupyter. Each generated lesson folder includes a notebook (`lesson.ipynb`) alongside the exercise scripts. In Google Colab, uncomment and run the setup cell to install CUDA-Q and download the lesson files.
