@@ -85,11 +85,13 @@ ZIP and open `lesson-artifacts/<module>/<lesson>/lesson.executed.ipynb` in
 Jupyter to inspect the outputs. Open the sibling `lesson.ipynb` for a fresh run.
 Keep the extracted folders together so script and lesson links resolve.
 
-For Colab, upload the clean notebook, select a GPU runtime, and uncomment the
-setup cell. It installs the lesson dependencies and prompts for the same job
-artifact ZIP. Restart the session after setup, then run the remaining cells.
-The Files panel gives access to the complete scripts. The artifact ZIP can be
-used before the lesson is published on the learning path.
+In Colab, open the clean notebook, select a GPU runtime, and uncomment and run
+the setup cell. Like the Academic notebook template, it installs the packages
+and downloads the public CUDA-Q Academic repository archive automatically. It
+extracts this lesson’s scripts, figures, and supporting files. Restart the
+session, then continue with the next cell. For a feature-branch lesson whose
+files have yet to reach public `main`, use the extracted CI artifact in Jupyter
+to test that branch’s exact scripts.
 
 ### Testing the Markdown lessons in CI
 

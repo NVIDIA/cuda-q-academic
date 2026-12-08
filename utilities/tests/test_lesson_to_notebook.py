@@ -87,27 +87,35 @@ class MarkdownLessonTest(unittest.TestCase):
         self.assertNotEqual(original, artifact.read_bytes())
         self.assertFalse(self.path.with_suffix(".ipynb").exists())
 
-    def test_commented_colab_setup_loads_the_matching_artifact(self):
+    def test_colab_downloads_the_lesson_and_runs_it_after_restart(self):
         self.path.write_text("<!-- notebook: prose -->\n# Demo\n"
                              "<!-- notebook: code scripts/example.py -->\n")
-        self.run_cli()
-        archive = self.root / "job.zip"
-        with ZipFile(archive, "w") as bundle:
-            for path in self.output.rglob("*"):
+        repository = self.root / "main.zip"
+        folder = "cuda-q-academic-main/module/demo"
+        with ZipFile(repository, "w") as archive:
+            for path in self.lesson.rglob("*"):
                 if path.is_file():
-                    bundle.write(path, Path("lesson-artifacts") / path.relative_to(self.output))
-        setup = builder.build(self.path)["cells"][2]["source"]
+                    archive.write(path, f"{folder}/{path.relative_to(self.lesson)}")
+            archive.writestr("cuda-q-academic-main/other/lesson.md", "# Different lesson")
+        cells = builder.build(self.path)["cells"]
+        setup = cells[2]["source"]
         self.assertTrue(all(line.startswith("#") for line in setup))
         self.assertIn("# %pip install cudaq cudaq-algorithms numpy\n", setup)
-        # Colab supplies the uploaded ZIP and /content. Exercise the actual
-        # extraction lines using a temporary filesystem in their place.
-        extract = "".join(line.removeprefix("# ") for line in setup
-                          if line.startswith(("# with ", "#     ")))
-        destination = self.root / "content"
-        exec(extract.replace("'/content'", repr(str(destination))),
-             {"ZipFile": ZipFile, "uploaded": {str(archive): b""}})
-        script = destination / "lesson-artifacts/module/demo/scripts/example.py"
-        self.assertEqual(script.read_bytes(), (self.lesson / "scripts/example.py").read_bytes())
+        content = self.root / "content"
+        content.mkdir()
+        download = "".join(line.removeprefix("# ") for line in setup
+                           if line.startswith("# ") and not line.startswith("# %pip"))
+        # Supply a GitHub-shaped repository archive and a stand-in for /content.
+        with patch("urllib.request.urlretrieve", return_value=(repository, None)) as fetch:
+            exec(download.replace("'/content'", repr(str(content))), {})
+        fetch.assert_called_once_with("https://github.com/NVIDIA/cuda-q-academic/archive/refs/heads/main.zip")
+        self.assertFalse((content / "cuda-q-academic-main/other").exists())
+        with chdir(content), redirect_stdout(StringIO()) as output:
+            fresh_kernel = {}
+            exec("".join(cells[4]["source"]).replace("/content", str(content)), fresh_kernel)
+            self.assertEqual(Path.cwd(), content / folder)
+            exec("".join(cells[-1]["source"]), fresh_kernel)
+        self.assertEqual(output.getvalue().strip(), "42")
 
     def test_invalid_sources_cannot_silently_drop_code_or_figures(self):
         for marker in (

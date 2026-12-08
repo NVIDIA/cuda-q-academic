@@ -140,19 +140,22 @@ def build(path):
         ("code", "".join(template["cells"][0]["source"])),
         ("markdown", intro),
         ("code", "## In Colab, select a GPU runtime and uncomment the lines below.\n"
-         "## When prompted, upload the job artifact ZIP that supplied this notebook.\n"
-         "## In local Jupyter or Brev, open the notebook in its extracted folder.\n"
+         "## This downloads the lesson files from CUDA-Q Academic on GitHub.\n"
+         "## In a local Jupyter or Brev lesson folder, skip this cell.\n"
          f"# %pip install {packages}\n"
-         "# from google.colab import files\n"
+         "# from urllib.request import urlretrieve\n"
          "# from zipfile import ZipFile\n"
-         "# uploaded = files.upload()\n"
-         "# with ZipFile(next(iter(uploaded))) as bundle:\n"
-         f"#     bundle.getinfo('lesson-artifacts/{folder.as_posix()}/lesson.md')\n"
-         "#     bundle.extractall('/content')"),
-        ("markdown", "If you ran the Colab setup, restart the session and continue with the next cell. The Files panel contains the full exercise scripts under `lesson-artifacts/`."),
+         "# archive, _ = urlretrieve('https://github.com/NVIDIA/cuda-q-academic/archive/refs/heads/main.zip')\n"
+         f"# folder = 'cuda-q-academic-main/{folder.as_posix()}/'\n"
+         "# with ZipFile(archive) as repo:\n"
+         "#     if folder + 'lesson.md' not in repo.namelist():\n"
+         "#         raise FileNotFoundError(f'{folder} is missing from the public main branch.')\n"
+         "#     repo.extractall('/content', [name for name in repo.namelist() if name.startswith(folder)])"),
+        ("markdown", "After running the Colab setup, restart the session and continue with the next cell. "
+         "You can explore the downloaded lesson in Colab’s Files panel."),
         ("code", "from pathlib import Path\nimport os\nimport subprocess\nimport sys\n\n"
          "# In Colab, run the examples from the downloaded lesson folder.\n"
-         f"colab_lesson = Path('/content/lesson-artifacts/{folder.as_posix()}')\n"
+         f"colab_lesson = Path('/content/cuda-q-academic-main/{folder.as_posix()}')\n"
          "if Path.cwd().is_relative_to('/content') and colab_lesson.is_dir():\n"
          "    os.chdir(colab_lesson)\n"
          "if not Path('scripts').is_dir():\n"

@@ -16,7 +16,7 @@ Otherwise, explore our [Learning Pathways page](https://nvidia.github.io/cuda-q-
 
 Read the Markdown or open the generated Jupyter notebook. Run the provided CUDA-Q scripts, interpret the results, and use a coding agent for the final open-ended project.
 
-In Colab, uncomment the setup block to install CUDA-Q and load the files from the [lesson artifact ZIP](../CONTRIBUTING.md#opening-the-generated-notebooks).
+In Colab, uncomment the setup block to install CUDA-Q and download the lesson files from the public CUDA-Q Academic repository.
 
 - [Hamiltonian Evolution with Product Formulas](hamiltonian-simulation/lesson.md)
 - [Block Encoding with Linear Combination of Unitaries](lcu-block-encoding/lesson.md)
