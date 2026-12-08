@@ -37,6 +37,92 @@ Please use the following style guidelines when making contributions.
   the notebook.
 .
 
+### Adding a Markdown lesson and its Jupyter notebook
+
+Create a folder for the lesson inside its module. Keep the explanation in
+`lesson.md`, runnable Python in `scripts/`, and figures in `images/`. Link the lesson
+from the module README. Add an entry to `curriculum.json` with
+`source_kind` set to `local_markdown` and `repo_path` set to the lesson Markdown
+path relative to the repository root. Point `link` at the Markdown lesson.
+The notebook builder discovers every `local_markdown` entry.
+
+Use the Academic intro fields **What You Will Do**, **Prerequisites**,
+**Key Terminology**, and **CUDA-Q Syntax**. Divide the lesson into cells with
+standalone HTML comments. GitHub hides these comments when rendering the Markdown.
+The first prose block starts with the lesson title. For example:
+
+```markdown
+<!-- notebook: prose -->
+# Preparing a reference state
+
+<!-- notebook: figure -->
+![Circuit preparing the reference state](images/reference.svg)
+
+<!-- notebook: prose -->
+Predict the energy measured after preparing the reference state.
+
+<!-- notebook: code scripts/reference_energy.py -->
+[Exercise script](scripts/reference_energy.py)
+
+<!-- notebook: prose -->
+Compare the energy in the output with your prediction.
+```
+
+A **prose** block becomes a Markdown cell, including any fenced examples. A
+**figure** block contains one local image, written as Markdown or an HTML
+`<img>` tag. Put its caption in a subsequent prose block. A **code** marker
+produces a link to the full script followed by an executable cell such as
+`run_script("scripts/reference_energy.py")`. The optional matching exercise link
+gives Markdown readers the same source file. Keep editable parameters and
+imports in the script. Rerunning the cell uses the updated file and displays
+its output in the notebook.
+
+### Opening the generated notebooks
+
+In GitLab, open **Build → Pipelines**, select the pipeline for your commit,
+and open **test:notebooks:markdown → Job artifacts → Download**. Extract the
+ZIP and open `lesson-artifacts/<module>/<lesson>/lesson.executed.ipynb` in
+Jupyter to inspect the outputs. Open the sibling `lesson.ipynb` for a fresh run.
+Keep the extracted folders together so script and lesson links resolve.
+
+For Colab, upload the clean notebook, select a GPU runtime, and uncomment the
+setup cell. It installs the lesson dependencies and prompts for the same job
+artifact ZIP. Restart the session after setup, then run the remaining cells.
+The Files panel gives access to the complete scripts. The artifact ZIP can be
+used before the lesson is published on the learning path.
+
+### Testing the Markdown lessons in CI
+
+Commit the Markdown, scripts, figures, and catalog entry. On every created
+pipeline, `build:notebooks:markdown` runs the converter unit tests and builds
+all lessons marked `local_markdown`. The build job saves the clean notebooks
+with their source files. The dependent GPU job `test:notebooks:markdown`
+downloads that artifact, executes each notebook in its own folder and fresh
+kernel, and saves the outputs. A failing exercise fails the job. Both jobs
+request one week of artifact retention and Developer access.
+
+To test a branch manually, use **Build → Pipelines → New pipeline** and select
+the branch. The Markdown jobs require no pipeline variables. To enable the same
+process on `main`, merge the tested CI configuration, converter, tests, catalog
+and lesson sources through the repository's normal merge process. The project
+needs a runner able to run the existing GPU notebook test environment. Verify
+both Markdown jobs on the resulting main-branch pipeline. A persistent public
+**Open in Colab** link requires separately hosting the generated notebook.
+
+To reproduce the jobs locally, use Python 3.11 or later for the tests and a
+Jupyter kernel with CUDA-Q, CUDA-Q Algorithms, NumPy and PySCF for execution.
+The Dynamics exercises require a GPU.
+
+```bash
+python -m unittest discover -s utilities/tests -p 'test_lesson_to_notebook.py'
+python utilities/lesson_to_notebook.py
+python utilities/lesson_to_notebook.py --execute-built
+```
+
+The converter writes to the Git-ignored `lesson-artifacts/` directory. To test
+one lesson, pass its `lesson.md` path to both converter commands. Use
+`--kernel NAME` when executing with a named local kernel.
+
 ## Contributing Labs/Modules
 
 A module should have the following directory structure:

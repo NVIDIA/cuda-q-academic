@@ -1,31 +1,46 @@
-# Lesson 3: Block Encoding with Linear Combination of Unitaries (LCU)
+<!-- notebook: prose -->
 
-This lesson uses a linear combination of unitaries (LCU) to embed a scaled
-Hamiltonian inside a larger quantum circuit. Small CUDA-Q examples show how
-the construction works and how its accuracy and resource requirements change.
+# Block Encoding with a Linear Combination of Unitaries (LCU)
 
-**Prerequisites:** Know basic quantum circuits, measurement, Pauli words, and
-the distinction between Hermitian and unitary matrices. Recall the role of
-Hamiltonians from [Lesson 2](../hamiltonian-simulation/lesson.md), and be able to run the
-provided Python scripts. Block encoding and LCU are introduced here.
+A Hamiltonian describes a quantum system’s energy. Many Hamiltonians can be written as a weighted sum of simple operations called *Pauli words*. Each Pauli word can act as a quantum gate, but their weighted sum generally cannot.
 
-**What You Will Do:** By the end, you should be able to:
+A *block encoding* gives a quantum circuit a way to use that sum. You’ll add extra qubits that label the Pauli words, use those labels to control which operations the circuit applies, and then recombine their effects. For an input state $|\psi\rangle$, the part of the output where all label qubits are zero contains $H|\psi\rangle/\alpha$, where $H$ is the Hamiltonian and $\alpha$ is a known scale factor. You’ll check this result in simulation and explore when a simpler circuit gives a good approximation.
 
-- Explain why embedding a Hamiltonian in a larger unitary is useful.
-- Describe how LCU builds and exposes the encoded Hamiltonian.
-- Assess normalization and approximation alongside circuit cost.
+> **Using a coding agent.** For the guided exercises, you can run the supplied scripts yourself or ask a coding agent to help you interpret the code and results. The open-ended project requires a coding agent. You choose what to test and verify its conclusions.
 
-**Key Terminology:** LCU, block encoding, Pauli sums.
+**What You Will Do:**
 
-**CUDA-Q Syntax:** `PauliLCU` · `cudaq.estimate_resources`.
+- Explore why each Pauli word in a Hamiltonian can act as a quantum gate, even when their weighted sum cannot.
+- Use an interactive circuit to see how extra qubits let you combine those individual operations inside one larger circuit.
+- Build a small example in CUDA-Q. Check that the amplitudes associated with the extra qubits being zero match what you predict from the Hamiltonian.
+- Try leaving out terms with small weights. Compare how many gates you save with how much the Hamiltonian changes, then decide which simplifications are worth making.
 
-**Solutions:** The [exercise scripts](exercise/) contain the worked examples.
+**Prerequisites:**
 
-Run the Python exercises in a CUDA-Q 0.15 environment with CUDA-Q Algorithms 0.1.0.
+- Basic Python and familiarity with quantum circuits, measurement, and Pauli operations.
+- Familiarity with Hamiltonians and the distinction between Hermitian and unitary matrices. For an example of how a Hamiltonian governs a system’s dynamics, see [Hamiltonian Evolution with Product Formulas](../hamiltonian-simulation/lesson.md).
+
+**Key Terminology:**
+
+- Linear combination of unitaries (LCU) and block encoding
+- Pauli word and coefficient (the weight of a term)
+- Label register (the extra qubits that identify the terms)
+- PREPARE, SELECT, and UNPREPARE
+- Normalization factor $\alpha$ and postselection
+- Coefficient threshold and truncation error
+
+**CUDA-Q Syntax:**
+
+- [`PauliLCU` and `encode_kernel()`](https://nvidia.github.io/cudaq-algorithms/guide/block_encodings.html) build the encoding from weighted Pauli words and produce a circuit you can run.
+- [`cudaq.get_state`](https://nvidia.github.io/cuda-quantum/latest/api/languages/python_api.html#cudaq.get_state) returns the simulated state of the label and system qubits.
+- [`sim_utils.good_subspace`](https://nvidia.github.io/cudaq-algorithms/api/python_api.html#cudaq_algorithms.sim_utils.good_subspace) extracts the amplitudes for which all label qubits are zero.
+- [`cudaq.estimate_resources`](https://nvidia.github.io/cuda-quantum/latest/api/languages/python_api.html#cudaq.estimate_resources) reports the gate count and circuit depth for SELECT, the step that applies the operation chosen by each label.
+
+<!-- notebook: prose -->
 
 ## Motivation
 
-Lesson 2 constructed circuits approximating the evolution $e^{-iHt}$.
+[Hamiltonian Evolution with Product Formulas](../hamiltonian-simulation/lesson.md) shows how to build circuits that approximate the evolution $e^{-iHt}$.
 Some algorithms instead need access to $H$ itself inside a larger circuit.
 Because a Hamiltonian is Hermitian but generally not unitary, it cannot
 usually serve as a gate directly.
@@ -38,7 +53,11 @@ rather than being measured immediately.
 
 The figure below summarizes the block-encoding idea that LCU will realize.
 
+<!-- notebook: figure -->
+
 ![A non-unitary Hamiltonian cannot be a circuit gate. A block-encoding unitary U_H on an added ancilla register contains H divided by alpha in its all-zero-ancilla block; remaining blocks make the whole matrix unitary.](images/block-encoding-overview.png)
+
+<!-- notebook: prose -->
 
 The highlighted block is a **sub-block**, not generally a block-diagonal
 factor. The other, usually off-diagonal blocks supply the remaining amplitudes
@@ -46,6 +65,8 @@ that make $U_H$ a valid unitary operation.
 
 LCU constructs this block encoding from unitary building blocks, using the
 Hamiltonian's coefficients to combine them.
+
+<!-- notebook: prose -->
 
 ## Hamiltonians often arrive as non-unitary Pauli sums
 
@@ -73,7 +94,7 @@ The exercise below will solidify this idea with a simple toy model.
 > $$
 >
 > It is a sum of the three Pauli words $Z_0$, $Z_1$, and $X_0X_1$. From
-> `exercise/`, run `python 01_hamiltonian_is_not_gate.py`.
+> `scripts/`, run `python 01_hamiltonian_is_not_gate.py`.
 >
 > The NumPy demo constructs each unweighted Pauli word and their
 > coefficient-weighted sum $H_{\mathrm{demo}}$. It displays the Hamiltonian
@@ -87,18 +108,20 @@ The exercise below will solidify this idea with a simple toy model.
 >
 > **Answers:** Answers to these questions are printed in the script’s output.
 >
-> **Connection to Lesson 2:** The issue here is that
+> **Connection to Trotter products:** The issue here is that
 > $H_{\mathrm{demo}}^\dagger H_{\mathrm{demo}}\ne I$: a weighted sum of
 > unitary matrices need not be unitary, even when its terms commute.
 > By contrast, $e^{-itH}$ is unitary for Hermitian $H$ and real $t$.
 > In this example, $Z_0$ and $Z_1$ each fail to commute with $X_0X_1$;
 > that noncommutation introduces approximation error when replacing
 > $e^{-itH}$ with a product of individual term exponentials. See
-> [Lesson 2 on Trotter products](../hamiltonian-simulation/lesson.md).
+> [Hamiltonian Evolution with Product Formulas](../hamiltonian-simulation/lesson.md).
 
-[Exercise script](exercise/01_hamiltonian_is_not_gate.py)
+<!-- notebook: code scripts/01_hamiltonian_is_not_gate.py -->
 
+[Exercise script](scripts/01_hamiltonian_is_not_gate.py)
 
+<!-- notebook: prose -->
 
 ## LCU is a three-step procedure
 
@@ -124,7 +147,11 @@ least $M$ distinct labels, requiring $a=\lceil\log_2M\rceil$ ancillas for
 $M>1$. Unused labels receive zero amplitude; the widget keeps two label
 qubits for its four possible Pauli terms $I$, $X$, $Y$, and $Z$.
 
+<!-- notebook: figure -->
+
 ![A simple LCU circuit with a label register and a system register. PREPARE and UNPREPARE act on the label; SELECT is controlled by the label and applies a Pauli word to the system. An optional label measurement after UNPREPARE: an all-zero outcome identifies the H times psi over alpha system component.](images/lcu-three-steps-circuit.svg)
+
+<!-- notebook: prose -->
 
 1. **PREPARE** puts the label register into a superposition, giving label
    $j$ amplitude $\sqrt{|h_j|/\alpha}$. Each part of the joint state
@@ -180,7 +207,9 @@ Branch count and circuit cost remain separate considerations.
 
 > ### Exercise 2 — walk through the LCU widget
 >
-> Open the [LCU block-encoding widget](widgets/index.html). Choose a favourite
+> Open the [LCU Block Encoding widget](https://nvidia.github.io/cuda-q-academic/interactive_widgets/lcu-block-encoding.html).
+>
+> Choose a favourite
 > one-qubit Pauli-sum Hamiltonian, including negative coefficients if you wish,
 > and then follow PREPARE, SELECT, and UNPREPARE in order. At UNPREPARE,
 > identify the all-zero-label component $H|0\rangle/\alpha$ and the other label
@@ -194,12 +223,12 @@ change the orbital basis, apply a signed $Z$ or $ZZ$ operation, and undo
 the basis change. The basis changes can use **Givens rotations**, each
 mixing a pair of orbitals, for example, with chemistry problems.
 
-[Lesson 4](../../chemistry-simulations/double-factorization/lesson.md) uses double factorization
-to organize a molecular Hamiltonian into groups of terms that are simple
+[Double Factorization](../../chemistry-simulations/double-factorization/lesson.md) shows how to organize a molecular Hamiltonian into groups of terms that are simple
 in different orbital bases. SELECT can share basis changes among terms
 in the same group. We will compare the normalization $\alpha$ and number
 of selected operations, while accounting for the rotations inside SELECT.
 
+<!-- notebook: prose -->
 
 ## Use CUDA-Q Algorithms to Build LCU Kernels
 
@@ -221,7 +250,7 @@ hardware experiment instead estimates quantities from measurement statistics.
 
 > ### Exercise 3 — verify a small encoding with PauliLCU
 >
-> From `exercise/`, run `python 03_lcu_algorithms.py` before reading the
+> From `scripts/`, run `python 03_lcu_algorithms.py` before reading the
 > implementation. The program uses the one-qubit Hamiltonian
 >
 > $$
@@ -246,7 +275,11 @@ hardware experiment instead estimates quantities from measurement statistics.
 >
 > **Answers:** Answers to these questions are printed in the script’s output.
 
-[Exercise script](exercise/03_lcu_algorithms.py)
+<!-- notebook: code scripts/03_lcu_algorithms.py -->
+
+[Exercise script](scripts/03_lcu_algorithms.py)
+
+<!-- notebook: prose -->
 
 The program prints the relevant API immediately before using it. Read the
 output first, then read the matching A, B, or C section of the code to see how
@@ -279,7 +312,7 @@ the accuracy--cost trade-off visible.
 > -0.90Z_0Z_1-0.30Z_1Z_2-0.06Z_2Z_3.
 > $$
 >
-> From `exercise/`, run `python 04_lcu_settings_lab.py`. It applies three
+> From `scripts/`, run `python 04_lcu_settings_lab.py`. It applies three
 > coefficient thresholds and reports removed Pauli terms, the error
 > $\lVert H-H_\epsilon\rVert_F$, and generic CUDA-Q resource counts for SELECT.
 >
@@ -294,9 +327,11 @@ the accuracy--cost trade-off visible.
 >
 > **Answers:** Answers to these questions are printed in the script’s output.
 
-[Exercise script](exercise/04_lcu_settings_lab.py)
+<!-- notebook: code scripts/04_lcu_settings_lab.py -->
 
+[Exercise script](scripts/04_lcu_settings_lab.py)
 
+<!-- notebook: prose -->
 
 Unlike <code>Trotter.resources()</code>, the current
 <code>PauliLCU</code> API has no LCU-specific resource-summary method. The
@@ -322,6 +357,8 @@ research comparison:
   compare accuracy, $\alpha$, and circuit cost. For a known constant energy
   shift, <code>include_identity=False</code> can omit the identity term when
   that shift is accounted for separately.
+
+<!-- notebook: prose -->
 
 ## Key takeaways
 
@@ -352,9 +389,9 @@ resource metric used for the comparison.</p>
 
 <h4>Project path</h4>
 <ul>
-<li><strong>Learn with AI:</strong> use AI to help you read the paper and explain its main goal, the problem it addresses, and the central implementation ideas behind conventional LCU and FOQCS-LCU. Check important claims against the paper itself, and keep a short record of how AI helped your understanding.</li>
+<li><strong>Learn with AI:</strong> use a coding agent to help you read the paper and explain its main goal, the problem it addresses, and the central implementation ideas behind conventional LCU and FOQCS-LCU. Check important claims against the paper itself, and keep a short record of how AI helped your understanding.</li>
 <li><strong>Plan:</strong> before writing the circuits, prepare an initial build plan: name the two implementations, the shared CUDA-Q interface, the Hamiltonian instances, compilation path, resource metrics, and the comparison you will make. Include a verification plan with specific tests, expected results or tolerances, and failure conditions. Separate correctness tests from resource measurements, use exact small-system checks where practical, and include a test that could invalidate your conclusion.</li>
-<li><strong>Build:</strong> place conventional LCU and FOQCS-LCU behind one CUDA-Q interface. The FOQCS construction should follow the paper's check-matrix representation and structured PREPARE circuit, and the implementation should realize the verification plan as a test suite.</li>
+<li><strong>Build:</strong> use the coding agent to help implement or test conventional LCU and FOQCS-LCU behind one CUDA-Q interface. The FOQCS construction should follow the paper's check-matrix representation and structured PREPARE circuit, and the implementation should realize the verification plan as a test suite.</li>
 <li><strong>Explore:</strong> choose a focused, high-level question that may reveal when one approach is more useful than the other. For example, vary the system size or Hamiltonian structure, or examine a design choice in the implementation. State why the question is worth exploring and what evidence would answer it.</li>
 <li><strong>Compare:</strong> compare the two full PREPARE--SELECT--UNPREPARE encodings under consistent compilation choices. Use evidence such as label-ancilla width, two-qubit-gate count, circuit depth, and verification results to show the tradeoffs. State a conclusion that the data could disprove.</li>
 <li><strong>Extend:</strong> apply the approach to another system or Hamiltonian, or make and evaluate a further improvement to either implementation. Keep this extension clearly separate from the paper-grounded reproduction.</li>
@@ -369,6 +406,8 @@ resource metric used for the comparison.</p>
 </ul>
 
 </div>
+
+<!-- notebook: prose -->
 
 ## Grounding references
 

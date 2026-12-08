@@ -12,9 +12,11 @@ The Jupyter notebooks in this folder are designed to run in an environment with 
 
 Otherwise, explore our [Learning Pathways page](https://nvidia.github.io/cuda-q-academic/learningpath.html) for additional cloud-based options to run these notebooks.
 
-## CUDA-Q Algorithms lessons
+## Agentic CUDA-Q Academic lessons
 
-Read each lesson in Markdown and run the linked Python scripts for its exercises.
+Read the Markdown or open the generated Jupyter notebook. Run the provided CUDA-Q scripts, interpret the results, and use a coding agent for the final open-ended project.
+
+In Colab, uncomment the setup block to install CUDA-Q and load the files from the [lesson artifact ZIP](../CONTRIBUTING.md#opening-the-generated-notebooks).
 
 - [Hamiltonian Evolution with Product Formulas](hamiltonian-simulation/lesson.md)
 - [Block Encoding with Linear Combination of Unitaries](lcu-block-encoding/lesson.md)

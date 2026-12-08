@@ -1502,7 +1502,7 @@
       ]
     },
     "state-preparation": {
-      "title": "State Preparation",
+      "title": "State Preparation for Molecular Ground States",
       "primary_track_id": "chemistry-simulations",
       "track_ids": [
         "chemistry-simulations"
@@ -1517,11 +1517,17 @@
         "quantum gates and measurement"
       ],
       "keywords": [
+        "Hamiltonian",
+        "ground-state fidelity",
         "Hartree–Fock",
-        "UCCSD",
-        "VQE"
+        "Slater determinant",
+        "full configuration interaction",
+        "correlation energy",
+        "VQE",
+        "ansatz",
+        "UCCSD"
       ],
-      "summary": "A quantum algorithm starts with a prepared state. This lesson uses molecular examples to compare simple reference states with circuits that capture more electron correlation, and to judge their usefulness with CUDA-Q.",
+      "summary": "Compare Hartree–Fock and correlated trial states for small molecular models using energy and ground-state fidelity. Use CUDA-Q to optimize two trial circuits for stretched water and compare their electron configurations against an exact reference.",
       "metadata_source": "lesson.md",
       "widget_ids": [],
       "is_new": true,
@@ -1544,18 +1550,22 @@
         "matrix multiplication"
       ],
       "keywords": [
+        "Hamiltonian evolution",
+        "Pauli rotation",
+        "commutation",
         "Trotterization",
         "product formulas",
-        "Hamiltonian evolution"
+        "time slice",
+        "state fidelity"
       ],
-      "summary": "This lesson follows a prepared state through time. Using small spin models and CUDA-Q, we connect Hamiltonian evolution to measurable predictions and build approximate evolution circuits with product formulas.",
+      "summary": "Use CUDA-Q Dynamics to solve the Schrödinger equation for small spin models, then simulate the same evolution with a product-formula circuit. Compare observable trajectories, final-state fidelity, and gate counts as the time-slice count and formula order change.",
       "metadata_source": "lesson.md",
       "widget_ids": [],
       "is_new": true,
       "added_date": "2026-11-20"
     },
     "lcu-block-encoding": {
-      "title": "Block Encoding with Linear Combination of Unitaries",
+      "title": "Block Encoding with a Linear Combination of Unitaries (LCU)",
       "primary_track_id": "qis-foundational-algorithms",
       "track_ids": [
         "qis-foundational-algorithms"
@@ -1573,16 +1583,21 @@
       "keywords": [
         "LCU",
         "block encoding",
-        "Pauli sums"
+        "Pauli sums",
+        "label register",
+        "postselection",
+        "truncation error"
       ],
-      "summary": "This lesson uses a linear combination of unitaries (LCU) to embed a scaled Hamiltonian inside a larger quantum circuit. Small CUDA-Q examples show how the construction works and how its accuracy and resource requirements change.",
+      "summary": "Build a block encoding from weighted Pauli words, verify the encoded amplitudes in simulation, and compare the gates saved by dropping small terms with the change in the Hamiltonian.",
       "metadata_source": "lesson.md",
-      "widget_ids": [],
+      "widget_ids": [
+        "lcu-block-encoding"
+      ],
       "is_new": true,
       "added_date": "2026-11-20"
     },
     "double-factorization": {
-      "title": "Double Factorization",
+      "title": "Double Factorization of Molecular Hamiltonians",
       "primary_track_id": "chemistry-simulations",
       "track_ids": [
         "chemistry-simulations"
@@ -1599,17 +1614,22 @@
       ],
       "keywords": [
         "electron-repulsion integrals",
+        "orbital rotation",
         "X-DF",
-        "C-DF"
+        "C-DF",
+        "ground-state energy",
+        "block encoding"
       ],
-      "summary": "Double factorization exposes structure in a molecular Hamiltonian that can make it more compact to represent and encode. This lesson uses CUDA-Q Algorithms to explore that structure, compare approximations, and connect them to LCU.",
+      "summary": "Explore how double factorization groups electron interactions, compare ground-state energies when fewer factors are retained, and examine the circuit operations for two encodings of the same molecular Hamiltonian.",
       "metadata_source": "lesson.md",
-      "widget_ids": [],
+      "widget_ids": [
+        "double-factorization"
+      ],
       "is_new": true,
       "added_date": "2026-11-20"
     },
     "quantum-walks": {
-      "title": "Quantum Walks",
+      "title": "Quantum Walks: Reading an Encoded Hamiltonian",
       "primary_track_id": "qis-foundational-algorithms",
       "track_ids": [
         "qis-foundational-algorithms"
@@ -1619,18 +1639,26 @@
       "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/qis-examples/quantum-walks/lesson.md",
       "difficulty": "advanced",
       "prerequisites": [
+        "Python",
         "quantum states and measurement",
         "expectation values",
         "LCU block encoding"
       ],
       "keywords": [
+        "quantum walks",
+        "LCU block encoding",
         "qubitization",
         "Chebyshev moments",
-        "quantum walks"
+        "energy distribution",
+        "mean",
+        "variance",
+        "skewness"
       ],
-      "summary": "A block encoding gives coherent access to a Hamiltonian. This lesson turns that encoding into a quantum walk and uses the walk to obtain information about a prepared state's energy distribution.",
+      "summary": "Build a quantum walk from a block encoding and check its first three steps against a direct matrix calculation. Use walk measurements to distinguish energy distributions with the same mean and variance but different skewness.",
       "metadata_source": "lesson.md",
-      "widget_ids": [],
+      "widget_ids": [
+        "quantum-walks"
+      ],
       "is_new": true,
       "added_date": "2026-11-20"
     }
@@ -1654,6 +1682,9 @@
     "hybrid-system-qmmm",
     "labs-optimization-search",
     "binary-fraction-explorer",
+    "lcu-block-encoding",
+    "quantum-walks",
+    "double-factorization",
     "pauli-propagation-visualizer",
     "interactive-qft-visualizer",
     "steane-code-noise-model-explorer",
@@ -2037,6 +2068,66 @@
         "embedding",
         "chemistry",
         "multi-scale"
+      ],
+      "metadata_source": "visualization-gallery.html (widgets-as-html branch)"
+    },
+    "lcu-block-encoding": {
+      "title": "LCU Block Encoding",
+      "gallery_section": "domain-specific",
+      "live_url": "https://nvidia.github.io/cuda-q-academic/interactive_widgets/lcu-block-encoding.html",
+      "source_url": "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/lcu-block-encoding.html",
+      "source_repo_path": "interactive_widgets/lcu-block-encoding.html",
+      "related_content": [
+        "QIS Foundational Algorithms"
+      ],
+      "related_track_ids": [
+        "qis-foundational-algorithms"
+      ],
+      "summary": "Follow PREPARE, SELECT, and UNPREPARE to see how a circuit encodes a weighted sum of Pauli operators.",
+      "keywords": [
+        "block encoding",
+        "linear combination of unitaries",
+        "postselection"
+      ],
+      "metadata_source": "visualization-gallery.html (widgets-as-html branch)"
+    },
+    "quantum-walks": {
+      "title": "Qubitization Walk",
+      "gallery_section": "domain-specific",
+      "live_url": "https://nvidia.github.io/cuda-q-academic/interactive_widgets/qubitization-walk.html",
+      "source_url": "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/qubitization-walk.html",
+      "source_repo_path": "interactive_widgets/qubitization-walk.html",
+      "related_content": [
+        "QIS Foundational Algorithms"
+      ],
+      "related_track_ids": [
+        "qis-foundational-algorithms"
+      ],
+      "summary": "Follow two reflections in the amplitude plane and see how the eigenstate energy sets the walk angle.",
+      "keywords": [
+        "qubitization",
+        "quantum walk",
+        "reflection"
+      ],
+      "metadata_source": "visualization-gallery.html (widgets-as-html branch)"
+    },
+    "double-factorization": {
+      "title": "Double Factorization Explorer",
+      "gallery_section": "domain-specific",
+      "live_url": "https://nvidia.github.io/cuda-q-academic/chemistry-simulations/Images/double-factorization-explorer.html",
+      "source_url": "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/chemistry-simulations/Images/double-factorization-explorer.html",
+      "source_repo_path": "chemistry-simulations/Images/double-factorization-explorer.html",
+      "related_content": [
+        "Chemistry Simulations"
+      ],
+      "related_track_ids": [
+        "chemistry-simulations"
+      ],
+      "summary": "Factor molecular electron-repulsion integrals and reconstruct them from orbital rotations and diagonal interactions.",
+      "keywords": [
+        "double factorization",
+        "electron-repulsion integrals",
+        "orbital rotations"
       ],
       "metadata_source": "visualization-gallery.html (widgets-as-html branch)"
     },

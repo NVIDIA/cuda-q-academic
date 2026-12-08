@@ -1,29 +1,42 @@
-# Lesson 4 — Double Factorization
+<!-- notebook: prose -->
 
-Double factorization exposes structure in a molecular Hamiltonian that can
-make it more compact to represent and encode. This lesson uses CUDA-Q
-Algorithms to explore that structure, compare approximations, and connect
-them to LCU.
+# Double Factorization of Molecular Hamiltonians
 
-**Prerequisites:** Know basic quantum circuits and Pauli sums, and recall
-PREPARE, SELECT, and normalization from
-[Lesson 3](../../qis-examples/lcu-block-encoding/lesson.md#lcu-is-a-three-step-procedure).
-Basic matrix algebra and Python are sufficient for the provided examples;
-the orbital and electron-interaction concepts are introduced below.
+Describing how electrons repel one another in a molecule can require a long list of numbers. **Double factorization** is a family of techniques that rewrites this information as a collection of simpler pieces. Using that structure can potentially reduce the resources required to run a quantum chemistry algorithm. With small hydrogen molecules as examples, you’ll explore when that structure is useful and how accurately you can predict the ground-state energy if you keep fewer pieces.
 
-**What You Will Do:** By the end, you should be able to:
+> **Using a coding agent.** For the guided exercises, you can run the supplied scripts yourself or ask a coding agent to help you interpret the code and results. The open-ended project requires a coding agent. You choose what to test and verify its conclusions.
 
-- Explain how double factorization exploits structure in a molecular Hamiltonian.
-- Compare exact and approximate factorizations by their accuracy and size.
-- Assess how the representation affects LCU resources while preserving useful physics.
+**What You Will Do:**
 
-**Key Terminology:** electron-repulsion integrals, X-DF, C-DF.
+- Use an interactive example to take apart the electron interaction in H₂, put the pieces back together, and check that you recover the original values.
+- For a chain of four hydrogen atoms, give two approximation methods the same number of pieces. Compare how closely each reproduces the interactions and the ground-state energy.
+- Encode the same approximate Hamiltonian two ways. Compare how many operations each circuit must choose among and which extra rotations it needs.
+- Remove one term at a time from a small Hamiltonian. Test whether dropping the term with the smallest weight causes the smallest change in the energy of a prepared state.
 
-**CUDA-Q Syntax:** `double_factorization.explicit_double_factorization` · `PauliLCU`.
+**Prerequisites:**
 
-**Solutions:** The [exercise scripts](exercise/) contain the worked examples.
+- Basic Python, quantum circuits, and matrix algebra, including eigenvalues and changes of basis.
+- Familiarity with Pauli words and how a circuit can encode their weighted sum. For a worked example, see [Block Encoding with a Linear Combination of Unitaries](../../qis-examples/lcu-block-encoding/lesson.md).
 
-Run the Python exercises in a CUDA-Q 0.15 environment with CUDA-Q Algorithms 0.1.0 and PySCF.
+**Key Terminology:**
+
+- Electron-repulsion integrals (the numbers that describe electron repulsion in a chosen orbital basis)
+- Orbital rotation and change of basis
+- Factorization leaf (one piece in the factorization)
+- Explicit double factorization (X-DF) and compressed double factorization (C-DF)
+- Reconstruction error and ground-state energy shift
+- Block encoding and normalization factor $\alpha$
+
+**CUDA-Q Syntax:**
+
+The exercises import the `double_factorization` module from `cudaq_algorithms` as `df`.
+
+- [`explicit_double_factorization`](https://nvidia.github.io/cudaq-algorithms/api/python_api.html#cudaq_algorithms.double_factorization.explicit_double_factorization) computes the factors you’ll inspect in the H₂ example.
+- [`compressed_double_factorization`](https://nvidia.github.io/cudaq-algorithms/api/python_api.html#cudaq_algorithms.double_factorization.compressed_double_factorization) fits the electron-repulsion data using a chosen number of pieces.
+- [`reconstruct_eri`](https://nvidia.github.io/cudaq-algorithms/guide/preprocessing.html#api) rebuilds the electron-repulsion data so you can compare it with the original.
+- [`PauliLCU`](https://nvidia.github.io/cudaq-algorithms/guide/block_encodings.html) builds a block encoding from weighted Pauli words for comparison with the encoding that uses the factors directly.
+
+<!-- notebook: prose -->
 
 ## Motivation
 
@@ -45,11 +58,17 @@ does not change the molecule, basis, active space, or number of system qubits.
 Keeping only the important frames is the optional approximation that creates an
 accuracy-cost tradeoff.
 
+<!-- notebook: figure -->
+
 ![A four-index ERI tensor re-expressed as a sum of orbital rotations, diagonal leaf data, and inverse rotations.](images/df_simple.png)
 
-*Figure. The rank 4 tensor holding the ERIs can be refactored into smaller subunits with more favorable properties.
+<!-- notebook: prose -->
+
+*Figure. The rank 4 tensor holding the ERIs can be refactored into smaller subunits with more favorable properties.*
 
 CUDA-Q Algorithms provides APIs for these sorts of factorizations because they could be useful in a number of different fault-tolerant applications.
+
+<!-- notebook: prose -->
 
 ## The hard part: electron-repulsion integrals
 
@@ -81,7 +100,7 @@ second. The four labels do not mean four physical electrons; they say which
 two orbitals describe each member of one interacting electron pair. The
 two-electron Hamiltonian is assembled from every such coefficient.
 
-We talk about facoring the ERIs because their tensor is much larger:
+We talk about factoring the ERIs because their tensor is much larger:
 
 | Hamiltonian contribution | Coefficients in an $N$-orbital basis | Structure to exploit |
 |---|---:|---|
@@ -94,11 +113,15 @@ structured object that dominates this representation problem. The exact
 fermionic index ordering, spin expansion, and Jordan–Wigner transformation are
 handled by <code>chemistry.qubit_hamiltonian</code> within CUDA-Q Algorithms.
 
-<div class="exercise" style="background-color: #d9efc0; border-left: 6px solid #76b900; border-radius: 6px; color: #1a1a1a; margin: 1.5rem 0; padding: 1rem 1.2rem;">
+### Exercise 1 — inspect the default Jordan–Wigner Hamiltonian
 
-<h3>Exercise 1 — inspect the default Jordan–Wigner Hamiltonian</h3>
+From the lesson folder, run
 
-<p>Run <code>python exercise/01_jordan_wigner_hamiltonian.py</code>. It prints
+```bash
+python scripts/01_jordan_wigner_hamiltonian.py
+```
+
+<p>The script prints
 the full unfactored H<sub>2</sub> list—<code>h<sub>pq</sub></code>, ERIs, and
 Jordan–Wigner Pauli words—then a compact H<sub>2</sub>/H<sub>4</sub>/H<sub>2</sub>O
 count table.</p>
@@ -110,10 +133,11 @@ count table.</p>
 </ol>
 <p>Answers to these questions are printed in the script’s output.</p>
 
+<!-- notebook: code scripts/01_jordan_wigner_hamiltonian.py -->
 
-</div>
+[Exercise script](scripts/01_jordan_wigner_hamiltonian.py)
 
-[Exercise script](exercise/01_jordan_wigner_hamiltonian.py)
+<!-- notebook: prose -->
 
 ## What is double factorization?
 
@@ -123,7 +147,11 @@ smaller matrices. The first stage separates the electron interaction into
 diagonal. Keeping all factors preserves the original ERIs; keeping fewer can
 give a more compact approximation.
 
+<!-- notebook: figure -->
+
 ![Workflow from four-index ERIs to an ERI supermatrix, symmetric leaves, and orbital rotations with diagonal leaf data.](images/double_factorization_workflow.png)
+
+<!-- notebook: prose -->
 
 *Figure. The two stages of double factorization. The approximation signs
 also cover truncated or compressed factorizations.*
@@ -188,17 +216,15 @@ Why are these frames useful for circuits? Within a frame, the associated
 interaction uses orbital occupations. For a spin orbital $j$, Jordan–Wigner
 maps $n_j=a_j^\dagger a_j$ to $(I-Z_j)/2$, so occupation terms become diagonal
 Pauli terms. Changing orbital frames uses **Givens rotations**, each mixing two
-orbitals by one angle. This supplies the basis changes used later in the
-structured LCU encoding.
+orbitals by one angle. In a Trotter simulation, the circuit can enter each leaf’s frame, apply
+occupation-dependent phases, and rotate back. The structured LCU encoding
+later in this lesson also uses these orbital frames. [Motta et al., *Low rank representations for quantum simulation of electronic structure*](https://arxiv.org/abs/1808.02625)
 
-<div class="exercise" style="background-color: #d9efc0; border-left: 6px solid #76b900; border-radius: 6px; color: #1a1a1a; margin: 1.5rem 0; padding: 1rem 1.2rem;">
+### Exercise 2 — explore double factorization for H₂
 
-<h3>Exercise 2 — explore double factorization for H<sub>2</sub></h3>
+<p>Open the <a href="https://nvidia.github.io/cuda-q-academic/chemistry-simulations/Images/double-factorization-explorer.html">Double Factorization Explorer</a>. It uses the same H<sub>2</sub>/STO-3G restricted-Hartree--Fock model as Exercise 1, with an H--H separation of 1.4 Bohr and values rounded to six decimal places. Work through the four steps. Reshape the ERIs into the supermatrix, construct its leaves, and find a diagonal basis for each leaf. Step 3 shows how those rotations can be used in a Trotter simulation. In Step 4, build the cores and reconstruct the ERIs. Do each drag-and-drop or slider step before using <strong>Show the answer</strong>.</p>
 
-<p>Open the <a href="widgets/double-factorization-explorer.html">Double Factorization Explorer</a>. It uses the same H<sub>2</sub>/STO-3G restricted-Hartree--Fock model as Exercise 1, with an H--H separation of 1.4 Bohr and values rounded to six decimal places. Work interactively through all five panels: reshape the ERIs into the supermatrix, construct its leaves, rotate the non-diagonal leaf, build the cores, and reconstruct the ERIs. Do each drag-and-drop or slider step before using <strong>Show the answer</strong>.</p>
-
-
-</div>
+<!-- notebook: prose -->
 
 ## Double factorization in CUDA-Q Algorithms
 
@@ -238,19 +264,22 @@ H<sub>2</sub> tensor so that every factorization matrix is easy to inspect;
 Exercise 4 uses the PySCF route directly.
 
 The first factorization is selectable. X-DF defaults to a rank-revealing
-pivoted-Cholesky factorization, while
-<code>first_factorization="eigendecomposition"</code> chooses a symmetric
-eigendecomposition. Exercise 3 requests the eigendecomposition route. At full
+pivoted-Cholesky factorization.
+Exercise 3 sets <code>first_factorization</code> to <code>"eigendecomposition"</code> to use a symmetric eigendecomposition. At full
 rank, both reproduce the ERIs to numerical precision, although their
 intermediate leaves can differ. The same API accepts
 <code>backend="cupy"</code> for GPU-accelerated linear algebra or
 <code>backend="numpy"</code> as a CPU fallback.
 
-<div class="exercise" style="background-color: #d9efc0; border-left: 6px solid #76b900; border-radius: 6px; color: #1a1a1a; margin: 1.5rem 0; padding: 1rem 1.2rem;">
+### Exercise 3 — inspect an X-DF factorization with CUDA-Q Algorithms
 
-<h3>Exercise 3 — inspect an X-DF factorization with CUDA-Q Algorithms</h3>
+From the lesson folder, run
 
-<p>Run <code>python exercise/03_widget_api_factorization.py</code>. It builds
+```bash
+python scripts/03_widget_api_factorization.py
+```
+
+<p>The script builds
 the same six-decimal H<sub>2</sub> ERI tensor used by the explorer, calls
 <code>explicit_double_factorization</code>, and checks the reconstructed ERIs
 with <code>reconstruct_eri</code> and <code>factorization_error</code>. For
@@ -264,11 +293,13 @@ each leaf, it prints the leaf matrix <em>L<sup>t</sup></em>, orbital rotation
 </ol>
 <p>Answers to these questions are printed in the script’s output.</p>
 
-</div>
+<!-- notebook: code scripts/03_widget_api_factorization.py -->
 
-[Exercise script](exercise/03_widget_api_factorization.py)
+[Exercise script](scripts/03_widget_api_factorization.py)
 
-Lesson 3 built LCU from a flat list of Pauli words. A **direct DF encoding**
+<!-- notebook: prose -->
+
+The [LCU block encoding example](../../qis-examples/lcu-block-encoding/lesson.md) encodes a flat list of Pauli words. A **direct DF encoding**
 instead keeps groups of terms in their orbital frames. Inside SELECT, Givens
 rotations change the basis so selected Z or ZZ terms act in the appropriate
 frame. Terms in the same frame share these basis changes.
@@ -281,6 +312,7 @@ We now separate two choices:
 - **Encoding — Exercise 5:** how should we encode one C-DF approximation?
   Expand it into Pauli words, or retain its DF structure?
 
+<!-- notebook: prose -->
 
 ## Approximating X-DF and C-DF in CUDA-Q Algorithms
 
@@ -295,15 +327,18 @@ enters through either of two independent controls:
    <code>threshold=0</code> while varying this cap isolates a fixed leaf budget
    from the threshold criterion.
 
+<!-- notebook: figure -->
 
 ![X-DF truncates a factorization by thresholding leaves or modes, while C-DF fixes a leaf count and optimizes orbital rotations and cores.](images/xdf_vs_cdf.png)
+
+<!-- notebook: prose -->
 
 *Figure. In X-DF, <code>threshold</code> and
 <code>second_factor_threshold</code> can remove leaves or leaf modes. C-DF
 instead fixes a leaf budget and optimizes its rotations and general cores.*
 
 Compressed double factorization (C-DF) fixes a leaf budget first, then
-uses <code>compressed_double_factorization(eri, num_leaves=T)</code> to
+uses <code>compressed_double_factorization</code> with <code>num_leaves=T</code> to
 optimize the orbital rotations and solve for general symmetric cores.
 
 This flexibility targets a smaller ERI residual at the same leaf count;
@@ -315,12 +350,15 @@ truncation.
 Exercise 4 first isolates the two X-DF truncation controls, then compares
 four-leaf X-DF and C-DF against full X-DF as the exact reference.
 
-<div class="exercise" style="background-color: #d9efc0; border-left: 6px solid #76b900; border-radius: 6px; color: #1a1a1a; margin: 1.5rem 0; padding: 1rem 1.2rem;">
+### Exercise 4 — approximate H₄ with X-DF and C-DF
 
-<h3>Exercise 4 — approximate H<sub>4</sub> with X-DF and C-DF</h3>
+From the lesson folder, run
 
-<p>Run <code>python exercise/04_cudaq_algorithms_compression.py</code>. It
-uses <code>explicit_double_factorization</code> and
+```bash
+python scripts/04_cudaq_algorithms_compression.py
+```
+
+<p>The script uses <code>explicit_double_factorization</code> and
 <code>compressed_double_factorization</code> for a linear
 H<sub>4</sub>/STO-3G model, then prints three tables with the same diagnostics:
 leaf count, ERI residual, FCI energy shift, and a Jordan--Wigner Pauli-word
@@ -339,19 +377,22 @@ four-leaf budget, with full X-DF as the exact reference.</p>
 </ol>
 <p>Answers to these questions are printed in the script’s output.</p>
 
-</div>
+<!-- notebook: code scripts/04_cudaq_algorithms_compression.py -->
 
-[Exercise script](exercise/04_cudaq_algorithms_compression.py)
+[Exercise script](scripts/04_cudaq_algorithms_compression.py)
 
+<!-- notebook: prose -->
 
 C-DF fixes the leaf count and fits orbital rotations and cores to the ERIs.
 For fixed rotations, solving for the cores is linear. Optimizing the rotations
 is nonlinear and nonconvex: each change affects many integrals, and a local
-fit need not be globally best. A smaller ERI residual also need not give a
+fit need not be globally best. Exercise 4 allows up to 100 iterations. When the fit reaches that limit, the table reports the result at that budget. A smaller ERI residual also need not give a
 smaller energy error or fewer Pauli words. The
 [C-DF formulation](https://doi.org/10.1103/PRXQuantum.2.040352) and
 [regularized C-DF work](https://doi.org/10.22331/q-2024-06-13-1371) develop
 these accuracy–resource trade-offs.
+
+<!-- notebook: prose -->
 
 ## Using the C-DF approximation in LCU
 
@@ -371,21 +412,23 @@ The
 [CUDA-Q Algorithms block-encoding guide](https://nvidia.github.io/cudaq-algorithms/guide/block_encodings.html)
 provides the direct DF implementation used below.
 
-<div class="exercise" style="background-color: #d9efc0; border-left: 6px solid #76b900; border-radius: 6px; color: #1a1a1a; margin: 1.5rem 0; padding: 1rem 1.2rem;">
+### Exercise 5 — encode C-DF without flattening it
 
-<h3>Exercise 5 — encode C-DF without flattening it</h3>
+From the lesson folder, run
 
-<p>Run <code>python exercise/05_direct_df_vs_flat_lcu.py</code> for the
-H<sub>4</sub> model from Exercise 4. It encodes <strong>one four-leaf C-DF
-approximation</strong> two ways: expanded into a flat list of Pauli words,
-or directly from its DF frames. Compare the branch counts and <em>α</em>
+```bash
+python scripts/05_direct_df_vs_flat_lcu.py
+```
+
+<p>The script refits four leaves for the same H<sub>4</sub> model using NumPy. Exercise 4 uses CuPy when a GPU is available. The two fits can reach different local solutions, giving different residuals and Pauli-word counts. Exercise 5 encodes <strong>the same fitted Hamiltonian</strong> twice, once as a flat list of Pauli words and once directly from its DF frames. Compare the branch counts and <em>α</em>
 values; the shared ERI residual measures the approximation to the original
 integrals.</p>
 
-<p>The output also counts the direct encoding's frames and Givens rotations
-inside SELECT. There is one frame per leaf plus one for the corrected
-one-electron part. These are construction metrics, not a full circuit-cost
-estimate.</p>
+<p>The CUDA-Q Algorithms example uses one orbital frame per leaf and one for
+the corrected one-electron term. Its Givens count measures basis changes inside
+SELECT. Other double-factorized LCU circuits can rotate a single selected orbital
+into place using <em>O</em>(<em>n</em>) rotations for <em>n</em> orbitals.
+Selecting the orbital and loading its angles also contribute to the circuit cost. See <a href="https://doi.org/10.1103/PhysRevResearch.3.033055">von Burg et al.</a></p>
 
 <ol>
   <li>Does retaining the DF structure improve the approximation itself? Explain why the ERI residual is shared.</li>
@@ -398,7 +441,7 @@ estimate.</p>
 <summary>Implementation details and optional circuit check</summary>
 <p>The flat encoding uses <code>PauliLCU</code>; the direct encoding uses
 NVIDIA's <code>DoubleFactorizedEncoding</code> example in
-<code>exercise/support</code>, not an installed package class. Both use the
+<code>scripts/support</code>, not an installed package class. Both use the
 same one-electron integrals and nuclear-repulsion offset, with coefficient
 pruning at <code>1e-8</code> hartree in each representation. Branch counts
 include a nonzero combined identity term; <em>α</em> sums absolute retained
@@ -411,9 +454,11 @@ one input, not the whole operator. Circuit execution defaults to NVIDIA
 FP64 and can be slow on CPU.</p>
 </details>
 
-</div>
+<!-- notebook: code scripts/05_direct_df_vs_flat_lcu.py -->
 
-[Exercise script](exercise/05_direct_df_vs_flat_lcu.py)
+[Exercise script](scripts/05_direct_df_vs_flat_lcu.py)
+
+<!-- notebook: prose -->
 
 ### Reducing alpha while preserving a chosen observable
 
@@ -434,26 +479,32 @@ DF leaf removal is more coupled: it changes many ERIs and Pauli coefficients
 together. The following small example isolates the state dependence before
 the group project combines accuracy and resource budgets.
 
-<div class="exercise" style="background-color: #d9efc0; border-left: 6px solid #76b900; border-radius: 6px; color: #1a1a1a; margin: 1.5rem 0; padding: 1rem 1.2rem;">
+### Exercise 6 — why reducing alpha is not the same as preserving the physics
 
-<h3>Exercise 6 — why reducing alpha is not the same as preserving the physics</h3>
+From the lesson folder, run
 
-<p>Run <code>python exercise/06_term_removal_sensitivity.py</code>. The script
-applies <em>R</em><sub>y</sub>(π/2) to <code>q0</code> and
+```bash
+python scripts/06_term_removal_sensitivity.py
+```
+
+<p>The script applies <em>R</em><sub>y</sub>(π/2) to <code>q0</code> and
 <em>R</em><sub>y</sub>(π/2 − 0.05) to <code>q1</code>, preparing the fixed
 two-qubit state</p>
 
-<p style="text-align: center;">|ψ⟩ =
-<em>R</em><sub>y</sub>(π/2)|0⟩ ⊗
-<em>R</em><sub>y</sub>(π/2 − 0.05)|0⟩</p>
+$$
+|\psi\rangle =
+\bigl(R_y(\pi/2 - 0.05)|0\rangle\bigr)_{q_1}
+\otimes \bigl(R_y(\pi/2)|0\rangle\bigr)_{q_0}.
+$$
 
-<p>and uses <code>cudaq.observe</code> to evaluate the deliberately small
-Hamiltonian</p>
+It then uses `cudaq.observe` to evaluate the two-qubit Hamiltonian
 
-<p style="text-align: center;"><em>H</em> = 0.1<em>X</em><sub>1</sub>
-+ 0.2<em>X</em><sub>0</sub> + 0.5<em>Z</em><sub>1</sub>
-+ 0.8<em>X</em><sub>0</sub><em>Z</em><sub>1</sub>
-− 1.0<em>X</em><sub>0</sub><em>X</em><sub>1</sub>.</p>
+$$
+\begin{aligned}
+H &= 0.1 X_1 + 0.2 X_0 + 0.5 Z_1 \\
+  &\quad + 0.8 X_0 Z_1 - 1.0 X_0 X_1 .
+\end{aligned}
+$$
 
 <p>The script removes one term at a time. It builds <code>PauliLCU</code>
 objects before and after removal to compute the reduction in <em>α</em>,
@@ -466,10 +517,11 @@ All three numerical columns use the Hamiltonian's arbitrary energy units.</p>
 </ol>
 <p>Answers to these questions are printed in the script’s output.</p>
 
+<!-- notebook: code scripts/06_term_removal_sensitivity.py -->
 
-</div>
+[Exercise script](scripts/06_term_removal_sensitivity.py)
 
-[Exercise script](exercise/06_term_removal_sensitivity.py)
+<!-- notebook: prose -->
 
 ## Key takeaways
 
@@ -514,12 +566,10 @@ All three numerical columns use the Hamiltonian's arbitrary energy units.</p>
   Hamiltonian norms. Fewer leaves, or a better ERI fit, does not by itself
   guarantee fewer flat Pauli words or a better chemistry result.
 
-<div class="challenge" style="background-color: #eadcff; border-left: 6px solid #7b2cbf; border-radius: 6px; color: #1a1a1a; margin: 1.5rem 0; padding: 1rem 1.2rem;">
-
-<h3>Group project — autoresearch for transferable DF compression</h3>
+### Group project — autoresearch for transferable DF compression
 
 <p><strong>Goal.</strong> Choose one CUDA-Q Algorithms approach—X-DF, plain
-C-DF, or RC-DF through positive <code>regularization</code>—and use AI-guided
+C-DF, or RC-DF through positive <code>regularization</code>—and use a coding agent to
 search to minimize its resource proxy under a fixed energy-error budget. Then
 test whether the resulting settings transfer to other molecules.</p>
 
@@ -551,7 +601,7 @@ an AI audit trail. Plan for six to ten team-hours. Grade reproducibility (35%),
 search design (25%), transfer analysis (25%), and AI audit and communication
 (15%), not whether the search improves the baseline.</p>
 
-</div>
+<!-- notebook: prose -->
 
 ## References
 

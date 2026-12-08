@@ -3,9 +3,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """Editable project baseline: a symmetric second-order product-formula block.
 
-This kernel is the standalone second-order branch of CUDA-Q Algorithms 0.1's
+This kernel is the standalone second-order branch of CUDA-Q Algorithms'
 ``trotter.apply_trotter`` implementation, retained under Apache-2.0. Upstream
-source: https://github.com/NVIDIA/cudaq-algorithms/blob/main/python/cudaq_algorithms/trotter.py#L114-L119
+source: https://github.com/NVIDIA/cudaq-algorithms/blob/a55da5c191f7b9dcd1e1aa23c5a62e4201c795c8/python/cudaq_algorithms/trotter.py#L114-L119
+
+The caller supplies a prepared register. In each time slice the kernel
+applies every term for half the slice duration in forward order, then does
+the same in reverse order. It acts on the register in place, so the caller
+can choose which observable to measure afterward.
 
 Keep an unmodified copy as the project's baseline. Copy this file before
 changing a term sequence or composition, then validate every proposed formula
