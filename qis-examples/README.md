@@ -18,4 +18,4 @@ Otherwise, explore our [Learning Pathways page](https://nvidia.github.io/cuda-q-
 >
 > CI builds a Jupyter notebook (`lesson.ipynb`) alongside the scripts in each [lesson artifact](../CONTRIBUTING.md#opening-the-generated-notebooks). Downloading the notebook requires GitLab project access with the Developer role or higher. In Colab, uncomment the setup cell to install CUDA-Q and download the lesson files.
 
-**Example — Linear Combination of Unitaries (LCU)** · [Markdown lesson](lcu-block-encoding/lesson.md) · [Jupyter notebook](https://gitlab-master.nvidia.com/cuda-q-academic/cuda-q-academic/-/jobs/artifacts/new-cuda-q-algorithm-lessons/raw/lesson-artifacts/qis-examples/lcu-block-encoding/lesson.ipynb?job=build%3Anotebooks%3Amarkdown)
+**Example — Linear Combination of Unitaries (LCU)** · [Markdown lesson](lcu-block-encoding/lesson.md) · [Jupyter notebook](https://gitlab-master.nvidia.com/cuda-q-academic/cuda-q-academic/-/jobs/artifacts/new-cuda-q-algorithm-lessons/file/lesson-artifacts/qis-examples/lcu-block-encoding/lesson.ipynb?job=build%3Anotebooks%3Amarkdown)
