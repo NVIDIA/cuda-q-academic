@@ -13,6 +13,8 @@ The Jupyter notebooks in this folder are designed to run in an environment with 
 Otherwise, explore our [Learning Pathways page](https://nvidia.github.io/cuda-q-academic/learningpath.html) for additional cloud-based options to run these notebooks.
 
 > [!NOTE]
-> Some lessons, such as [Linear Combination of Unitaries (LCU)](lcu-block-encoding/lesson.md), use an agentic format. Open the lesson folder in VS Code or another editor, read `lesson.md`, and run the Python exercises in `scripts/`. The lesson ends with an open-ended challenge where you use a coding agent to work with those files.
+> Some lessons use an **agentic-friendly format**. Open the lesson folder in VS Code or another editor to read `lesson.md` and run the Python exercises in `scripts/`. The lesson ends with an open-ended challenge you can tackle with a coding agent.
 >
-> You can also use the [generated Jupyter notebook](../CONTRIBUTING.md#opening-the-generated-notebooks). In Colab, uncomment the setup cell to install CUDA-Q and download the lesson files.
+> Each [generated lesson folder](../CONTRIBUTING.md#opening-the-generated-notebooks) also includes a Jupyter notebook (`lesson.ipynb`) alongside the scripts. In Colab, uncomment the setup cell to install CUDA-Q and download the lesson files.
+
+**Example — Linear Combination of Unitaries (LCU)** · [Markdown lesson](lcu-block-encoding/lesson.md) · [Jupyter notebook (after a local build)](../lesson-artifacts/qis-examples/lcu-block-encoding/lesson.ipynb)
