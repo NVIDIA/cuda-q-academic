@@ -259,11 +259,83 @@ body {
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
     </style>
-    <style id="widget-reset-styles">
+
+    <style id="widget-mobile-styles">
+        /* Phone layout: keep content readable and controls easy to tap. */
+        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+            body { padding: 8px; }
+            .widget-container { width: 100%; max-width: 100%; padding: 16px; box-sizing: border-box; }
+            .widget-container h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
+            .widget-container :is(.instructions-section, .info-box) { padding: 12px; }
+            .widget-container :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
+            .widget-container :is(div, span)[role="button"] {
+                min-height: 44px;
+                min-width: 44px;
+                box-sizing: border-box;
+            }
+            .widget-container :is(button, select) { touch-action: manipulation; }
+            .widget-container :is(select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])) {
+                max-width: 100%;
+                font-size: 16px;
+            }
+            .widget-container input[type="range"] {
+                height: 44px;
+                padding: 0;
+                background: transparent;
+                -webkit-appearance: none;
+                appearance: none;
+            }
+            .widget-container input[type="range"]::-webkit-slider-runnable-track {
+                height: 6px;
+                border-radius: 3px;
+                background: var(--nvidia-accent, #444444);
+            }
+            .widget-container input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                width: 24px;
+                height: 24px;
+                margin-top: -9px;
+                border: 2px solid var(--nvidia-dark, #1a1a1a);
+                border-radius: 50%;
+                background: var(--nvidia-green, #76b900);
+            }
+            .widget-container input[type="range"]::-moz-range-track {
+                height: 6px;
+                border-radius: 3px;
+                background: var(--nvidia-accent, #444444);
+            }
+            .widget-container input[type="range"]::-moz-range-thumb {
+                width: 24px;
+                height: 24px;
+                border: 2px solid var(--nvidia-dark, #1a1a1a);
+                border-radius: 50%;
+                background: var(--nvidia-green, #76b900);
+            }
+            .widget-container :is(.grid, .two-col, .layout-wrapper, .matrix-grid) > * { min-width: 0; }
+            .widget-container :is(.code-block, .code-block pre, .snippet-host) { min-width: 0; max-width: 100%; }
+            .widget-container .code-toolbar { flex-wrap: wrap; gap: 8px; }
+            .widget-container .widget-footer-links a { padding: 12px 8px; }
+        }
+        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+            .lattice-col { width: 100%; }
+            .lattice-panel::before { content: "Swipe sideways to explore the full grid."; display: block; margin-bottom: 12px; color: var(--muted, #aaaaaa); font-size: 0.8rem; }
+            .lattice-panel { overflow-x: auto; }
+            .lattice-svg { max-width: none; }
+        }
+    </style>
+
+    <style id="widget-device-help">
+        .touch-input-help { display: none !important; }
         .widget-reset-controls { margin: 0 0 16px; }
         button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
         button.widget-reset:hover { background: #3a3a3a; }
         button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
+        @media (hover: none) and (pointer: coarse) {
+            .desktop-input-help { display: none !important; }
+            p.touch-input-help, div.touch-input-help { display: block !important; }
+            li.touch-input-help { display: list-item !important; }
+            span.touch-input-help { display: inline !important; }
+        }
     </style>
 </head>
 <body>
@@ -275,7 +347,7 @@ body {
   <header>
     <h1>MWPM Decoding Challenge</h1>
     <p class="summary-text">Explore how matching syndrome defects becomes harder as code distance and error complexity increase. Select a code distance and syndrome pattern, then try to find the minimum-weight perfect matching.</p>
-    <p class="keyboard-help" style="font-size:0.85rem; color:var(--muted); margin-top:8px;">Press <strong>ESC</strong> to deselect. <strong>Enter</strong>/<strong>Space</strong> to select or pair.</p>
+    <p class="desktop-input-help keyboard-help" style="font-size:0.85rem; color:var(--muted); margin-top:8px;">Press <strong>ESC</strong> to deselect. <strong>Enter</strong>/<strong>Space</strong> to select or pair.</p>
   </header>
 
   <details class="instructions-section code-section widget-instructions" aria-labelledby="instructions-heading" open>
@@ -287,8 +359,9 @@ body {
       <li>Continue pairing until all defects are matched.</li>
       <li>Click <strong>Check</strong> to evaluate your matching, or <strong>Show Solution</strong> to overlay the optimal MWPM (dashed blue).</li>
     </ol>
-    <p style="font-size:0.85rem; color:var(--muted);"><strong>Keyboard:</strong> <span class="kbd">Tab</span> to navigate. <span class="kbd">Enter</span>/<span class="kbd">Space</span> to select/pair. <span class="kbd">Esc</span> to deselect.</p>
-  </details>
+    <p style="font-size:0.85rem; color:var(--muted);" class="desktop-input-help"><strong>Keyboard:</strong> <span class="kbd">Tab</span> to navigate. <span class="kbd">Enter</span>/<span class="kbd">Space</span> to select/pair. <span class="kbd">Esc</span> to deselect.</p>
+  <p class="touch-input-help">Tap one defect, then another to pair them. Use Undo to remove the last pair or Reset matching to start the same puzzle again.</p>
+</details>
 <div class="widget-reset-controls"><button type="button" class="widget-reset" id="widget-reset">Reset matching</button></div>
 
   <!-- Controls panel -->
@@ -383,7 +456,7 @@ body {
 
 <footer class="widget-footer">
     <div class="widget-footer-links">
-      <a href="https://nvidia.github.io/cuda-q-academic/visualization-gallery.html" target="_blank" rel="noopener noreferrer">Back to Visualization Gallery</a>
+      <a href="../visualization-gallery.html" rel="noopener noreferrer">Back to Visualization Gallery</a>
       <a href="https://github.com/NVIDIA/cuda-q-academic">CUDA-Q Academic</a>
     </div>
   </footer>

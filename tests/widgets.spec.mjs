@@ -133,12 +133,13 @@ test.describe('widget pages', () => {
     await openPage(page, GALLERY_PATH);
     const card = page.locator('article.pathway-card').filter({ has: page.getByRole('heading', { name: 'CNOT Gate Visualizer' }) });
     const preview = card.getByRole('button', { name: 'Preview' });
-    const frameResponse = live ? null : page.waitForResponse(response => response.url() === `${PUBLIC_SITE}${CNOT_PATH}`);
+    const expectedFrameUrl = new URL(CNOT_PATH, page.url()).href;
+    const frameResponse = live ? null : page.waitForResponse(response => response.url() === expectedFrameUrl);
     await preview.click();
     await expect(page.locator('#preview-modal')).toHaveClass(/open/);
     await expect(page.locator('#modal-title')).toHaveText('CNOT Gate Visualizer');
     await expect(page.frameLocator('#preview-frame').locator('#q0-select')).toBeVisible();
-    await expect(page.locator('#preview-frame')).toHaveAttribute('src', `${PUBLIC_SITE}${CNOT_PATH}`);
+    await expect(page.locator('#preview-frame')).toHaveJSProperty('src', expectedFrameUrl);
     if (frameResponse) expect((await frameResponse).headers()['x-widget-checkout']).toBe('local');
     await page.keyboard.press('Escape');
     await expect(page.locator('#preview-modal')).not.toHaveClass(/open/);

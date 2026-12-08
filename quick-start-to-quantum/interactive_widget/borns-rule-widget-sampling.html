@@ -266,6 +266,78 @@
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
     </style>
+
+    <style id="widget-mobile-styles">
+        /* Phone layout: keep content readable and controls easy to tap. */
+        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+            body { padding: 8px; }
+            .widget-container { width: 100%; max-width: 100%; padding: 16px; box-sizing: border-box; }
+            .widget-container h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
+            .widget-container :is(.instructions-section, .info-box) { padding: 12px; }
+            .widget-container :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
+            .widget-container :is(div, span)[role="button"] {
+                min-height: 44px;
+                min-width: 44px;
+                box-sizing: border-box;
+            }
+            .widget-container :is(button, select) { touch-action: manipulation; }
+            .widget-container :is(select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])) {
+                max-width: 100%;
+                font-size: 16px;
+            }
+            .widget-container input[type="range"] {
+                height: 44px;
+                padding: 0;
+                background: transparent;
+                -webkit-appearance: none;
+                appearance: none;
+            }
+            .widget-container input[type="range"]::-webkit-slider-runnable-track {
+                height: 6px;
+                border-radius: 3px;
+                background: var(--nvidia-accent, #444444);
+            }
+            .widget-container input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                width: 24px;
+                height: 24px;
+                margin-top: -9px;
+                border: 2px solid var(--nvidia-dark, #1a1a1a);
+                border-radius: 50%;
+                background: var(--nvidia-green, #76b900);
+            }
+            .widget-container input[type="range"]::-moz-range-track {
+                height: 6px;
+                border-radius: 3px;
+                background: var(--nvidia-accent, #444444);
+            }
+            .widget-container input[type="range"]::-moz-range-thumb {
+                width: 24px;
+                height: 24px;
+                border: 2px solid var(--nvidia-dark, #1a1a1a);
+                border-radius: 50%;
+                background: var(--nvidia-green, #76b900);
+            }
+            .widget-container :is(.grid, .two-col, .layout-wrapper, .matrix-grid) > * { min-width: 0; }
+            .widget-container :is(.code-block, .code-block pre, .snippet-host) { min-width: 0; max-width: 100%; }
+            .widget-container .code-toolbar { flex-wrap: wrap; gap: 8px; }
+            .widget-container .widget-footer-links a { padding: 12px 8px; }
+        }
+    </style>
+
+    <style id="widget-device-help">
+        .touch-input-help { display: none !important; }
+        .widget-reset-controls { margin: 0 0 16px; }
+        button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
+        button.widget-reset:hover { background: #3a3a3a; }
+        button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
+        @media (hover: none) and (pointer: coarse) {
+            .desktop-input-help { display: none !important; }
+            p.touch-input-help, div.touch-input-help { display: block !important; }
+            li.touch-input-help { display: list-item !important; }
+            span.touch-input-help { display: inline !important; }
+        }
+    </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col p-4 lg:p-6">
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -277,13 +349,14 @@
         <details class="instructions-section code-section widget-instructions" aria-labelledby="instructions-heading" open>
             <summary><h2 id="instructions-heading">Instructions</h2></summary>
             <ol>
-                <li>Adjust <b>Theta (θ)</b> and <b>Phi (φ)</b> sliders to set the qubit state on the Bloch sphere. Use <b>Radians / Degrees</b> to switch how the angles are shown. <strong>Tab</strong> to move between sliders; the focused slider shows a green focus ring.</li>
+                <li class="desktop-input-help">Adjust <b>Theta (θ)</b> and <b>Phi (φ)</b> sliders to set the qubit state on the Bloch sphere. Use <b>Radians / Degrees</b> to switch how the angles are shown. <strong>Tab</strong> to move between sliders; the focused slider shows a green focus ring.</li>
                 <li>Toggle <b>Measure</b> to switch between state view and sampling: click the measure buttons to see outcomes and the histogram.</li>
-                <li><strong>Bloch sphere:</strong> Click or <strong>Tab</strong> to focus the sphere; then drag to rotate, or use <strong>Arrow keys</strong> to rotate the view. A green outline shows when the sphere has keyboard focus.</li>
+                <li class="desktop-input-help"><strong>Bloch sphere:</strong> Click or <strong>Tab</strong> to focus the sphere; then drag to rotate, or use <strong>Arrow keys</strong> to rotate the view. A green outline shows when the sphere has keyboard focus.</li>
                 <li>Turn on <strong>Show trail</strong> to trace the state as you change θ and φ. <strong>Clear trail</strong> starts a fresh path from the current state. Rotating the view does not add to the trail.</li>
             </ol>
-            <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> to move between sliders and the Bloch sphere. <span class="kbd">Arrow</span> keys rotate the sphere when it is focused; <span class="kbd">Enter</span>/<span class="kbd">Space</span> activate buttons.</p>
-        </details>
+            <p class="desktop-input-help"><strong>Keyboard:</strong> <span class="kbd">Tab</span> to move between sliders and the Bloch sphere. <span class="kbd">Arrow</span> keys rotate the sphere when it is focused; <span class="kbd">Enter</span>/<span class="kbd">Space</span> activate buttons.</p>
+        <p class="touch-input-help">Drag the angle sliders to change the state. Drag the sphere with one finger to rotate the view. Turn on Show trail to keep a path of state changes; Clear trail starts a fresh path.</p>
+</details>
         <div id="status-announce" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -368,7 +441,7 @@
                         <p class="text-xs text-gray-400">Geometric representation of the state vector</p>
                     </div>
 
-                    <div id="bloch-sphere-container" class="w-full" tabindex="0" role="img" aria-label="Bloch sphere: 3D view of the qubit state. Use arrow keys to rotate when focused."></div>
+                    <div id="bloch-sphere-container" class="w-full" tabindex="0" role="img" aria-label="Bloch sphere: 3D view of the qubit state. Use arrow keys to rotate when focused." data-touch-aria-label="Bloch sphere: 3D view of the qubit state. Drag with one finger to rotate the view."></div>
 
                     <div class="bloch-state-legend bg-gray-900/80 p-2 rounded backdrop-blur-sm border border-gray-700 text-xs text-gray-300 pointer-events-none">
                         <div class="flex items-center gap-2"><div class="w-2 h-2 bg-[#76B900] rounded-full"></div> State Vector \(|\psi\rangle\)</div>
@@ -500,7 +573,7 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
 
 <footer class="widget-footer" aria-label="Widget and CUDA-Q navigation">
             <div class="widget-footer-links">
-                <a href="https://nvidia.github.io/cuda-q-academic/visualization-gallery.html" target="_blank" rel="noopener noreferrer">Back to Visualization Gallery</a>
+                <a href="../../visualization-gallery.html" rel="noopener noreferrer">Back to Visualization Gallery</a>
                 <a href="https://github.com/NVIDIA/cuda-q-academic" target="_blank" rel="noopener noreferrer">CUDA-Q Academic</a>
             </div>
         </footer>
@@ -988,5 +1061,24 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
                 new MutationObserver(keep).observe(sec, { subtree: true, attributes: true, attributeFilter: ['tabindex'] }));
         })();
     </script>
+
+<script id="widget-input-labels">
+(() => {
+    const touchInput = window.matchMedia('(hover: none) and (pointer: coarse)');
+    function updateInputLabels() {
+        document.querySelectorAll('[data-touch-aria-label]').forEach(element => {
+            if (!element.hasAttribute('data-desktop-aria-label')) {
+                element.dataset.desktopAriaLabel = element.getAttribute('aria-label') || '';
+            }
+            element.setAttribute('aria-label', touchInput.matches
+                ? element.dataset.touchAriaLabel : element.dataset.desktopAriaLabel);
+        });
+    }
+    window.applyWidgetInputLabels = updateInputLabels;
+    touchInput.addEventListener('change', updateInputLabels);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', updateInputLabels);
+    else updateInputLabels();
+})();
+</script>
 </body>
 </html>

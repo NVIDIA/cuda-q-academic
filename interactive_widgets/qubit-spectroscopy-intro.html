@@ -341,12 +341,13 @@ input[type=range]::-moz-range-thumb {
 }
 .viz-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 @media (min-width: 800px) {
-  .viz-grid { grid-template-columns: 1fr 1fr; }
+  .viz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.viz-grid > *, .lab-grid > * { min-width: 0; }
 .viz-panel {
   background: #000;
   border: 1px solid var(--border);
@@ -450,12 +451,13 @@ input[type=range]::-moz-range-thumb {
 .lab-inset[hidden], [hidden] { display: none !important; }
 .lab-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 @media (min-width: 700px) {
-  .lab-grid { grid-template-columns: 1fr 1fr; }
+  .lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.lab-card canvas { display: block; width: 100%; max-width: 100%; height: auto; }
 .lab-card {
   background: #000;
   border: 1px solid var(--border);
@@ -652,6 +654,78 @@ input[type=range]::-moz-range-thumb {
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
     </style>
+
+    <style id="widget-mobile-styles">
+        /* Phone layout: keep content readable and controls easy to tap. */
+        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+            body { padding: 8px; }
+            .widget-container { width: 100%; max-width: 100%; padding: 16px; box-sizing: border-box; }
+            .widget-container h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
+            .widget-container :is(.instructions-section, .info-box) { padding: 12px; }
+            .widget-container :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
+            .widget-container :is(div, span)[role="button"] {
+                min-height: 44px;
+                min-width: 44px;
+                box-sizing: border-box;
+            }
+            .widget-container :is(button, select) { touch-action: manipulation; }
+            .widget-container :is(select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])) {
+                max-width: 100%;
+                font-size: 16px;
+            }
+            .widget-container input[type="range"] {
+                height: 44px;
+                padding: 0;
+                background: transparent;
+                -webkit-appearance: none;
+                appearance: none;
+            }
+            .widget-container input[type="range"]::-webkit-slider-runnable-track {
+                height: 6px;
+                border-radius: 3px;
+                background: var(--nvidia-accent, #444444);
+            }
+            .widget-container input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                width: 24px;
+                height: 24px;
+                margin-top: -9px;
+                border: 2px solid var(--nvidia-dark, #1a1a1a);
+                border-radius: 50%;
+                background: var(--nvidia-green, #76b900);
+            }
+            .widget-container input[type="range"]::-moz-range-track {
+                height: 6px;
+                border-radius: 3px;
+                background: var(--nvidia-accent, #444444);
+            }
+            .widget-container input[type="range"]::-moz-range-thumb {
+                width: 24px;
+                height: 24px;
+                border: 2px solid var(--nvidia-dark, #1a1a1a);
+                border-radius: 50%;
+                background: var(--nvidia-green, #76b900);
+            }
+            .widget-container :is(.grid, .two-col, .layout-wrapper, .matrix-grid) > * { min-width: 0; }
+            .widget-container :is(.code-block, .code-block pre, .snippet-host) { min-width: 0; max-width: 100%; }
+            .widget-container .code-toolbar { flex-wrap: wrap; gap: 8px; }
+            .widget-container .widget-footer-links a { padding: 12px 8px; }
+        }
+    </style>
+
+    <style id="widget-device-help">
+        .touch-input-help { display: none !important; }
+        .widget-reset-controls { margin: 0 0 16px; }
+        button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
+        button.widget-reset:hover { background: #3a3a3a; }
+        button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
+        @media (hover: none) and (pointer: coarse) {
+            .desktop-input-help { display: none !important; }
+            p.touch-input-help, div.touch-input-help { display: block !important; }
+            li.touch-input-help { display: list-item !important; }
+            span.touch-input-help { display: inline !important; }
+        }
+    </style>
 </head>
 <body>
 <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -671,10 +745,11 @@ input[type=range]::-moz-range-thumb {
       <li>Press <strong>Raise drive power</strong>, then sweep the same range again. Use the same button to lower or raise the power afterward and compare the traces.</li>
       <li>Watch for a clean peak near <span aria-label="omega zero one">ω<sub>01</sub></span>. On the level diagram, population moves to |1⟩ only while the drive is on resonance — it returns to |0⟩ when the drive moves away or is weak.</li>
       <li>After the peak appears, diagnose the <strong>Ambiguous lab trace</strong> (not the clean reference). Then use <strong>What’s next</strong> to continue in the Ising Calibration playground.</li>
-      <li>Use <strong>Reset</strong> (or <span class="kbd">Esc</span>) anytime to start over from low power.</li>
+      <li class="desktop-input-help">Use <strong>Reset</strong> (or <span class="kbd">Esc</span>) anytime to start over from low power.</li>
     </ol>
-    <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> moves through sliders, buttons, and radios; arrow keys adjust the focused slider or radio group; <span class="kbd">Enter</span>/<span class="kbd">Space</span> activates buttons and radios; <span class="kbd">Esc</span> resets.</p>
-  </details>
+    <p class="desktop-input-help"><strong>Keyboard:</strong> <span class="kbd">Tab</span> moves through sliders, buttons, and radios; arrow keys adjust the focused slider or radio group; <span class="kbd">Enter</span>/<span class="kbd">Space</span> activates buttons and radios; <span class="kbd">Esc</span> resets.</p>
+  <p class="touch-input-help">Drag the sliders and tap the options or controls. Tap Reset to start over.</p>
+</details>
 
   <!-- Controls -->
   <section class="info-box" id="controls-section" aria-labelledby="controls-heading">
@@ -780,7 +855,7 @@ input[type=range]::-moz-range-thumb {
           </div>
         </div>
         <fieldset class="diagnose-group" id="lab-diagnose-group">
-          <legend id="lab-diagnose-legend">Looking at the <strong>Ambiguous lab trace</strong> (right): is that trace under-driven, over-driven, or well-calibrated?</legend>
+          <legend id="lab-diagnose-legend">Looking at the <strong>Ambiguous lab trace</strong>: is that trace under-driven, over-driven, or well-calibrated?</legend>
           <div class="radio-row" role="radiogroup" aria-labelledby="lab-diagnose-legend">
             <label class="radio-option"><input type="radio" name="lab-diagnose" value="under"> <span>Under-driven</span></label>
             <label class="radio-option"><input type="radio" name="lab-diagnose" value="over"> <span>Over-driven</span></label>
@@ -828,7 +903,7 @@ input[type=range]::-moz-range-thumb {
         </details>
 
 <footer class="widget-footer">
-    <a href="https://nvidia.github.io/cuda-q-academic/visualization-gallery.html">Back to Visualization Gallery</a>
+    <a href="../visualization-gallery.html">Back to Visualization Gallery</a>
     <a href="https://github.com/NVIDIA/cuda-q-academic">CUDA-Q Academic</a>
   </footer>
 </div>

@@ -218,6 +218,78 @@
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
     </style>
+
+    <style id="widget-mobile-styles">
+        /* Phone layout: keep content readable and controls easy to tap. */
+        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+            body { padding: 8px; }
+            .widget-container { width: 100%; max-width: 100%; padding: 16px; box-sizing: border-box; }
+            .widget-container h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
+            .widget-container :is(.instructions-section, .info-box) { padding: 12px; }
+            .widget-container :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
+            .widget-container :is(div, span)[role="button"] {
+                min-height: 44px;
+                min-width: 44px;
+                box-sizing: border-box;
+            }
+            .widget-container :is(button, select) { touch-action: manipulation; }
+            .widget-container :is(select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])) {
+                max-width: 100%;
+                font-size: 16px;
+            }
+            .widget-container input[type="range"] {
+                height: 44px;
+                padding: 0;
+                background: transparent;
+                -webkit-appearance: none;
+                appearance: none;
+            }
+            .widget-container input[type="range"]::-webkit-slider-runnable-track {
+                height: 6px;
+                border-radius: 3px;
+                background: var(--nvidia-accent, #444444);
+            }
+            .widget-container input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                width: 24px;
+                height: 24px;
+                margin-top: -9px;
+                border: 2px solid var(--nvidia-dark, #1a1a1a);
+                border-radius: 50%;
+                background: var(--nvidia-green, #76b900);
+            }
+            .widget-container input[type="range"]::-moz-range-track {
+                height: 6px;
+                border-radius: 3px;
+                background: var(--nvidia-accent, #444444);
+            }
+            .widget-container input[type="range"]::-moz-range-thumb {
+                width: 24px;
+                height: 24px;
+                border: 2px solid var(--nvidia-dark, #1a1a1a);
+                border-radius: 50%;
+                background: var(--nvidia-green, #76b900);
+            }
+            .widget-container :is(.grid, .two-col, .layout-wrapper, .matrix-grid) > * { min-width: 0; }
+            .widget-container :is(.code-block, .code-block pre, .snippet-host) { min-width: 0; max-width: 100%; }
+            .widget-container .code-toolbar { flex-wrap: wrap; gap: 8px; }
+            .widget-container .widget-footer-links a { padding: 12px 8px; }
+        }
+    </style>
+
+    <style id="widget-device-help">
+        .touch-input-help { display: none !important; }
+        .widget-reset-controls { margin: 0 0 16px; }
+        button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
+        button.widget-reset:hover { background: #3a3a3a; }
+        button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
+        @media (hover: none) and (pointer: coarse) {
+            .desktop-input-help { display: none !important; }
+            p.touch-input-help, div.touch-input-help { display: block !important; }
+            li.touch-input-help { display: list-item !important; }
+            span.touch-input-help { display: inline !important; }
+        }
+    </style>
 </head>
 <body>
 
@@ -232,16 +304,17 @@
   <details class="instructions-section code-section widget-instructions" aria-labelledby="instructions-heading" open>
     <summary><h2 id="instructions-heading">Instructions</h2></summary>
     <ol>
-      <li><strong>Rotate</strong> the 3D landscape using your mouse to view the peaks and valleys.</li>
+      <li class="desktop-input-help"><strong>Rotate</strong> the 3D landscape using your mouse to view the peaks and valleys.</li>
       <li>Use the <strong>Cost</strong> and <strong>Mixer</strong> sliders to move your current state across the landscape.</li>
       <li>Observe how the <strong>Expectation Value</strong> changes. Your goal is to navigate to the lowest possible point (the darkest valley).</li>
       <li>Watch the <strong>Probability</strong> bar to see how finding a lower expectation value increases your chances of measuring the optimal Max Cut.</li>
       <li>Increase the <strong>Barren plateau</strong> slider to flatten the landscape and see why optimization becomes difficult in larger or deeper circuits.</li>
     </ol>
-    <p style="color: var(--muted); font-size: 0.85rem; margin-top: 8px;">
+    <p style="color: var(--muted); font-size: 0.85rem; margin-top: 8px;" class="desktop-input-help">
       <strong>Keyboard:</strong> <span class="kbd">Tab</span> to move between controls, <span class="kbd">←</span> <span class="kbd">→</span> arrow keys to adjust sliders. Tab to the 3D view and use arrow keys to rotate.
     </p>
-  </details>
+  <p class="touch-input-help">Drag the 3D landscape with one finger to rotate it. Drag the Cost, Mixer, and Barren plateau sliders to explore the landscape.</p>
+</details>
 
   <div class="main-panels">
     <div class="info-box">
@@ -282,7 +355,7 @@
       </div>
 
       <p style="font-size: 0.8rem; color: var(--muted); margin-top: 24px;">
-        In code, a CUDA-Q optimizer such as <code>cudaq.optimizers.COBYLA</code> adjusts these sliders for you, searching for the lowest point on the graph to the right.
+        In code, a CUDA-Q optimizer such as <code>cudaq.optimizers.COBYLA</code> adjusts these sliders for you, searching for the lowest point on the 3D landscape.
       </p>
     </div>
 
@@ -318,7 +391,7 @@
         </details>
 
 <footer class="widget-footer">
-    <a href="https://nvidia.github.io/cuda-q-academic/visualization-gallery.html">Back to Visualization Gallery</a>
+    <a href="../visualization-gallery.html">Back to Visualization Gallery</a>
     <a href="https://github.com/NVIDIA/cuda-q-academic">CUDA-Q Academic</a>
   </footer>
 </div>

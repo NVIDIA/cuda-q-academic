@@ -504,6 +504,78 @@
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
 </style>
+
+    <style id="widget-mobile-styles">
+        /* Phone layout: keep content readable and controls easy to tap. */
+        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+            body { padding: 8px; }
+            .widget-container { width: 100%; max-width: 100%; padding: 16px; box-sizing: border-box; }
+            .widget-container h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
+            .widget-container :is(.instructions-section, .info-box) { padding: 12px; }
+            .widget-container :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
+            .widget-container :is(div, span)[role="button"] {
+                min-height: 44px;
+                min-width: 44px;
+                box-sizing: border-box;
+            }
+            .widget-container :is(button, select) { touch-action: manipulation; }
+            .widget-container :is(select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])) {
+                max-width: 100%;
+                font-size: 16px;
+            }
+            .widget-container input[type="range"] {
+                height: 44px;
+                padding: 0;
+                background: transparent;
+                -webkit-appearance: none;
+                appearance: none;
+            }
+            .widget-container input[type="range"]::-webkit-slider-runnable-track {
+                height: 6px;
+                border-radius: 3px;
+                background: var(--nvidia-accent, #444444);
+            }
+            .widget-container input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                width: 24px;
+                height: 24px;
+                margin-top: -9px;
+                border: 2px solid var(--nvidia-dark, #1a1a1a);
+                border-radius: 50%;
+                background: var(--nvidia-green, #76b900);
+            }
+            .widget-container input[type="range"]::-moz-range-track {
+                height: 6px;
+                border-radius: 3px;
+                background: var(--nvidia-accent, #444444);
+            }
+            .widget-container input[type="range"]::-moz-range-thumb {
+                width: 24px;
+                height: 24px;
+                border: 2px solid var(--nvidia-dark, #1a1a1a);
+                border-radius: 50%;
+                background: var(--nvidia-green, #76b900);
+            }
+            .widget-container :is(.grid, .two-col, .layout-wrapper, .matrix-grid) > * { min-width: 0; }
+            .widget-container :is(.code-block, .code-block pre, .snippet-host) { min-width: 0; max-width: 100%; }
+            .widget-container .code-toolbar { flex-wrap: wrap; gap: 8px; }
+            .widget-container .widget-footer-links a { padding: 12px 8px; }
+        }
+    </style>
+
+    <style id="widget-device-help">
+        .touch-input-help { display: none !important; }
+        .widget-reset-controls { margin: 0 0 16px; }
+        button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
+        button.widget-reset:hover { background: #3a3a3a; }
+        button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
+        @media (hover: none) and (pointer: coarse) {
+            .desktop-input-help { display: none !important; }
+            p.touch-input-help, div.touch-input-help { display: block !important; }
+            li.touch-input-help { display: list-item !important; }
+            span.touch-input-help { display: inline !important; }
+        }
+    </style>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -524,10 +596,12 @@
                 <li>In <strong>Parallel Starts</strong>, launch 4 random starts in parallel. Can sheer volume of exploration compensate for a bad starting point?</li>
                 <li>In <strong>Explore More</strong>, reflect on what you discovered and how it connects to quantum computing research.</li>
             </ol>
-            <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> to navigate. <span class="kbd">Enter</span> / <span class="kbd">Space</span> to activate. <span class="kbd">←</span> <span class="kbd">→</span> to switch tabs.</p>
-        </details>
+            <p class="desktop-input-help"><strong>Keyboard:</strong> <span class="kbd">Tab</span> to navigate. <span class="kbd">Enter</span> / <span class="kbd">Space</span> to activate. <span class="kbd">←</span> <span class="kbd">→</span> to switch tabs.</p>
+        <p class="touch-input-help">Use the stage controls to build and fly the route, then continue to Untangle. Tap a crossing dot on the map to uncross edges. Submit your route to continue to Smart Start.</p>
+</details>
 
-        <div class="stage-tabs" role="tablist" aria-label="Optimization stages">
+        <p class="interaction-hint" id="stage-navigation-help">Start with The Goal. Build the greedy route, fly it, then choose <strong>Continue to 1. Untangle</strong>. Submit your route to open <strong>2. Smart Start</strong>. Later stages unlock as you finish each comparison. <a href="#controls-panel" style="color:var(--accent);">Go to stage controls</a>.</p>
+        <div class="stage-tabs" role="tablist" aria-label="Optimization stages" aria-describedby="stage-navigation-help">
             <button class="stage-tab" role="tab" id="tab-0" aria-selected="true" aria-controls="stage-panel" data-stage="0">The Goal</button>
             <button class="stage-tab" role="tab" id="tab-1" aria-selected="false" aria-controls="stage-panel" data-stage="1" disabled>1. Untangle</button>
             <button class="stage-tab" role="tab" id="tab-2" aria-selected="false" aria-controls="stage-panel" data-stage="2" disabled>2. Smart Start</button>
@@ -572,7 +646,7 @@
                     </div>
                     <div id="goal-phase-3" style="display:none;">
                         <p class="interaction-hint" style="font-style:italic; margin-bottom:8px;">The greedy route is <strong id="goal-pct-better"></strong> shorter. But is it the <em>best</em> route? With more than 10<sup>30</sup> possibilities, there's no way to know without trying. Let's see if you can do better.</p>
-                        <button class="btn-primary" id="btn-start-challenge" aria-label="Begin the challenge" style="width:100%;">Start the Challenge &rarr;</button>
+                        <button class="btn-primary" id="btn-start-challenge" aria-label="Continue to 1. Untangle" style="width:100%;">Continue to 1. Untangle &rarr;</button>
                     </div>
                 </div>
 
@@ -592,7 +666,7 @@
                     <div class="slider-wrap">
                         <div class="slider-label"><span>Uncrossings Made</span><span class="slider-value" id="uncross-count">0</span></div>
                     </div>
-                    <button class="btn-primary" id="btn-submit" aria-label="Submit your best route and move to Stage 2">Submit Route</button>
+                    <button class="btn-primary" id="btn-submit" aria-label="Submit route and continue to 2. Smart Start">Submit &amp; continue to 2. Smart Start &rarr;</button>
                 </div>
 
                 <div class="stage-controls" id="controls-2">
@@ -741,7 +815,7 @@
         </details>
 
         <footer class="widget-footer">
-            <a href="https://nvidia.github.io/cuda-q-academic/visualization-gallery.html">Back to Visualization Gallery</a>
+            <a href="../visualization-gallery.html">Back to Visualization Gallery</a>
             <a href="https://github.com/NVIDIA/cuda-q-academic">CUDA-Q Academic</a>
         </footer>
 
