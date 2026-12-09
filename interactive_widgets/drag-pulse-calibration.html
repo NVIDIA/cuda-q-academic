@@ -451,15 +451,6 @@ input[type=range]::-moz-range-thumb {
   margin-bottom: 12px;
   border-bottom: 1px solid var(--border);
 }
-#beta-slider {
-  --thumb-width: 18px;
-  touch-action: none;
-}
-/* Changing plot captions must not move a page that is being scrolled or dragged. */
-#main-content { overflow-anchor: none; }
-@media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
-  #beta-slider { --thumb-width: 24px; }
-}
 .results-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -767,78 +758,6 @@ a:focus-visible,
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
     </style>
-
-    <style id="widget-mobile-styles">
-        /* Phone layout: keep content readable and controls easy to tap. */
-        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
-            body { padding: 8px; }
-            .widget-container { width: 100%; max-width: 100%; padding: 16px; box-sizing: border-box; }
-            .widget-container h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
-            .widget-container :is(.instructions-section, .info-box) { padding: 12px; }
-            .widget-container :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
-            .widget-container :is(div, span)[role="button"] {
-                min-height: 44px;
-                min-width: 44px;
-                box-sizing: border-box;
-            }
-            .widget-container :is(button, select) { touch-action: manipulation; }
-            .widget-container :is(select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])) {
-                max-width: 100%;
-                font-size: 16px;
-            }
-            .widget-container input[type="range"] {
-                height: 44px;
-                padding: 0;
-                background: transparent;
-                -webkit-appearance: none;
-                appearance: none;
-            }
-            .widget-container input[type="range"]::-webkit-slider-runnable-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .widget-container input[type="range"]::-webkit-slider-thumb {
-                -webkit-appearance: none;
-                width: 24px;
-                height: 24px;
-                margin-top: -9px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .widget-container input[type="range"]::-moz-range-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .widget-container input[type="range"]::-moz-range-thumb {
-                width: 24px;
-                height: 24px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .widget-container :is(.grid, .two-col, .layout-wrapper, .matrix-grid) > * { min-width: 0; }
-            .widget-container :is(.code-block, .code-block pre, .snippet-host) { min-width: 0; max-width: 100%; }
-            .widget-container .code-toolbar { flex-wrap: wrap; gap: 8px; }
-            .widget-container .widget-footer-links a { padding: 12px 8px; }
-        }
-    </style>
-
-    <style id="widget-device-help">
-        .touch-input-help { display: none !important; }
-        .widget-reset-controls { margin: 0 0 16px; }
-        button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
-        button.widget-reset:hover { background: #3a3a3a; }
-        button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
-        @media (hover: none) and (pointer: coarse) {
-            .desktop-input-help { display: none !important; }
-            p.touch-input-help, div.touch-input-help { display: block !important; }
-            li.touch-input-help { display: list-item !important; }
-            span.touch-input-help { display: inline !important; }
-        }
-    </style>
 </head>
 <body>
 <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -858,9 +777,8 @@ a:focus-visible,
       <li>Find the β region where the nrep curves meet; the crossing is a region, not a point — pick the center.</li>
       <li>After gates agree at least once, diagnose the lab β-sweep inset (same vocabulary), then continue in the Ising Calibration playground.</li>
     </ol>
-    <p class="desktop-input-help"><strong>Keyboard:</strong> <span class="kbd">Tab</span> to reach the β slider and buttons; arrow keys adjust β; <span class="kbd">Enter</span>/<span class="kbd">Space</span> activates Reset and playground actions; <span class="kbd">Esc</span> resets to the off-optimal start (lab unlock persists once earned).</p>
-  <p class="touch-input-help">Drag the β slider and tap the playground controls. Reset returns to the starting value and keeps any unlocked lab data.</p>
-</details>
+    <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> to reach the β slider and buttons; arrow keys adjust β; <span class="kbd">Enter</span>/<span class="kbd">Space</span> activates Reset and playground actions; <span class="kbd">Esc</span> resets to the off-optimal start (lab unlock persists once earned).</p>
+  </details>
 
   <!-- Prior context -->
   <section class="context-box" aria-labelledby="context-heading">
@@ -1028,7 +946,7 @@ a:focus-visible,
         </details>
 
 <footer class="widget-footer">
-    <a href="../visualization-gallery.html">Back to Visualization Gallery</a>
+    <a href="https://nvidia.github.io/cuda-q-academic/visualization-gallery.html">Back to Visualization Gallery</a>
     <a href="https://github.com/NVIDIA/cuda-q-academic">CUDA-Q Academic</a>
   </footer>
 </div>
@@ -1530,42 +1448,6 @@ a:focus-visible,
 
     if (D.els.betaSlider) {
       D.els.betaSlider.addEventListener('input', onSliderInput);
-      // Use viewport coordinates while the sticky control moves with the page.
-      // Pointer capture keeps a touch drag on the slider when a finger strays.
-      const slider = D.els.betaSlider;
-      let touchPointer = null;
-      function updateTouchValue(event) {
-        const rect = slider.getBoundingClientRect();
-        const halfThumb = parseFloat(getComputedStyle(slider).getPropertyValue('--thumb-width')) / 2;
-        const fraction = D.clamp((event.clientX - rect.left - halfThumb) / Math.max(1, rect.width - 2 * halfThumb), 0, 1);
-        const min = Number(slider.min), max = Number(slider.max), step = Number(slider.step) || 1;
-        const value = D.clamp(min + Math.round(fraction * (max - min) / step) * step, min, max);
-        if (Number(slider.value) !== value) {
-          slider.value = String(value);
-          slider.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-      }
-      slider.addEventListener('pointerdown', function (event) {
-        if (event.pointerType !== 'touch') return;
-        event.preventDefault();
-        touchPointer = event.pointerId;
-        slider.setPointerCapture(touchPointer);
-        updateTouchValue(event);
-      });
-      slider.addEventListener('pointermove', function (event) {
-        if (event.pointerId !== touchPointer) return;
-        event.preventDefault();
-        updateTouchValue(event);
-      });
-      slider.addEventListener('pointerup', function (event) {
-        if (event.pointerId !== touchPointer) return;
-        updateTouchValue(event);
-        touchPointer = null;
-        slider.releasePointerCapture(event.pointerId);
-        slider.dispatchEvent(new Event('change', { bubbles: true }));
-      });
-      slider.addEventListener('pointercancel', function () { touchPointer = null; });
-      slider.addEventListener('lostpointercapture', function () { touchPointer = null; });
       D.els.betaSlider.addEventListener('change', function () {
         D.announce(D.state.agrees
           ? 'Gates agree at ' + D.fmtBeta(D.state.beta)

@@ -432,77 +432,11 @@
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
     </style>
-
-    <style id="widget-mobile-styles">
-        /* Phone layout: keep content readable and controls easy to tap. */
-        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
-            body { padding: 8px; }
-            .widget-container { width: 100%; max-width: 100%; padding: 16px; box-sizing: border-box; }
-            .widget-container h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
-            .widget-container :is(.instructions-section, .info-box) { padding: 12px; }
-            .widget-container :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
-            .widget-container :is(div, span)[role="button"] {
-                min-height: 44px;
-                min-width: 44px;
-                box-sizing: border-box;
-            }
-            .widget-container :is(button, select) { touch-action: manipulation; }
-            .widget-container :is(select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])) {
-                max-width: 100%;
-                font-size: 16px;
-            }
-            .widget-container input[type="range"] {
-                height: 44px;
-                padding: 0;
-                background: transparent;
-                -webkit-appearance: none;
-                appearance: none;
-            }
-            .widget-container input[type="range"]::-webkit-slider-runnable-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .widget-container input[type="range"]::-webkit-slider-thumb {
-                -webkit-appearance: none;
-                width: 24px;
-                height: 24px;
-                margin-top: -9px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .widget-container input[type="range"]::-moz-range-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .widget-container input[type="range"]::-moz-range-thumb {
-                width: 24px;
-                height: 24px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .widget-container :is(.grid, .two-col, .layout-wrapper, .matrix-grid) > * { min-width: 0; }
-            .widget-container :is(.code-block, .code-block pre, .snippet-host) { min-width: 0; max-width: 100%; }
-            .widget-container .code-toolbar { flex-wrap: wrap; gap: 8px; }
-            .widget-container .widget-footer-links a { padding: 12px 8px; }
-        }
-    </style>
-
-    <style id="widget-device-help">
-        .touch-input-help { display: none !important; }
+    <style id="widget-reset-styles">
         .widget-reset-controls { margin: 0 0 16px; }
         button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
         button.widget-reset:hover { background: #3a3a3a; }
         button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
-        @media (hover: none) and (pointer: coarse) {
-            .desktop-input-help { display: none !important; }
-            p.touch-input-help, div.touch-input-help { display: block !important; }
-            li.touch-input-help { display: list-item !important; }
-            span.touch-input-help { display: inline !important; }
-        }
     </style>
 </head>
 <body>
@@ -522,9 +456,8 @@
                 <li>The diagram updates automatically. Core orbitals (blue) are always filled; active (green) and virtual (red) depend on your choices.</li>
                 <li>Ensure electrons ≤ 2×orbitals in the active space and that the total configuration fits within 10 electrons and 15 orbitals.</li>
             </ol>
-            <p class="desktop-input-help"><strong>Keyboard shortcuts:</strong> Press <span class="kbd">ESC</span> to reset to default (4 electrons, 4 orbitals). Use <span class="kbd">Tab</span> to move between inputs; press <span class="kbd">Enter</span> after typing to confirm.</p>
-        <p class="touch-input-help">Tap a number field to change the electron or orbital count. Tap outside the field to confirm. Reset restores 4 electrons and 4 orbitals.</p>
-</details>
+            <p><strong>Keyboard shortcuts:</strong> Press <span class="kbd">ESC</span> to reset to default (4 electrons, 4 orbitals). Use <span class="kbd">Tab</span> to move between inputs; press <span class="kbd">Enter</span> after typing to confirm.</p>
+        </details>
 <div class="widget-reset-controls"><button type="button" class="widget-reset" id="widget-reset">Reset</button></div>
 
         <main class="main-content">
@@ -658,7 +591,7 @@ n_qubits = <span class="tok-number">2</span> * n_orbitals
 
 <footer class="widget-footer" aria-label="Widget and CUDA-Q navigation">
             <div class="widget-footer-links">
-                <a href="../../visualization-gallery.html" rel="noopener noreferrer">Back to Visualization Gallery</a>
+                <a href="https://nvidia.github.io/cuda-q-academic/visualization-gallery.html" target="_blank" rel="noopener noreferrer">Back to Visualization Gallery</a>
                 <a href="https://github.com/NVIDIA/cuda-q-academic" target="_blank" rel="noopener noreferrer">CUDA-Q Academic</a>
             </div>
         </footer>

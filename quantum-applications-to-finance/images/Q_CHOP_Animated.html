@@ -100,8 +100,7 @@
             margin-bottom: 24px;
         }
         .chart-title { font-size: 1rem; font-weight: 600; color: var(--nvidia-light); text-align: center; margin-bottom: 16px; }
-        .chart-wrap { position: relative; height: 320px; width: 100%; min-width: 0; }
-        .chart-wrap canvas { max-width: 100%; }
+        .chart-wrap { position: relative; height: 320px; width: 100%; }
         .btn-nvidia-primary, .btn-nvidia-secondary {
             min-width: 44px; min-height: 44px;
             padding: 12px 24px;
@@ -145,9 +144,8 @@
         .widget-footer a:hover { text-decoration: underline; }
         .widget-footer a:focus { outline: 3px solid var(--nvidia-green); outline-offset: 2px; }
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }
-        .two-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-        .two-col > div { min-width: 0; }
-        @media (min-width: 900px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .two-col { display: grid; grid-template-columns: 1fr; gap: 24px; }
+        @media (min-width: 900px) { .two-col { grid-template-columns: 1fr 1fr; } }
         .caption { text-align: center; font-size: 1rem; color: var(--nvidia-gray); margin-top: 16px; }
 
 
@@ -206,82 +204,6 @@
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
 </style>
-
-    <style id="widget-mobile-styles">
-        /* Phone layout: keep content readable and controls easy to tap. */
-        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
-            body { padding: 8px; }
-            .widget-container { width: 100%; max-width: 100%; padding: 16px; box-sizing: border-box; }
-            .widget-container h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
-            .widget-container :is(.instructions-section, .info-box) { padding: 12px; }
-            .widget-container :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
-            .widget-container :is(div, span)[role="button"] {
-                min-height: 44px;
-                min-width: 44px;
-                box-sizing: border-box;
-            }
-            .widget-container :is(button, select) { touch-action: manipulation; }
-            .widget-container :is(select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])) {
-                max-width: 100%;
-                font-size: 16px;
-            }
-            .widget-container input[type="range"] {
-                height: 44px;
-                padding: 0;
-                background: transparent;
-                -webkit-appearance: none;
-                appearance: none;
-            }
-            .widget-container input[type="range"]::-webkit-slider-runnable-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .widget-container input[type="range"]::-webkit-slider-thumb {
-                -webkit-appearance: none;
-                width: 24px;
-                height: 24px;
-                margin-top: -9px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .widget-container input[type="range"]::-moz-range-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .widget-container input[type="range"]::-moz-range-thumb {
-                width: 24px;
-                height: 24px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .widget-container :is(.grid, .two-col, .layout-wrapper, .matrix-grid) > * { min-width: 0; }
-            .widget-container :is(.code-block, .code-block pre, .snippet-host) { min-width: 0; max-width: 100%; }
-            .widget-container .code-toolbar { flex-wrap: wrap; gap: 8px; }
-            .widget-container .widget-footer-links a { padding: 12px 8px; }
-        }
-        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
-            .two-col { grid-template-columns: minmax(0, 1fr); }
-            .two-col > div { min-width: 0; }
-        }
-    </style>
-
-    <style id="widget-device-help">
-        .touch-input-help { display: none !important; }
-        .widget-reset-controls { margin: 0 0 16px; }
-        button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
-        button.widget-reset:hover { background: #3a3a3a; }
-        button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
-        @media (hover: none) and (pointer: coarse) {
-            .desktop-input-help { display: none !important; }
-            p.touch-input-help, div.touch-input-help { display: block !important; }
-            li.touch-input-help { display: list-item !important; }
-            span.touch-input-help { display: inline !important; }
-        }
-    </style>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -294,12 +216,11 @@
             <summary><h2 id="instructions-heading">Instructions</h2></summary>
             <ol style="margin: 0 0 12px 0; padding-left: 20px;">
                 <li>Click <strong>Start first Q-CHOP run</strong> to animate the first run (green on both charts).</li>
-                <li>When the first run finishes, a white line and label &ldquo;sample worst feasible state&rdquo; appear on the chart titled &ldquo;Q-CHOP converges to worst feasible state&rdquo;; click <strong>Start second Q-CHOP run</strong> to animate the second run (purple on that chart).</li>
+                <li>When the first run finishes, a white line and label &ldquo;sample worst feasible state&rdquo; appear on the right chart; click <strong>Start second Q-CHOP run</strong> to animate the second run (purple on the right).</li>
                 <li>Use <strong>Reset</strong> to start over (Reset appears after you start).</li>
             </ol>
-            <p style="margin: 0; font-size: 0.9rem;" class="desktop-input-help">Press <span class="kbd">Enter</span> or <span class="kbd">Space</span> to activate buttons. <span class="kbd">Tab</span> to move between controls.</p>
-        <p class="touch-input-help">Tap Start first Q-CHOP run, then start the second run when it becomes available. Reset appears after you start.</p>
-</details>
+            <p style="margin: 0; font-size: 0.9rem;">Press <span class="kbd">Enter</span> or <span class="kbd">Space</span> to activate buttons. <span class="kbd">Tab</span> to move between controls.</p>
+        </details>
 
         <div class="two-col">
             <div class="info-box">
@@ -347,7 +268,7 @@
         </details>
 
 <footer class="widget-footer">
-            <a href="../../visualization-gallery.html">Back to Visualization Gallery</a>
+            <a href="https://nvidia.github.io/cuda-q-academic/visualization-gallery.html">Back to Visualization Gallery</a>
             <span aria-hidden="true"> · </span>
             <a href="https://github.com/NVIDIA/cuda-q-academic">CUDA-Q Academic</a>
         </footer>
@@ -415,33 +336,6 @@
             }]
         });
 
-        // Wrap labels only when they would extend beyond the canvas.
-        function drawAnnotationLabel(chart, text, x, y) {
-            const { ctx } = chart;
-            const padding = 8;
-            const width = ctx.measureText(text).width;
-            const left = ctx.textAlign === 'left' ? x : ctx.textAlign === 'right' ? x - width : x - width / 2;
-            if (left >= padding && left + width <= chart.width - padding) {
-                ctx.fillText(text, x, y);
-                return;
-            }
-            const words = text.split(' ');
-            const longestWord = Math.max(...words.map(word => ctx.measureText(word).width));
-            const start = Math.max(padding, Math.min(left, chart.width - padding - longestWord));
-            const available = chart.width - padding - start;
-            const lines = [''];
-            for (const word of words) {
-                const last = lines.length - 1;
-                const next = lines[last] ? `${lines[last]} ${word}` : word;
-                if (lines[last] && ctx.measureText(next).width > available) lines.push(word);
-                else lines[last] = next;
-            }
-            const halfHeight = (lines.length - 1) * 8;
-            const centerY = Math.max(padding + halfHeight, Math.min(y, chart.height - padding - halfHeight));
-            ctx.textAlign = 'left';
-            lines.forEach((line, i) => ctx.fillText(line, start, centerY + i * 16 - halfHeight));
-        }
-
         function drawAnnotation(chart, annotation) {
             const { ctx } = chart;
             ctx.save();
@@ -453,7 +347,7 @@
                 ctx.fillStyle = annotation.color;
                 ctx.textAlign = annotation.textAlign || 'center';
                 ctx.textBaseline = 'middle';
-                drawAnnotationLabel(chart, annotation.text, x + annotation.offsetX, y + annotation.offsetY);
+                ctx.fillText(annotation.text, x + annotation.offsetX, y + annotation.offsetY);
                 ctx.beginPath();
                 ctx.moveTo(x + annotation.arrowFromX, y + annotation.arrowFromY);
                 ctx.lineTo(x, y);
@@ -485,7 +379,7 @@
                 ctx.fillStyle = annotation.color || '#FFFFFF';
                 ctx.textAlign = annotation.textAlign || 'center';
                 ctx.textBaseline = 'middle';
-                drawAnnotationLabel(chart, annotation.text, midX + (annotation.labelOffsetX || 0), midY + (annotation.labelOffsetY ?? -12));
+                ctx.fillText(annotation.text, midX + (annotation.labelOffsetX || 0), midY + (annotation.labelOffsetY || -12));
             } else if (annotation.type === 'textBlock') {
                 const xPos = chart.scales.x.getPixelForValue(annotation.x);
                 const yPos = chart.scales.y.getPixelForValue(annotation.y);

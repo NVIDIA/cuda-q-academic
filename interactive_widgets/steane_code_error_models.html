@@ -388,77 +388,11 @@
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
     </style>
-
-    <style id="widget-mobile-styles">
-        /* Phone layout: keep content readable and controls easy to tap. */
-        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
-            body { padding: 8px; }
-            .widget-container { width: 100%; max-width: 100%; padding: 16px; box-sizing: border-box; }
-            .widget-container h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
-            .widget-container :is(.instructions-section, .info-box) { padding: 12px; }
-            .widget-container :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
-            .widget-container :is(div, span)[role="button"] {
-                min-height: 44px;
-                min-width: 44px;
-                box-sizing: border-box;
-            }
-            .widget-container :is(button, select) { touch-action: manipulation; }
-            .widget-container :is(select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])) {
-                max-width: 100%;
-                font-size: 16px;
-            }
-            .widget-container input[type="range"] {
-                height: 44px;
-                padding: 0;
-                background: transparent;
-                -webkit-appearance: none;
-                appearance: none;
-            }
-            .widget-container input[type="range"]::-webkit-slider-runnable-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .widget-container input[type="range"]::-webkit-slider-thumb {
-                -webkit-appearance: none;
-                width: 24px;
-                height: 24px;
-                margin-top: -9px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .widget-container input[type="range"]::-moz-range-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .widget-container input[type="range"]::-moz-range-thumb {
-                width: 24px;
-                height: 24px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .widget-container :is(.grid, .two-col, .layout-wrapper, .matrix-grid) > * { min-width: 0; }
-            .widget-container :is(.code-block, .code-block pre, .snippet-host) { min-width: 0; max-width: 100%; }
-            .widget-container .code-toolbar { flex-wrap: wrap; gap: 8px; }
-            .widget-container .widget-footer-links a { padding: 12px 8px; }
-        }
-    </style>
-
-    <style id="widget-device-help">
-        .touch-input-help { display: none !important; }
+    <style id="widget-reset-styles">
         .widget-reset-controls { margin: 0 0 16px; }
         button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
         button.widget-reset:hover { background: #3a3a3a; }
         button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
-        @media (hover: none) and (pointer: coarse) {
-            .desktop-input-help { display: none !important; }
-            p.touch-input-help, div.touch-input-help { display: block !important; }
-            li.touch-input-help { display: list-item !important; }
-            span.touch-input-help { display: inline !important; }
-        }
     </style>
 </head>
 <body>
@@ -481,13 +415,12 @@
         <p><strong>What to do:</strong> Place an error at one of the <strong>green dashed [E] boxes</strong> on the circuit (each marks a valid error slot). Then watch how the syndrome and correction change. Try different noise models to see where errors can occur.</p>
         <ol>
             <li>Choose a <strong>Noise Model</strong>: Code Capacity (data qubits only, before checks), Circuit Level (data or ancilla), or Phenomenological (extra slots between rounds).</li>
-            <li class="desktop-input-help"><strong>Mouse:</strong> Click any <strong>green dashed [E] box</strong> on the circuit to place or remove an error. <strong>Keyboard:</strong> Press <span class="kbd">Tab</span> until the circuit is focused, then <span class="kbd">Enter</span> to enter keyboard mode. Use <span class="kbd">Arrow keys</span> to move between error slots (all valid locations in the current mode), and <span class="kbd">Space</span> to place or remove an error.</li>
+            <li><strong>Mouse:</strong> Click any <strong>green dashed [E] box</strong> on the circuit to place or remove an error. <strong>Keyboard:</strong> Press <span class="kbd">Tab</span> until the circuit is focused, then <span class="kbd">Enter</span> to enter keyboard mode. Use <span class="kbd">Arrow keys</span> to move between error slots (all valid locations in the current mode), and <span class="kbd">Space</span> to place or remove an error.</li>
             <li>After placing an error, the <strong>Syndrome</strong> (S1, S2, S3) and <strong>Correction</strong> update. The decoder suggests which qubit to correct; if it matches the actual error, status shows Corrected.</li>
-            <li class="desktop-input-help">Press <span class="kbd">ESC</span> once to clear the error or exit keyboard mode; press again to reset.</li>
+            <li>Press <span class="kbd">ESC</span> once to clear the error or exit keyboard mode; press again to reset.</li>
         </ol>
-        <p class="desktop-input-help"><strong>Keyboard:</strong> <span class="kbd">Tab</span> — move to circuit (after dropdown). <span class="kbd">Enter</span> — start moving between [E] slots. <span class="kbd">Arrow keys</span> — next/previous error slot. <span class="kbd">Space</span> — place or remove error. <span class="kbd">ESC</span> — exit or reset.</p>
-    <p class="touch-input-help">Swipe horizontally inside the circuit to see all gates. Tap a green dashed [E] box to place or remove an error. Use Clear error to remove it.</p>
-</details>
+        <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> — move to circuit (after dropdown). <span class="kbd">Enter</span> — start moving between [E] slots. <span class="kbd">Arrow keys</span> — next/previous error slot. <span class="kbd">Space</span> — place or remove error. <span class="kbd">ESC</span> — exit or reset.</p>
+    </details>
 <div class="widget-reset-controls"><button type="button" class="widget-reset" id="widget-reset">Clear error</button></div>
 
     <main id="main-content" class="main-layout">
@@ -534,10 +467,9 @@
 
         <!-- Visualization Section -->
         <section class="visualization-section" aria-label="Interactive Quantum Circuit">
-            <p class="desktop-input-help circuit-hint" style="margin:0 0 8px 0; font-size:0.9rem; color: var(--nvidia-gray);">Circuit: click a green [E] box to place an error, or <strong>Tab</strong> here then <strong>Enter</strong> to move between slots with the keyboard.</p>
-            <p class="touch-input-help" style="margin:0 0 8px;">Swipe to see the whole circuit. Tap a green [E] box to place or remove an error.</p>
+            <p class="circuit-hint" style="margin:0 0 8px 0; font-size:0.9rem; color: var(--nvidia-gray);">Circuit: click a green [E] box to place an error, or <strong>Tab</strong> here then <strong>Enter</strong> to move between slots with the keyboard.</p>
             <div class="steane-circuit-scroll" role="region" aria-label="Scrollable quantum circuit">
-                <canvas id="circuitCanvas" tabindex="0" aria-label="Quantum circuit with error slots. Tab to focus, then Enter to use arrow keys to move between error slots; Space to place or remove error." data-touch-aria-label="Quantum circuit with error slots. Swipe horizontally to see all gates. Tap a green [E] box to place or remove an error."></canvas>
+                <canvas id="circuitCanvas" tabindex="0" aria-label="Quantum circuit with error slots. Tab to focus, then Enter to use arrow keys to move between error slots; Space to place or remove error."></canvas>
             </div>
         </section>
 
@@ -596,7 +528,7 @@
 
 <footer class="widget-footer" aria-label="Widget and CUDA-Q navigation">
         <div class="widget-footer-links">
-            <a href="../visualization-gallery.html" rel="noopener noreferrer">Back to Visualization Gallery</a>
+            <a href="https://nvidia.github.io/cuda-q-academic/visualization-gallery.html" target="_blank" rel="noopener noreferrer">Back to Visualization Gallery</a>
             <a href="https://github.com/NVIDIA/cuda-q-academic" target="_blank" rel="noopener noreferrer">CUDA-Q Academic</a>
         </div>
     </footer>
@@ -1160,25 +1092,6 @@ document.getElementById('widget-reset').addEventListener('click', () => {
     update();
     announce('Error cleared.');
 });
-</script>
-
-<script id="widget-input-labels">
-(() => {
-    const touchInput = window.matchMedia('(hover: none) and (pointer: coarse)');
-    function updateInputLabels() {
-        document.querySelectorAll('[data-touch-aria-label]').forEach(element => {
-            if (!element.hasAttribute('data-desktop-aria-label')) {
-                element.dataset.desktopAriaLabel = element.getAttribute('aria-label') || '';
-            }
-            element.setAttribute('aria-label', touchInput.matches
-                ? element.dataset.touchAriaLabel : element.dataset.desktopAriaLabel);
-        });
-    }
-    window.applyWidgetInputLabels = updateInputLabels;
-    touchInput.addEventListener('change', updateInputLabels);
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', updateInputLabels);
-    else updateInputLabels();
-})();
 </script>
 </body>
 </html>

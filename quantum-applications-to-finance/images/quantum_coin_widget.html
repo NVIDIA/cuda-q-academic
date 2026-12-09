@@ -72,64 +72,6 @@
 
 .widget-footer a:focus-visible { outline:3px solid #76b900; outline-offset:2px; }
 </style>
-
-    <style id="widget-mobile-styles">
-        /* Phone layout: keep content readable and controls easy to tap. */
-        @media (max-width: 767px), (max-width: 950px) and (max-height: 500px) {
-            body { padding: 8px; }
-            .container { width: 100%; max-width: 100%; padding: 16px; box-sizing: border-box; }
-            .container h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
-            .container :is(.instructions-section, .info-box) { padding: 12px; }
-            .container :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
-            .container :is(div, span)[role="button"] {
-                min-height: 44px;
-                min-width: 44px;
-                box-sizing: border-box;
-            }
-            .container :is(button, select) { touch-action: manipulation; }
-            .container :is(select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])) {
-                max-width: 100%;
-                font-size: 16px;
-            }
-            .container input[type="range"] {
-                height: 44px;
-                padding: 0;
-                background: transparent;
-                -webkit-appearance: none;
-                appearance: none;
-            }
-            .container input[type="range"]::-webkit-slider-runnable-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .container input[type="range"]::-webkit-slider-thumb {
-                -webkit-appearance: none;
-                width: 24px;
-                height: 24px;
-                margin-top: -9px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .container input[type="range"]::-moz-range-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .container input[type="range"]::-moz-range-thumb {
-                width: 24px;
-                height: 24px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .container :is(.grid, .two-col, .layout-wrapper, .matrix-grid) > * { min-width: 0; }
-            .container :is(.code-block, .code-block pre, .snippet-host) { min-width: 0; max-width: 100%; }
-            .container .code-toolbar { flex-wrap: wrap; gap: 8px; }
-            .container .widget-footer-links a { padding: 12px 8px; }
-        }
-    </style>
 </head>
 <body class="antialiased">
 

@@ -237,9 +237,6 @@
             flex-shrink: 0;
             margin-top: 80px; 
         }
-        .position-marker { cursor: pointer; touch-action: manipulation; }
-        .position-marker[aria-selected="true"] { border-color: var(--nvidia-green); background: var(--nvidia-green); color: #000; }
-        .position-marker:focus-visible { outline: 3px solid var(--nvidia-green); outline-offset: 3px; }
 
         #walkerContainer {
             position: absolute;
@@ -438,82 +435,6 @@
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
     </style>
-
-    <style id="widget-mobile-styles">
-        /* Phone layout: keep content readable and controls easy to tap. */
-        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
-            body { padding: 8px; }
-            .widget-container { width: 100%; max-width: 100%; padding: 16px; box-sizing: border-box; }
-            .widget-container h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
-            .widget-container :is(.instructions-section, .info-box) { padding: 12px; }
-            .widget-container :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
-            .widget-container :is(div, span)[role="button"] {
-                min-height: 44px;
-                min-width: 44px;
-                box-sizing: border-box;
-            }
-            .widget-container :is(button, select) { touch-action: manipulation; }
-            .widget-container :is(select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])) {
-                max-width: 100%;
-                font-size: 16px;
-            }
-            .widget-container input[type="range"] {
-                height: 44px;
-                padding: 0;
-                background: transparent;
-                -webkit-appearance: none;
-                appearance: none;
-            }
-            .widget-container input[type="range"]::-webkit-slider-runnable-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .widget-container input[type="range"]::-webkit-slider-thumb {
-                -webkit-appearance: none;
-                width: 24px;
-                height: 24px;
-                margin-top: -9px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .widget-container input[type="range"]::-moz-range-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .widget-container input[type="range"]::-moz-range-thumb {
-                width: 24px;
-                height: 24px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .widget-container :is(.grid, .two-col, .layout-wrapper, .matrix-grid) > * { min-width: 0; }
-            .widget-container :is(.code-block, .code-block pre, .snippet-host) { min-width: 0; max-width: 100%; }
-            .widget-container .code-toolbar { flex-wrap: wrap; gap: 8px; }
-            .widget-container .widget-footer-links a { padding: 12px 8px; }
-        }
-        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
-            .button-controls { flex-wrap: wrap; }
-            .button-controls button { flex: 1 1 110px; }
-        }
-    </style>
-
-    <style id="widget-device-help">
-        .touch-input-help { display: none !important; }
-        .widget-reset-controls { margin: 0 0 16px; }
-        button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
-        button.widget-reset:hover { background: #3a3a3a; }
-        button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
-        @media (hover: none) and (pointer: coarse) {
-            .desktop-input-help { display: none !important; }
-            p.touch-input-help, div.touch-input-help { display: block !important; }
-            li.touch-input-help { display: list-item !important; }
-            span.touch-input-help { display: inline !important; }
-        }
-    </style>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -530,9 +451,8 @@
                 <li>Click <b>Next Step</b> to advance the walk — each click alternates between flipping the coin (Hadamard) and shifting the walker's position.</li>
                 <li>Use <b>Back</b> to undo a step, or <b>Reset</b> to start over. The probability distribution updates as you go.</li>
             </ol>
-            <p class="desktop-input-help"><strong>Keyboard:</strong> <span class="kbd">ESC</span> to reset. <span class="kbd">Enter</span>/<span class="kbd">Space</span> to activate buttons. <span class="kbd">←</span>/<span class="kbd">→</span> to move between buttons in a row.</p>
-        <p class="touch-input-help">Tap Next or Back to move through the walk. Tap a numbered position or walker to inspect its amplitudes. Use Reset to start over.</p>
-</details>
+            <p><strong>Keyboard:</strong> <span class="kbd">ESC</span> to reset. <span class="kbd">Enter</span>/<span class="kbd">Space</span> to activate buttons. <span class="kbd">←</span>/<span class="kbd">→</span> to move between buttons in a row.</p>
+        </details>
         <div class="control-panel">
 
             <div class="settings-row">
@@ -554,9 +474,9 @@
         <div class="visualization">
             <div class="coin-state-display" id="coinStateDisplay">
                 <span class="coin-label">Current Coin State:</span>
-                <span id="coinText"><span class="desktop-input-help">Select a position, or hover over a walker</span><span class="touch-input-help">Tap a position or walker</span></span>
+                <span id="coinText">Hover over a position</span>
             </div>
-            <div class="number-line" id="numberLine" role="listbox" aria-label="Inspect walker position">
+            <div class="number-line" id="numberLine">
                 <div id="walkerContainer"></div>
             </div>
         </div>
@@ -644,7 +564,7 @@ counts = cudaq.sample(quantum_walk, start_coin, steps)
 
 <footer class="widget-footer" aria-label="Widget and CUDA-Q navigation">
             <div class="widget-footer-links">
-                <a href="../../visualization-gallery.html" rel="noopener noreferrer">Back to Visualization Gallery</a>
+                <a href="https://nvidia.github.io/cuda-q-academic/visualization-gallery.html" target="_blank" rel="noopener noreferrer">Back to Visualization Gallery</a>
                 <a href="https://github.com/NVIDIA/cuda-q-academic" target="_blank" rel="noopener noreferrer">CUDA-Q Academic</a>
             </div>
         </footer>
@@ -678,46 +598,6 @@ counts = cudaq.sample(quantum_walk, start_coin, steps)
         let historyStack = [];
         // NEW: Config for starting state (0 or 1)
         let startStateValue = 1; // Default to |1> for interference
-        let selectedPosition = null;
-
-        function inspectPosition(posIndex, pin = false) {
-            if (pin) selectedPosition = posIndex;
-            if (posIndex === null) {
-                coinText.textContent = window.matchMedia('(hover: none) and (pointer: coarse)').matches
-                    ? 'Tap a position or walker' : 'Select a position, or hover over a walker';
-                return;
-            }
-            coinText.innerHTML = `Position ${posIndex - CENTER_POS_INDEX}: ${formatCoinState(currentState.get(posIndex))}`;
-        }
-
-        function selectPosition(posIndex) {
-            inspectPosition(posIndex, true);
-            numberLine.querySelectorAll('.position-marker').forEach((marker, i) => {
-                marker.setAttribute('aria-selected', String(i === posIndex));
-                marker.tabIndex = i === posIndex ? 0 : -1;
-            });
-            updateButtonStates();
-            announce(coinText.textContent);
-        }
-
-        numberLine.addEventListener('click', event => {
-            const target = event.target.closest('[data-position]');
-            if (target) selectPosition(Number(target.dataset.position));
-        });
-        numberLine.addEventListener('keydown', event => {
-            const target = event.target.closest('.position-marker');
-            if (!target) return;
-            const index = Number(target.dataset.position);
-            let next = index;
-            if (event.key === 'ArrowLeft') next = Math.max(0, index - 1);
-            else if (event.key === 'ArrowRight') next = Math.min(NUM_POSITIONS - 1, index + 1);
-            else if (event.key === 'Home') next = 0;
-            else if (event.key === 'End') next = NUM_POSITIONS - 1;
-            else if (event.key !== 'Enter' && event.key !== ' ') return;
-            event.preventDefault();
-            selectPosition(next);
-            numberLine.querySelectorAll('.position-marker')[next].focus();
-        });
 
         // --- HISTORY MANAGEMENT ---
 
@@ -817,7 +697,6 @@ counts = cudaq.sample(quantum_walk, start_coin, steps)
         }
 
         function resetSimulation() {
-            selectedPosition = null;
             stepCounter = 0;
             isFlipPending = true;
             historyStack = []; // Clear history on reset
@@ -848,11 +727,6 @@ counts = cudaq.sample(quantum_walk, start_coin, steps)
                 const posElement = document.createElement('div');
                 posElement.className = 'position-marker';
                 posElement.textContent = i - CENTER_POS_INDEX;
-                posElement.dataset.position = String(i);
-                posElement.setAttribute('role', 'option');
-                posElement.setAttribute('aria-label', `Inspect position ${i - CENTER_POS_INDEX}`);
-                posElement.setAttribute('aria-selected', 'false');
-                posElement.tabIndex = i === CENTER_POS_INDEX ? 0 : -1;
                 numberLine.appendChild(posElement);
             }
 
@@ -890,11 +764,6 @@ counts = cudaq.sample(quantum_walk, start_coin, steps)
             updateSuperpositionDisplay(currentState, showLabels, preFlipState);
             updateDistributionChart(currentState);
             updateButtonStates();
-            inspectPosition(selectedPosition);
-            numberLine.querySelectorAll('.position-marker').forEach((marker, i) => {
-                marker.setAttribute('aria-selected', String(i === selectedPosition));
-                marker.tabIndex = i === (selectedPosition ?? CENTER_POS_INDEX) ? 0 : -1;
-            });
         }
 
         function updateSuperpositionDisplay(state, showLabels, preFlipState) {
@@ -917,7 +786,6 @@ counts = cudaq.sample(quantum_walk, start_coin, steps)
 
                     const walker = document.createElement('div');
                     walker.className = 'superposition-walker';
-                    walker.dataset.position = String(posIndex);
 
                     walker.style.left = `${markerCenterLeft}px`;
                     walker.style.top = `${markerCenterTop}px`;
@@ -927,10 +795,10 @@ counts = cudaq.sample(quantum_walk, start_coin, steps)
                     walker.style.height = `${size}px`;
 
                     walker.addEventListener('mouseenter', () => {
-                        inspectPosition(posIndex);
+                        coinText.innerHTML = formatCoinState(amps);
                     });
                      walker.addEventListener('mouseleave', () => {
-                        inspectPosition(selectedPosition);
+                        coinText.innerHTML = "Hover over a position";
                     });
 
                     if (showLabels) {
@@ -992,7 +860,7 @@ counts = cudaq.sample(quantum_walk, start_coin, steps)
         }
 
         function formatCoinState(amps) {
-            if (!amps) return "Zero amplitude.";
+            if (!amps) return "Hover over a position";
             const { c0, c1 } = amps;
 
             let terms = [];
@@ -1011,7 +879,7 @@ counts = cudaq.sample(quantum_walk, start_coin, steps)
             const walkComplete = (stepCounter >= MAX_STEPS && isFlipPending);
             nextStepBtn.disabled = walkComplete;
             backBtn.disabled = (historyStack.length === 0);
-            resetBtn.disabled = (stepCounter === 0 && isFlipPending && selectedPosition === null);
+            resetBtn.disabled = (stepCounter === 0 && isFlipPending);
         }
 
         // --- Event Listeners & Initialization ---

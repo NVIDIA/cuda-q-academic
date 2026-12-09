@@ -244,18 +244,6 @@
 
   @media (max-width: 900px) { .pathway-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .pathway-grid { grid-template-columns: 1fr; } .widget-container { padding: 16px; } }
-
-  .gallery-category-nav { display: none; }
-  @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
-      body { padding: 8px; }
-      .widget-container { padding: 16px; }
-      .widget-container h1 { font-size: 1.25rem; }
-      .section-header { flex-wrap: wrap; }
-      .card-title h3 { white-space: normal; overflow-wrap: anywhere; }
-      .gallery-btn, .btn-nvidia-primary, .icon-btn { min-height: 44px; }
-      .gallery-category-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-      .widget-preview-button { display: none; }
-  }
 </style>
 </head>
 <body>
@@ -276,11 +264,6 @@
   <header>
       <h1>CUDA-Q Visualization Gallery</h1>
       <p class="summary-text">Interactive visualization tools for learning hybrid quantum-classical computing.</p>
-      <nav class="gallery-category-nav" aria-label="Widget categories">
-          <a class="gallery-btn" href="#core-tools">Core</a>
-          <a class="gallery-btn" href="#domain-tools">Domain specific</a>
-          <a class="gallery-btn" href="#calibration-tools">Calibration</a>
-      </nav>
       
       <a href="https://nvidia.github.io/cuda-q-academic/learningpath.html" class="gallery-btn">
           <span>📚</span> Explore CUDA-Q Academic Learning Paths
@@ -288,17 +271,17 @@
   </header>
   
   <main>
-      <h2 class="section-header" id="core-tools">
+      <h2 class="section-header">
           <i class="fas fa-toolbox"></i> Core Visualization Tools
       </h2>
       <div class="pathway-grid" id="core-grid"></div>
 
-      <h2 class="section-header" id="domain-tools" style="margin-top: 40px;">
+      <h2 class="section-header" style="margin-top: 40px;">
           <i class="fas fa-flask"></i> Domain Specific Tools
       </h2>
       <div class="pathway-grid" id="app-grid"></div>
 
-      <h2 class="section-header" id="calibration-tools" style="margin-top: 40px;">
+      <h2 class="section-header" style="margin-top: 40px;">
           <i class="fas fa-sliders-h"></i> Calibration Visualization Tools
           <span class="coming-soon-badge">More coming soon</span>
       </h2>
@@ -331,7 +314,7 @@
                 { name: "Quick Start to Quantum", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-quickstart" }, 
                 { name: "Applications to Finance", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-finance" }
             ],
-            link: "quantum-applications-to-finance/images/bloch_sphere_visualization.html",
+            link: "https://nvidia.github.io/cuda-q-academic/quantum-applications-to-finance/images/bloch_sphere_visualization.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/quantum-applications-to-finance/images/bloch_sphere_visualization.html"
         },
         {
@@ -341,7 +324,7 @@
             notebooks: [
                 { name: "Quick Start to Quantum", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-quickstart" } 
             ],
-            link: "quick-start-to-quantum/interactive_widget/borns-rule-widget-sampling.html",
+            link: "https://nvidia.github.io/cuda-q-academic/quick-start-to-quantum/interactive_widget/borns-rule-widget-sampling.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/quick-start-to-quantum/interactive_widget/borns-rule-widget-sampling.html"
         },
         {
@@ -351,7 +334,7 @@
             notebooks: [
                 { name: "Quick Start to Quantum", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-quickstart" }
             ],
-            link: "quick-start-to-quantum/interactive_widget/cudaq-hello-world.html",
+            link: "https://nvidia.github.io/cuda-q-academic/quick-start-to-quantum/interactive_widget/cudaq-hello-world.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/quick-start-to-quantum/interactive_widget/cudaq-hello-world.html"
         },
         {
@@ -362,7 +345,7 @@
                 { name: "Quick Start to Quantum", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-quickstart" },
                 { name: "Applications to Finance", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-finance" }
             ],
-            link: "quantum-applications-to-finance/images/gate-widget.html",
+            link: "https://nvidia.github.io/cuda-q-academic/quantum-applications-to-finance/images/gate-widget.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/quantum-applications-to-finance/images/gate-widget.html"
         },
         {
@@ -373,7 +356,7 @@
                 { name: "Quick Start to Quantum", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-quickstart" }, 
                 { name: "Applications to Finance", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-finance" }
             ],
-            link: "quick-start-to-quantum/interactive_widget/quantum-walk-coin-flip.html",
+            link: "https://nvidia.github.io/cuda-q-academic/quick-start-to-quantum/interactive_widget/quantum-walk-coin-flip.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/quick-start-to-quantum/interactive_widget/quantum-walk-coin-flip.html"
         },
         {
@@ -383,7 +366,7 @@
             notebooks: [
                 { name: "Applications to Finance", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-finance" }
             ],
-            link: "quantum-applications-to-finance/images/ss-random-walk.html",
+            link: "https://nvidia.github.io/cuda-q-academic/quantum-applications-to-finance/images/ss-random-walk.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/quantum-applications-to-finance/images/ss-random-walk.html"
         },
         {
@@ -393,7 +376,7 @@
             notebooks: [
                 { name: "AI for Quantum", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-ai" }
             ],
-            link: "ai-for-quantum/widgets/diffusion.html",
+            link: "https://nvidia.github.io/cuda-q-academic/ai-for-quantum/widgets/diffusion.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/ai-for-quantum/widgets/diffusion.html"
         },
         {
@@ -403,7 +386,7 @@
             notebooks: [
                 { name: "AI for Quantum", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-ai" }
             ],
-            link: "ai-for-quantum/widgets/unitary_widget.html",
+            link: "https://nvidia.github.io/cuda-q-academic/ai-for-quantum/widgets/unitary_widget.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/ai-for-quantum/widgets/unitary_widget.html"
         },
         {
@@ -413,7 +396,7 @@
             notebooks: [
                 { name: "Quick Start to Quantum", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-quickstart" }
             ],
-            link: "quick-start-to-quantum/interactive_widget/cnot-visualization.html",
+            link: "https://nvidia.github.io/cuda-q-academic/quick-start-to-quantum/interactive_widget/cnot-visualization.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/quick-start-to-quantum/interactive_widget/cnot-visualization.html"
         },
         {
@@ -423,7 +406,7 @@
             notebooks: [
                 { name: "Chemistry Simulations", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-chem" }
             ],
-            link: "chemistry-simulations/Images/VQE_Widget.html",
+            link: "https://nvidia.github.io/cuda-q-academic/chemistry-simulations/Images/VQE_Widget.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/chemistry-simulations/Images/VQE_Widget.html"
         },
         {
@@ -433,7 +416,7 @@
             notebooks: [
                 { name: "Applications to Finance", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-finance" }
             ],
-            link: "quantum-applications-to-finance/images/QUBO_widget.html",
+            link: "https://nvidia.github.io/cuda-q-academic/quantum-applications-to-finance/images/QUBO_widget.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/quantum-applications-to-finance/images/QUBO_widget.html"
         },
         {
@@ -443,7 +426,7 @@
             notebooks: [
                 { name: "Applications to Finance", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-finance" }
             ],
-            link: "quantum-applications-to-finance/images/Q_CHOP_Animated.html",
+            link: "https://nvidia.github.io/cuda-q-academic/quantum-applications-to-finance/images/Q_CHOP_Animated.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/quantum-applications-to-finance/images/Q_CHOP_Animated.html"
         },
         {
@@ -453,7 +436,7 @@
             notebooks: [
                 { name: "Chemistry Simulations", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-chem" }
             ],
-            link: "chemistry-simulations/Images/adapt_vqe/adapt_widget.html",
+            link: "https://nvidia.github.io/cuda-q-academic/chemistry-simulations/Images/adapt_vqe/adapt_widget.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/chemistry-simulations/Images/adapt_vqe/adapt_widget.html"
         },
         {
@@ -463,7 +446,7 @@
             notebooks: [
                 { name: "Chemistry Simulations", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-chem" }
             ],
-            link: "chemistry-simulations/Images/krylov.html",
+            link: "https://nvidia.github.io/cuda-q-academic/chemistry-simulations/Images/krylov.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/chemistry-simulations/Images/krylov.html"
         },
         {
@@ -473,7 +456,7 @@
             notebooks: [
                 { name: "Chemistry Simulations", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-chem" }
             ],
-            link: "chemistry-simulations/Images/activespace.html",
+            link: "https://nvidia.github.io/cuda-q-academic/chemistry-simulations/Images/activespace.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/chemistry-simulations/Images/activespace.html"
         },
         {
@@ -483,7 +466,7 @@
             notebooks: [
                 { name: "Chemistry Simulations", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-chem" }
             ],
-            link: "chemistry-simulations/Images/qmmm_widget.html",
+            link: "https://nvidia.github.io/cuda-q-academic/chemistry-simulations/Images/qmmm_widget.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/chemistry-simulations/Images/qmmm_widget.html"
         },
         {
@@ -493,7 +476,7 @@
         notebooks: [
             { name: "Hybrid Workflows", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-hybrid" }
         ],
-        link: "interactive_widgets/labs_visualization.html",
+        link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/labs_visualization.html",
         source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/labs_visualization.html"
     },
         {
@@ -501,7 +484,7 @@
             isCore: true,
             desc: "Toggle bits to accumulate fractions and match a target value. Builds intuition for binary representations used in quantum phase estimation.",
             notebooks: [],
-            link: "interactive_widgets/binary_fraction.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/binary_fraction.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/binary_fraction.html"
         },
         {
@@ -509,7 +492,7 @@
             isCore: true,
             desc: "Explore the Quantum Fourier Transform by interacting with phase rotations on the unit circle and observing the resulting matrix construction.",
             notebooks: [],
-            link: "interactive_widgets/qft.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/qft.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/qft.html"
         },
         {
@@ -519,7 +502,7 @@
             notebooks: [
                 { name: "Quantum Algorithm Simulation 101", link: "https://github.com/NVIDIA/cuda-q-academic/blob/main/simulation/01_simulation101.ipynb" }
             ],
-            link: "interactive_widgets/pauli_prop_widget.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/pauli_prop_widget.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/pauli_prop_widget.html"
         },
         {
@@ -527,7 +510,7 @@
             isCore: false,
             desc: "Simulate and correct quantum errors using Code Capacity, Circuit Level, and Phenomenological noise models on the Steane [7,1,3] code.",
             notebooks: [],
-            link: "interactive_widgets/steane_code_error_models.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/steane_code_error_models.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/steane_code_error_models.html"
         },
         {
@@ -535,7 +518,7 @@
             isCore: false,
             desc: "Visualizes error correction using parity bits and matrix multiplication to detect and correct single-bit errors in the classical Hamming code.",
             notebooks: [],
-            link: "interactive_widgets/hamming.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/hamming.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/hamming.html"
         },
         {
@@ -543,7 +526,7 @@
             isCore: false,
             desc: "Build the probability tree of bit-flip errors on three qubits and see how each error path's probability sets how often trajectory simulation samples it.",
             notebooks: [],
-            link: "interactive_widgets/trajectory_noise_demo.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/trajectory_noise_demo.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/trajectory_noise_demo.html"
         },
         {
@@ -553,7 +536,7 @@
             notebooks: [
                 { name: "QEC 101: Topological Codes", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-qec" }
             ],
-            link: "interactive_widgets/mwpm_decoding_challenge.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/mwpm_decoding_challenge.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/mwpm_decoding_challenge.html"
         },
         {
@@ -563,7 +546,7 @@
             notebooks: [
                 { name: "QEC 101: Introduction", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-qec" }
             ],
-            link: "interactive_widgets/error_digitization.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/error_digitization.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/error_digitization.html"
         },
         {
@@ -571,7 +554,7 @@
             isCore: false,
             desc: "Place interacting qubits, choose error-correcting codes, and compare physical resources and scheduled time across the logical layers within CUDA-Q.",
             notebooks: [],
-            link: "interactive_widgets/cudaq-logical-layers.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/cudaq-logical-layers.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/cudaq-logical-layers.html"
         },
         {
@@ -579,7 +562,7 @@
             isCore: false,
             desc: "Explore Clifford+T rotation synthesis, choose a T-state factory and surface-code distance, and compare qubit and time costs within an error budget.",
             notebooks: [],
-            link: "interactive_widgets/cudaq-logical-rotation-synthesis.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/cudaq-logical-rotation-synthesis.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/cudaq-logical-rotation-synthesis.html"
         },
         {
@@ -587,7 +570,7 @@
             isCore: false,
             desc: "Move a reusable logical ancilla through a column of logical data qubits to extract Hamming bit-flip syndromes using transversal CNOT gates.",
             notebooks: [],
-            link: "interactive_widgets/elevator-code-widget.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/elevator-code-widget.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/elevator-code-widget.html"
         },
         {
@@ -595,7 +578,7 @@
             isCore: false,
             desc: "Learn how neutral-atom leakage and loss errors manifest during operations, and what readout can and cannot detect.",
             notebooks: [],
-            link: "interactive_widgets/neutral-atom-error-lab.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/neutral-atom-error-lab.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/neutral-atom-error-lab.html"
         },
         {
@@ -605,7 +588,7 @@
             notebooks: [
                 { name: "GTC Accelerated Quantum Supercomputing Workshop", link: "https://github.com/NVIDIA/cuda-q-academic/tree/2026-workshops/gtc_26/quick-start-to-quantum-computing" }
             ],
-            link: "interactive_widgets/triangle-qaoa.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/triangle-qaoa.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/triangle-qaoa.html"
         },
         {
@@ -615,7 +598,7 @@
             notebooks: [
                 { name: "GTC Accelerated Quantum Supercomputing Workshop", link: "https://github.com/NVIDIA/cuda-q-academic/tree/2026-workshops/gtc_26/quick-start-to-quantum-computing" }
             ],
-            link: "interactive_widgets/qaoa-landscape.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/qaoa-landscape.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/qaoa-landscape.html"
         },
         {
@@ -625,7 +608,7 @@
             notebooks: [
                 { name: "GTC Accelerated Quantum Supercomputing Workshop", link: "https://github.com/NVIDIA/cuda-q-academic/tree/2026-workshops/gtc_26/quick-start-to-quantum-computing" }
             ],
-            link: "interactive_widgets/operator-gradient.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/operator-gradient.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/operator-gradient.html"
         },
         {
@@ -635,7 +618,7 @@
             notebooks: [
                 { name: "GTC Accelerated Quantum Supercomputing Workshop", link: "https://github.com/NVIDIA/cuda-q-academic/tree/2026-workshops/gtc_26/quick-start-to-quantum-computing" }
             ],
-            link: "interactive_widgets/adapt-qaoa.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/adapt-qaoa.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/adapt-qaoa.html"
         },
         {
@@ -645,7 +628,7 @@
             notebooks: [
                 { name: "GTC Accelerated Quantum Supercomputing Workshop", link: "https://github.com/NVIDIA/cuda-q-academic/tree/2026-workshops/gtc_26/quick-start-to-quantum-computing" }
             ],
-            link: "interactive_widgets/bits-vs-qubits-coloring.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/bits-vs-qubits-coloring.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/bits-vs-qubits-coloring.html"
         },
         {
@@ -654,7 +637,7 @@
             desc: "For the Traveling Salesperson Problem, enumerate every tour as you add stops and watch the number of possible routes multiply out of reach — intuition for why exhaustive search fails at modest sizes.",
             notebooks: [
             ],
-            link: "interactive_widgets/route-explorer.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/route-explorer.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/route-explorer.html"
         },
         {
@@ -663,7 +646,7 @@
             desc: "Through a Traveling Salesperson problem, learn about optimization patterns—warm starts, parallel starts, and related ideas—that arise in both classical solvers and quantum approaches such as QAOA.",
             notebooks: [
             ],
-            link: "interactive_widgets/drone-delivery-optimizer.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/drone-delivery-optimizer.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/drone-delivery-optimizer.html"
         },
         {
@@ -673,7 +656,7 @@
             notebooks: [
                 { name: "Quantum Machine Learning and Data Analysis", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-qml" }
             ],
-            link: "quantum-machine-learning-and-data-analysis/interactive_widget/qsvm.html",
+            link: "https://nvidia.github.io/cuda-q-academic/quantum-machine-learning-and-data-analysis/interactive_widget/qsvm.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/quantum-machine-learning-and-data-analysis/interactive_widget/qsvm.html"
         },
         {
@@ -683,7 +666,7 @@
             notebooks: [
                 { name: "Quantum Machine Learning and Data Analysis", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-qml" }
             ],
-            link: "quantum-machine-learning-and-data-analysis/interactive_widget/pagerank.html",
+            link: "https://nvidia.github.io/cuda-q-academic/quantum-machine-learning-and-data-analysis/interactive_widget/pagerank.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/quantum-machine-learning-and-data-analysis/interactive_widget/pagerank.html"
         },
         {
@@ -694,7 +677,7 @@
             notebooks: [
                 { name: "Calibration", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-calibration" }
             ],
-            link: "interactive_widgets/resonator-spectroscopy.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/resonator-spectroscopy.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/resonator-spectroscopy.html"
         },
         {
@@ -705,7 +688,7 @@
             notebooks: [
                 { name: "Calibration", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-calibration" }
             ],
-            link: "interactive_widgets/resonator-punch-out.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/resonator-punch-out.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/resonator-punch-out.html"
         },
         {
@@ -716,7 +699,7 @@
             notebooks: [
                 { name: "Calibration", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-calibration" }
             ],
-            link: "interactive_widgets/qubit-spectroscopy-intro.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/qubit-spectroscopy-intro.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/qubit-spectroscopy-intro.html"
         },
         {
@@ -727,7 +710,7 @@
             notebooks: [
                 { name: "Calibration", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-calibration" }
             ],
-            link: "interactive_widgets/rabi-oscillations.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/rabi-oscillations.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/rabi-oscillations.html"
         },
         {
@@ -738,7 +721,7 @@
             notebooks: [
                 { name: "Calibration", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-calibration" }
             ],
-            link: "interactive_widgets/t1-energy-lifetime.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/t1-energy-lifetime.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/t1-energy-lifetime.html"
         },
         {
@@ -749,7 +732,7 @@
             notebooks: [
                 { name: "Calibration", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-calibration" }
             ],
-            link: "interactive_widgets/drag-pulse-calibration.html",
+            link: "https://nvidia.github.io/cuda-q-academic/interactive_widgets/drag-pulse-calibration.html",
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/drag-pulse-calibration.html"
         },
         {
@@ -807,7 +790,7 @@
                         <a href="${w.link}" target="_blank" class="btn-nvidia-primary" title="Open in New Tab">
                             <i class="fas fa-external-link-alt"></i> Open
                         </a>
-                        <button class="btn-nvidia-secondary widget-preview-button" onclick="openPreview('${w.link}', '${w.title.replace(/'/g, "\\'")}')">
+                        <button class="btn-nvidia-secondary" onclick="openPreview('${w.link}', '${w.title.replace(/'/g, "\\'")}')">
                             <i class="fas fa-play-circle"></i> Preview
                         </button>
                         <a href="${w.source}" target="_blank" class="icon-btn" title="View Source Code">

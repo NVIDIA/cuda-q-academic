@@ -607,79 +607,7 @@
 
 .widget-footer a:focus-visible { outline:3px solid #76b900; outline-offset:2px; }
 </style>
-
-    <style id="widget-mobile-styles">
-        /* Phone layout: keep content readable and controls easy to tap. */
-        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
-            body { padding: 8px; }
-            .widget-container { width: 100%; max-width: 100%; padding: 16px; box-sizing: border-box; }
-            .widget-container h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
-            .widget-container :is(.instructions-section, .info-box) { padding: 12px; }
-            .widget-container :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
-            .widget-container :is(div, span)[role="button"] {
-                min-height: 44px;
-                min-width: 44px;
-                box-sizing: border-box;
-            }
-            .widget-container :is(button, select) { touch-action: manipulation; }
-            .widget-container :is(select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])) {
-                max-width: 100%;
-                font-size: 16px;
-            }
-            .widget-container input[type="range"] {
-                height: 44px;
-                padding: 0;
-                background: transparent;
-                -webkit-appearance: none;
-                appearance: none;
-            }
-            .widget-container input[type="range"]::-webkit-slider-runnable-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .widget-container input[type="range"]::-webkit-slider-thumb {
-                -webkit-appearance: none;
-                width: 24px;
-                height: 24px;
-                margin-top: -9px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .widget-container input[type="range"]::-moz-range-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .widget-container input[type="range"]::-moz-range-thumb {
-                width: 24px;
-                height: 24px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .widget-container :is(.grid, .two-col, .layout-wrapper, .matrix-grid) > * { min-width: 0; }
-            .widget-container :is(.code-block, .code-block pre, .snippet-host) { min-width: 0; max-width: 100%; }
-            .widget-container .code-toolbar { flex-wrap: wrap; gap: 8px; }
-            .widget-container .widget-footer-links a { padding: 12px 8px; }
-        }
-    </style>
-
-    <style id="widget-device-help">
-        .touch-input-help { display: none !important; }
-        .widget-reset-controls { margin: 0 0 16px; }
-        button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
-        button.widget-reset:hover { background: #3a3a3a; }
-        button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
-        @media (hover: none) and (pointer: coarse) {
-            .desktop-input-help { display: none !important; }
-            p.touch-input-help, div.touch-input-help { display: block !important; }
-            li.touch-input-help { display: list-item !important; }
-            span.touch-input-help { display: inline !important; }
-        }
-    </style>
-</head>
+  </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to interactive lesson</a>
     <main class="widget-container" id="main-content">
@@ -742,15 +670,14 @@
             calibration value should be read from noisy hardware measurements.
           </li>
         </ol>
-        <p class="desktop-input-help">
+        <p>
           Tabs remain available at all times; the green completion cues only
           suggest an order. Use <span class="kbd">Tab</span> to reach controls,
           <span class="kbd">←</span>/<span class="kbd">→</span> on the tab list
           to change lessons, arrow keys on sliders to change amplitude, and
           <span class="kbd">Esc</span> to reset the active experiment.
         </p>
-      <p class="touch-input-help">Tap the lesson tabs to switch experiments; they remain available at all times. Drag the amplitude slider, tap the sampling controls, and use the experiment’s reset button to start again.</p>
-</details>
+      </details>
 
       <details class="instructions-section" aria-labelledby="purpose-heading">
         <summary>
@@ -872,8 +799,8 @@
                 aria-describedby="explore-hint overshoot-note"
               />
               <p id="explore-hint">
-                As A grows, compare the pulse height with the
-                state-vector rotation on the Bloch sphere.
+                As A grows, compare the pulse height on the left with the
+                state-vector rotation on the right.
               </p>
               <p class="graph-hint" id="overshoot-note">
                 A pulse that's too large can overshoot |1⟩ and rotate back
@@ -958,7 +885,7 @@
                 class="bloch-host"
                 tabindex="0"
                 role="img"
-                aria-label="Bloch sphere with state zero at the top, state one at the bottom, plus and minus on the X axis, and plus i and minus i on the Y axis. A green arrow shows the qubit state for the selected amplitude. Drag or use arrow keys to rotate the view." data-touch-aria-label="Bloch sphere with state zero at the top, state one at the bottom, plus and minus on the X axis, and plus i and minus i on the Y axis. A green arrow shows the qubit state for the selected amplitude. Drag with one finger to rotate the view."
+                aria-label="Bloch sphere with state zero at the top, state one at the bottom, plus and minus on the X axis, and plus i and minus i on the Y axis. A green arrow shows the qubit state for the selected amplitude. Drag or use arrow keys to rotate the view."
               ></div>
               <p class="step-hint">
                 Each new amplitude is a fresh pulse from |0⟩. Drag the sphere to
@@ -1653,7 +1580,7 @@
                 class="bloch-host"
                 tabindex="0"
                 role="img"
-                aria-label="Bloch sphere. The state vector appears after you sample. Drag or use arrow keys to rotate the view." data-touch-aria-label="Bloch sphere. The state vector appears after you sample. Drag with one finger to rotate the view."
+                aria-label="Bloch sphere. The state vector appears after you sample. Drag or use arrow keys to rotate the view."
               ></div>
               <p id="cal-bloch-readout"></p>
             </article>
@@ -1821,7 +1748,7 @@
                 alt="Qblox amplitude Rabi data with scattered measurements and a red fitted oscillation"
               />
               <figcaption>
-                Both axes are scaled differently from the Quantum Machines plot, and
+                Both axes are scaled differently from the plot on the left, and
                 the voltage units are arbitrary, but the calibration logic is
                 the same.
               </figcaption>
@@ -3332,7 +3259,7 @@ fit, _ = curve_fit(
     </div>
 
 <footer class="widget-footer" aria-label="Widget and CUDA-Q navigation" style="margin:32px auto 0;padding:16px 12px;border-top:1px solid #444;text-align:center;max-width:1100px;display:flex;flex-wrap:wrap;justify-content:center;gap:16px;">
-  <a href="../visualization-gallery.html" rel="noopener noreferrer" style="color:#76b900;min-height:44px;display:inline-flex;align-items:center;padding:8px 12px;">Back to Visualization Gallery</a>
+  <a href="https://nvidia.github.io/cuda-q-academic/visualization-gallery.html" target="_blank" rel="noopener noreferrer" style="color:#76b900;min-height:44px;display:inline-flex;align-items:center;padding:8px 12px;">Back to Visualization Gallery</a>
   <a href="https://github.com/NVIDIA/cuda-q-academic" target="_blank" rel="noopener noreferrer" style="color:#76b900;min-height:44px;display:inline-flex;align-items:center;padding:8px 12px;">CUDA-Q Academic</a>
 </footer>
     <script data-cudaq-snippet>
@@ -3369,24 +3296,5 @@ fit, _ = curve_fit(
                 new MutationObserver(keep).observe(sec, { subtree: true, attributes: true, attributeFilter: ['tabindex'] }));
         })();
     </script>
-
-<script id="widget-input-labels">
-(() => {
-    const touchInput = window.matchMedia('(hover: none) and (pointer: coarse)');
-    function updateInputLabels() {
-        document.querySelectorAll('[data-touch-aria-label]').forEach(element => {
-            if (!element.hasAttribute('data-desktop-aria-label')) {
-                element.dataset.desktopAriaLabel = element.getAttribute('aria-label') || '';
-            }
-            element.setAttribute('aria-label', touchInput.matches
-                ? element.dataset.touchAriaLabel : element.dataset.desktopAriaLabel);
-        });
-    }
-    window.applyWidgetInputLabels = updateInputLabels;
-    touchInput.addEventListener('change', updateInputLabels);
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', updateInputLabels);
-    else updateInputLabels();
-})();
-</script>
 </body>
 </html>

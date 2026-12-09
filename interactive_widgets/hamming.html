@@ -630,81 +630,11 @@
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
     </style>
-
-    <style id="widget-mobile-styles">
-        /* Phone layout: keep content readable and controls easy to tap. */
-        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
-            body { padding: 8px; }
-            .widget-container { width: 100%; max-width: 100%; padding: 16px; box-sizing: border-box; }
-            .widget-container h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
-            .widget-container :is(.instructions-section, .info-box) { padding: 12px; }
-            .widget-container :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
-            .widget-container :is(div, span)[role="button"] {
-                min-height: 44px;
-                min-width: 44px;
-                box-sizing: border-box;
-            }
-            .widget-container :is(button, select) { touch-action: manipulation; }
-            .widget-container :is(select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])) {
-                max-width: 100%;
-                font-size: 16px;
-            }
-            .widget-container input[type="range"] {
-                height: 44px;
-                padding: 0;
-                background: transparent;
-                -webkit-appearance: none;
-                appearance: none;
-            }
-            .widget-container input[type="range"]::-webkit-slider-runnable-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .widget-container input[type="range"]::-webkit-slider-thumb {
-                -webkit-appearance: none;
-                width: 24px;
-                height: 24px;
-                margin-top: -9px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .widget-container input[type="range"]::-moz-range-track {
-                height: 6px;
-                border-radius: 3px;
-                background: var(--nvidia-accent, #444444);
-            }
-            .widget-container input[type="range"]::-moz-range-thumb {
-                width: 24px;
-                height: 24px;
-                border: 2px solid var(--nvidia-dark, #1a1a1a);
-                border-radius: 50%;
-                background: var(--nvidia-green, #76b900);
-            }
-            .widget-container :is(.grid, .two-col, .layout-wrapper, .matrix-grid) > * { min-width: 0; }
-            .widget-container :is(.code-block, .code-block pre, .snippet-host) { min-width: 0; max-width: 100%; }
-            .widget-container .code-toolbar { flex-wrap: wrap; gap: 8px; }
-            .widget-container .widget-footer-links a { padding: 12px 8px; }
-        }
-        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
-            .syndrome-discovery { min-width: 0; width: 100%; box-sizing: border-box; }
-            .canvas-wrapper { min-width: 0; max-width: 100%; }
-        }
-    </style>
-
-    <style id="widget-device-help">
-        .touch-input-help { display: none !important; }
+    <style id="widget-reset-styles">
         .widget-reset-controls { margin: 0 0 16px; }
         button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
         button.widget-reset:hover { background: #3a3a3a; }
         button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
-        @media (hover: none) and (pointer: coarse) {
-            .desktop-input-help { display: none !important; }
-            p.touch-input-help, div.touch-input-help { display: block !important; }
-            li.touch-input-help { display: list-item !important; }
-            span.touch-input-help { display: inline !important; }
-        }
     </style>
 </head>
 <body>
@@ -724,9 +654,8 @@
             <li><strong>2. Discover Syndromes</strong> — Click exactly one bit in the codeword to inject a single-bit error. The Syndrome Discovery table fills in as you discover each syndrome. Remove the error and try the next bit until all 7 syndromes are found.</li>
             <li><strong>3. Test Two-Bit Errors</strong> — Once all 7 syndromes are discovered, multi-bit errors are unlocked. Add two errors to see the syndrome match a <em>different</em> single-bit entry — demonstrating that the decoder would apply the wrong correction.</li>
         </ol>
-        <p class="desktop-input-help"><strong>Keyboard:</strong> <span class="kbd">Tab</span> — move between sections. <span class="kbd">Left</span> / <span class="kbd">Right</span> — move between bit buttons. <span class="kbd">Enter</span> or <span class="kbd">Space</span> — toggle. <span class="kbd">ESC</span> — reset.</p>
-    <p class="touch-input-help">Tap a data bit to change the message. Tap a codeword bit to add or remove an error. Use Reset to start over.</p>
-</details>
+        <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> — move between sections. <span class="kbd">Left</span> / <span class="kbd">Right</span> — move between bit buttons. <span class="kbd">Enter</span> or <span class="kbd">Space</span> — toggle. <span class="kbd">ESC</span> — reset.</p>
+    </details>
 <div class="widget-reset-controls"><button type="button" class="widget-reset" id="widget-reset">Reset</button></div>
 
     <div class="controls">
@@ -813,7 +742,7 @@
 
 <footer class="widget-footer" aria-label="Widget and CUDA-Q navigation">
             <div class="widget-footer-links">
-                <a href="../visualization-gallery.html" rel="noopener noreferrer">Back to Visualization Gallery</a>
+                <a href="https://nvidia.github.io/cuda-q-academic/visualization-gallery.html" target="_blank" rel="noopener noreferrer">Back to Visualization Gallery</a>
                 <a href="https://github.com/NVIDIA/cuda-q-academic" target="_blank" rel="noopener noreferrer">CUDA-Q Academic</a>
             </div>
         </footer>
@@ -932,7 +861,7 @@
                         data-bit-index="${i}"
                         onclick="toggleData(${i})"
                         aria-pressed="${bit === 1}"
-                        aria-label="${label}: currently ${bit}. Press Space or Enter to toggle." data-touch-aria-label="${label}: currently ${bit}. Tap to toggle.">
+                        aria-label="${label}: currently ${bit}. Press Space or Enter to toggle.">
                     ${bit}
                     <span class="sub-label" aria-hidden="true">D${i+1}</span>
                 </button>
@@ -968,7 +897,7 @@
                         onclick="toggleError(${i})"
                         ${disabled ? 'disabled' : ''}
                         aria-pressed="${isError === 1}"
-                        aria-label="${label}: value ${bit}, ${errorStatus}. Press Space or Enter to toggle error." data-touch-aria-label="${label}: value ${bit}, ${errorStatus}. Tap to toggle error.">
+                        aria-label="${label}: value ${bit}, ${errorStatus}. Press Space or Enter to toggle error.">
                     ${bit}
                     <span class="sub-label" aria-hidden="true">${isParity ? 'P'+bitNum : 'D'+bitNum}</span>
                 </button>
@@ -977,7 +906,6 @@
 
         updateLogic(received);
         renderSyndromeTable();
-        if (window.applyWidgetInputLabels) window.applyWidgetInputLabels();
     }
 
     function toggleData(i) {
@@ -1385,25 +1313,6 @@
     </script>
 <script>
 document.getElementById('widget-reset').addEventListener('click', resetSimulation);
-</script>
-
-<script id="widget-input-labels">
-(() => {
-    const touchInput = window.matchMedia('(hover: none) and (pointer: coarse)');
-    function updateInputLabels() {
-        document.querySelectorAll('[data-touch-aria-label]').forEach(element => {
-            if (!element.hasAttribute('data-desktop-aria-label')) {
-                element.dataset.desktopAriaLabel = element.getAttribute('aria-label') || '';
-            }
-            element.setAttribute('aria-label', touchInput.matches
-                ? element.dataset.touchAriaLabel : element.dataset.desktopAriaLabel);
-        });
-    }
-    window.applyWidgetInputLabels = updateInputLabels;
-    touchInput.addEventListener('change', updateInputLabels);
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', updateInputLabels);
-    else updateInputLabels();
-})();
 </script>
 </body>
 </html>
