@@ -11,3 +11,9 @@ Learners should have familiarity with Jupyter notebooks and programming in Pytho
 The Jupyter notebooks in this folder are designed to run in an environment with CUDA-Q and Python.  For instructions on how to install CUDA-Q on your machine, check out this [guide](https://nvidia.github.io/cuda-quantum/latest/using/quick_start.html#install-cuda-q).
 
 Otherwise, explore our [Learning Pathways page](https://nvidia.github.io/cuda-q-academic/learningpath.html) for additional cloud-based options to run these notebooks.
+
+> **Note**
+>
+> Some lessons, such as [Linear Combination of Unitaries (LCU)](lcu-block-encoding/lesson.md), use an **agentic-friendly format**. Open the lesson folder in VS Code or another editor to read `lesson.md` and run the Python exercises in `scripts/`. The lesson ends with an open-ended AI coding project that you complete with a coding agent.
+>
+> You can also work through these lessons in Jupyter. Each generated lesson folder includes a notebook (`lesson.ipynb`) alongside the exercise scripts. In Google Colab, uncomment and run the setup cell to install CUDA-Q and download the lesson files.

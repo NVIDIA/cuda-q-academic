@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="790" height="500" viewBox="0 0 790 500" role="img" aria-labelledby="title desc">
+<title id="title">CUDA-Q Dynamics excitation-transfer trajectory</title>
+<desc id="desc">A direct CUDA-Q Dynamics simulation of excitation transfer. It computes the q1 Pauli-Z expectation value and plots the equivalent q1 excited-state probability over time.</desc>
+<rect width="100%" height="100%" rx="18" fill="#1a1a1a"/>
+<text x="395.0" y="42" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#f5f5f5">CUDA-Q Dynamics: two-qubit excitation transfer</text>
+<rect x="35" y="73" width="720" height="372" rx="14" fill="#2a2a2a" stroke="#76b900" stroke-width="2"/>
+<text x="395.0" y="108" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#e0e0e0">H = 0.4(Z₀ − Z₁) + 0.6(X₀X₁ + Y₀Y₁)</text>
+<text x="395.0" y="136" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#f5f5f5">prepared input: |01⟩ (excitation on q₀)</text>
+<text x="395.0" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#f5f5f5">computed: ⟨Z₁⟩    plotted: P(q₁ = 1) = (1 − ⟨Z₁⟩) / 2</text>
+<line x1="100" y1="220" x2="100" y2="405" stroke="#9e9e9e" stroke-width="1"/>
+<line x1="100" y1="405" x2="745" y2="405" stroke="#9e9e9e" stroke-width="1"/>
+<line x1="100" y1="220.0" x2="745" y2="220.0" stroke="#555" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="90" y="224.0" text-anchor="end" font-family="Arial,sans-serif" font-size="12" fill="#bdbdbd">1.0</text>
+<line x1="100" y1="312.5" x2="745" y2="312.5" stroke="#555" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="90" y="316.5" text-anchor="end" font-family="Arial,sans-serif" font-size="12" fill="#bdbdbd">0.5</text>
+<line x1="100" y1="405.0" x2="745" y2="405.0" stroke="#555" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="90" y="409.0" text-anchor="end" font-family="Arial,sans-serif" font-size="12" fill="#bdbdbd">0.0</text>
+<polyline fill="none" stroke="#76b900" stroke-width="3" points="100.0,405.0 116.1,404.3 132.2,402.4 148.4,399.1 164.5,394.6 180.6,389.1 196.8,382.5 212.9,375.0 229.0,366.9 245.1,358.2 261.2,349.2 277.4,340.0 293.5,330.8 309.6,321.8 325.8,313.2 341.9,305.2 358.0,297.9 374.1,291.6 390.2,286.2 406.4,282.0 422.5,279.0 438.6,277.3 454.8,277.0 470.9,277.9 487.0,280.2 503.1,283.7 519.2,288.4 535.4,294.2 551.5,301.0 567.6,308.6 583.8,316.9 599.9,325.6 616.0,334.7 632.1,344.0 648.3,353.1 664.4,362.0 680.5,370.5 696.6,378.4 712.8,385.5 728.9,391.6 745.0,396.7"/>
+<line x1="132" y1="180" x2="156" y2="180" stroke="#76b900" stroke-width="3"/>
+<text x="164" y="185" font-family="Arial,sans-serif" font-size="14" fill="#e0e0e0">CUDA-Q Dynamics: reported P(q₁ = 1)</text>
+<text x="745" y="427" text-anchor="end" font-family="Arial,sans-serif" font-size="12" fill="#bdbdbd">time from 0 to 2</text>
+<text x="395.0" y="477" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#bdbdbd">This classical GPU simulation reports the excitation-transfer trajectory.</text>
+</svg>

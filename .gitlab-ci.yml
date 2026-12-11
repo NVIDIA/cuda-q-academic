@@ -29,6 +29,7 @@ variables:
   CUDAQ_QEC_WHEELS_URL: ""
  
 stages:
+  - build
   - test
   - notify
  
@@ -471,8 +472,56 @@ stages:
     access: developer
     expire_in: 1 week
 
+build:notebooks:markdown:
+  stage: build
+  image: python:3.12-slim
+  script:
+    - python -m pip install jupytext==1.19.8
+    - python -m unittest discover -s utilities/tests -p 'test_lesson_to_notebook.py'
+    - python utilities/lesson_to_notebook.py
+  artifacts:
+    name: "markdown-lessons-build-$CI_COMMIT_SHORT_SHA"
+    when: always
+    access: developer
+    expire_in: 1 week
+    paths:
+      - lesson-artifacts/
+  rules:
+    - when: on_success
+
+.test:markdown:
+  extends: .test:notebooks
+  needs:
+    - job: build:notebooks:markdown
+      artifacts: true
+  variables:
+    REQUIRE_GPU: "true"
+    NOTEBOOK_GPU_COUNT: "1"
+    OMP_NUM_THREADS: "1"
+    OPENBLAS_NUM_THREADS: "1"
+  rules:
+    - when: on_success
+
+test:notebooks:markdown:
+  extends: .test:markdown
+  script:
+    - python utilities/lesson_to_notebook.py --execute-built
+    - find lesson-artifacts -name lesson.executed.ipynb -exec
+        jupyter nbconvert --to html --output lesson {} +
+  artifacts:
+    name: "markdown-lessons-executed-$CI_COMMIT_SHORT_SHA"
+    when: always
+    paths:
+      - lesson-artifacts/
+
+test:scripts:markdown:
+  extends: .test:markdown
+  script:
+    - python utilities/lesson_to_notebook.py --test-scripts
+
 test:notebooks:cpu:
   extends: .test:notebooks
+  dependencies: []
   variables:
     NOTEBOOK_MODULES: |
       quick-start-to-quantum|quick-start-to-quantum/solutions|*.ipynb
@@ -517,6 +566,7 @@ test:notebooks:cpu:
 
 test:notebooks:gpu:
   extends: .test:notebooks
+  dependencies: []
   variables:
     REQUIRE_GPU: "true"
     NOTEBOOK_MODULES: |
@@ -558,6 +608,7 @@ test:notebooks:gpu:
 # ---------------------------------------------------------------------------
 test:notebooks:nightly:
   extends: .test:notebooks
+  dependencies: []
   image:
     name: $CUDAQX_NIGHTLY_IMAGE
     entrypoint: [""]

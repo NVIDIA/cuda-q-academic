@@ -15,3 +15,5 @@ venv/
 ehthumbs.db
 Thumbs.db
 
+# Generated Markdown lesson bundles
+/lesson-artifacts/
