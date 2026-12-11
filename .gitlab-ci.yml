@@ -73,6 +73,7 @@ stages:
         qutip
         pyscf
         genQC==0.2.5
+        open_clip_torch==3.3.0
         galois
         torch
         scikit-learn
