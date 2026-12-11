@@ -87,6 +87,40 @@ test.describe('widget pages', () => {
   }
 
   if (!live) {
+    test('LCU sliders change only the inputs in the tested Python example', async ({ page }) => {
+      await openPage(page, 'interactive_widgets/lcu-block-encoding.html');
+      await page.locator('details.code summary').click();
+      const source = readFileSync(join(ROOT, 'widget-examples/lcu_block_encoding.py'), 'utf8')
+        .trimEnd().replace(/^# pip install /, '%pip install ');
+      const listing = page.locator('#code .snippet-code');
+      expect(await listing.textContent()).toBe(source);
+
+      await page.locator('#a1').press('Home');
+      await page.locator('#a2').press('End');
+      expect(await listing.textContent()).toBe(source.replace(
+        /^coefficients = .*$/m, 'coefficients = [1.00, -2.00, 2.00, 1.00]'));
+    });
+
+    test('Markdown lessons expose their source and gallery widgets from Get Started', async ({ page }) => {
+      const catalog = JSON.parse(readFileSync(join(ROOT, 'curriculum.json'), 'utf8'));
+      const lessons = Object.values(catalog.lessons).filter(lesson => lesson.source_kind === 'local_markdown');
+      expect(lessons.length).toBeGreaterThan(0);
+      await openPage(page, 'learningpath.html');
+      for (const lesson of lessons) {
+        const row = page.locator('.notebook-item').filter({ has: page.getByTitle(lesson.title, { exact: true }) }).first();
+        await row.getByRole('button', { name: 'Get Started' }).click();
+        const source = row.getByRole('link', { name: 'Read Markdown lesson' });
+        await expect(source).toHaveAttribute('href', lesson.link);
+        await expect(source).toBeVisible();
+        for (const id of lesson.widget_ids) {
+          const widget = catalog.widgets[id];
+          const link = row.getByRole('link', { name: widget.title, exact: true });
+          await expect(link).toBeVisible();
+          await expect(link).toHaveAttribute('href', widget.live_url);
+        }
+      }
+    });
+
     test('curriculum widget catalog resolves to committed pages', () => {
       const catalog = JSON.parse(readFileSync(join(ROOT, 'curriculum.json'), 'utf8'));
       const paths = validateCatalog(catalog);

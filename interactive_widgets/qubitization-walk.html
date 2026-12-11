@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qubitization Walk — CUDA-Q Academic</title>
+<style>
+:root {
+  color-scheme: dark;
+  /* Neutral surfaces and interactive chrome follow the Visualization Gallery. */
+  --bg: #1a1a1a;
+  --surface: #2a2a2a;
+  --panel: #222;
+  --gutter: clamp(.75rem, 1.6vw, 1.25rem);
+  --inset: clamp(1rem, 2vw, 1.5rem);
+  --border: #444;
+  --control-border: #888;
+  --ink: #e0e0e0;
+  --muted: #aaa;
+  --accent: #76b900;
+  /* The diagram and its readouts share the original amplitude colors. */
+  --zero: #8ecbff;
+  --rest: #ddbbff;
+  --green: #b0e579;
+  --space: clamp(1rem, 2.5vw, 2rem);
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --math: "STIX Two Text", "Cambria Math", Cambria, Georgia, "DejaVu Serif", serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: clamp(.5rem, 2.5vw, 2rem);
+  font: 1rem/1.55 var(--font);
+  background: var(--bg);
+  color: var(--ink);
+}
+.widget-container {
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: var(--space);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  border-radius: 8px;
+}
+h1, h2, h3, p { margin: 0; }
+h1 { color: var(--ink); font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
+h2 { font-size: clamp(1.1rem, 1.8vw, 1.35rem); line-height: 1.25; letter-spacing: -.015em; }
+h3 { font-size: 1rem; line-height: 1.35; }
+p + p { margin-top: .55rem; }
+a { color: var(--accent); text-underline-offset: .2em; }
+.note, .matrix-caption { color: var(--muted); font-size: .9375rem; }
+.zero { color: var(--zero); }
+.rest { color: var(--rest); }
+.green { color: var(--green); }
+.formula, .math, .numeric, .return, .output-formula, .matrix-line, #model-note {
+  font-family: var(--math);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.count { font-variant-numeric: tabular-nums; }
+.formula sub, .math sub { font-size: .72em; line-height: 0; }
+.formula, .output-formula { overflow-wrap: anywhere; }
+.formula { font-size: 1.125rem; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.skip { position: absolute; left: 1rem; top: -10rem; z-index: 1; color: var(--bg); background: var(--accent); padding: .65rem 1rem; font-weight: 700; }
+.skip:focus { top: .75rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; white-space: nowrap; }
+[hidden] { display: none !important; }
+
+header { position: relative; }
+.heading-copy { padding-inline-end: 11rem; }
+.eyebrow {
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+.eyebrow { margin-bottom: .4rem; color: var(--muted); }
+.summary-text { max-width: 71ch; margin-top: .6rem; color: var(--muted); }
+.usage summary { position: absolute; inset: 0 0 auto auto; width: fit-content; min-height: 44px;
+  padding: .55rem .8rem; border: 1px solid var(--control-border); border-radius: 4px; cursor: pointer; font-weight: 600; }
+.usage summary::marker { color: var(--accent); }
+.usage ol { max-width: 74ch; margin: .75rem 0; padding-left: 1.5rem; }
+.usage li + li { margin-top: .35rem; }
+.basis, .controls, .plane-panel, .math-panel, .api-reference {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.basis, .plane-panel, .math-panel, .api-reference { padding: var(--inset); }
+.basis { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--gutter) var(--space); margin-top: var(--space); }
+main { display: grid; gap: var(--gutter); margin-top: var(--gutter); }
+.basis-intro > h2 { margin-bottom: .65rem; }
+.basis-defs { display: grid; align-content: start; gap: 1rem; }
+.basis-defs p { margin: 0; }
+.basis-defs strong { display: block; margin-bottom: .15rem; }
+.basis-formula {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem var(--space);
+  align-items: center;
+  background: var(--bg);
+  border-radius: 4px;
+  padding: .8rem 1rem;
+  justify-content: center;
+  color: var(--muted);
+  font-size: .9375rem;
+}
+.basis-formula .formula { color: var(--ink); font-size: clamp(1.25rem, 2vw, 1.5rem); }
+
+.setup { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--space); align-items: start; padding: var(--inset); }
+.instructions h2, .control-label { margin-bottom: .7rem; }
+.cases { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; }
+.cases button[aria-pressed=true] { background: var(--surface); }
+.cases button { display: grid; align-content: start; gap: .3rem; text-align: left; padding: .75rem .9rem; }
+.mode-detail { color: var(--muted); font-size: .9rem; line-height: 1.4; font-weight: 400; }
+.instructions details { margin-top: .4rem; }
+.instructions summary { width: fit-content; display: list-item; min-height: 44px; align-content: center; cursor: pointer; font-size: .92rem; font-weight: 600; }
+.instructions summary::marker { color: var(--accent); }
+.instructions details p { max-width: 64ch; }
+kbd { font: .85em var(--font); font-weight: 600; color: var(--ink); border: 1px solid var(--border); background: var(--bg); border-radius: 3px; padding: .03em .32em; }
+.configuration { min-width: 0; }
+.control-label { display: block; font-size: clamp(1.1rem, 1.8vw, 1.35rem); font-weight: 700; line-height: 1.25; letter-spacing: -.015em; }
+button, select {
+  min-height: 44px;
+  padding: .55rem .85rem;
+  border-radius: 4px;
+  border: 1px solid var(--control-border);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+button { cursor: pointer; font-weight: 600; line-height: 1.25; }
+button:hover:enabled, select:hover { border-color: var(--accent); }
+button:disabled { opacity: .55; cursor: default; }
+button[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 -3px var(--accent); }
+.btn-primary { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.btn-primary:hover:enabled { box-shadow: inset 0 0 0 1px var(--bg); }
+select { width: 100%; }
+.model { padding-top: .6rem; }
+.model .note { max-width: 94ch; }
+.transport { padding: .85rem var(--inset); background: var(--bg); border-radius: 0 0 8px 8px; }
+.steps { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.count { margin-left: auto; font-size: .9rem; color: var(--muted); }
+.gate-sequence { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; font-size: .9rem; }
+#gate-u, #gate-r { padding: .3rem .6rem; border-bottom: 2px solid var(--border); }
+.gate-sequence .active { border-color: var(--accent) !important; font-weight: 700; color: var(--accent); }
+#gate-status { color: var(--muted); }
+
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(37.5rem, 1.1fr); align-items: start; gap: var(--gutter); }
+.plane-panel > h2, .math-panel > h2 { margin-bottom: .6rem; }
+.plane-panel h2 .math { display: inline-block; }
+.plane-panel figure { container-type: inline-size; margin: .8rem 0; padding: .6rem; border-radius: 5px; background: var(--bg); }
+#plane { display: block; width: 100%; max-width: 32.5rem; height: auto; margin: auto; }
+svg text { font: 1.125rem var(--font); fill: var(--muted); }
+.reflection-axis { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 12 7; }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1rem; padding: .5rem .25rem .2rem; font-size: .85rem; }
+.legend > span { white-space: nowrap; }
+.legend i { display: inline-block; width: 1.1rem; border-top: 3px solid currentColor; margin-right: .35rem; vertical-align: middle; }
+.legend .axis-key i, .legend .rest i { border-top-style: dashed; }
+.operation-note { color: var(--ink); }
+.numeric { display: flex; flex-wrap: wrap; gap: .35rem 1.4rem; margin: .65rem 0 1rem; font-size: 1.15rem; }
+.equation { margin-block: .9rem; overflow-wrap: anywhere; }
+.matrix-region { overflow-x: auto; padding: .55rem; background: var(--bg); border-radius: 4px; }
+.matrix-line { display: flex; gap: .55em; align-items: center; width: max-content; white-space: nowrap; font-size: 1.075rem; line-height: 1.35; }
+.matrix-line + .matrix-line { margin-top: .7rem; }
+.matrix { position: relative; display: inline-grid; gap: .32em .95em; border-inline: 1px solid currentColor; padding: .25em .55em; text-align: center; }
+.matrix::before, .matrix::after { content: ""; position: absolute; inset-block: 0; width: .35em; border-block: 1px solid currentColor; }
+.matrix::before { left: 0; }
+.matrix::after { right: 0; }
+.m2 { grid-template-columns: repeat(2, 1fr); }
+.matrix-line + .matrix-line .matrix { text-align: right; }
+.matrix span { color: var(--zero); }
+.matrix.m2 span:nth-child(n+3), .matrix.m1 span:nth-child(2) { color: var(--rest); }
+.matrix-caption { margin-top: .55rem; }
+.results { display: grid; gap: 1rem; padding: 1rem; background: var(--bg); border-radius: 5px; }
+.result > h3 { margin-bottom: .3rem; }
+.result .note { margin-top: .25rem; }
+.return { color: var(--zero); font-size: 1.5rem; font-weight: 400; }
+.takeaway { padding: .25rem var(--inset); border-left: 3px solid var(--zero); }
+.takeaway p { max-width: 82ch; }
+.takeaway h2, .api-reference h2 { margin-bottom: .4rem; }
+.api-reference p { max-width: 76ch; }
+.output-formula { font-size: 1.15rem; }
+.footer { margin-top: var(--space); }
+
+/* SVG labels scale with the plot's viewBox. Keep them legible in narrow panels. */
+@container (max-width: 29rem) {
+  #plane text { font-size: 1.375rem; }
+}
+@container (max-width: 24rem) {
+  #plane text { font-size: 1.625rem; }
+}
+@container (max-width: 19rem) {
+  #plane text { font-size: 2rem; }
+  #plane text:first-of-type { transform: translateY(5px); }
+}
+@media (max-width: 70rem) {
+  .lab { grid-template-columns: 1fr; }
+  .results { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+}
+@media (max-width: 760px) {
+  .basis, .setup { grid-template-columns: 1fr; }
+  .basis, .setup { gap: 1rem; }
+  .heading-copy { padding-inline-end: 0; }
+  .usage summary { position: static; margin-top: .75rem; }
+  .count { flex-basis: 100%; margin-left: 0; }
+}
+@media (max-width: 440px) {
+  body { padding: .35rem; }
+  .widget-container { padding: .85rem; }
+  .cases { grid-template-columns: 1fr; }
+  .steps button { font-size: .925rem; padding-inline: .6rem; }
+  .matrix-line { font-size: 1rem; gap: .4em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the experiment</a>
+<div class="widget-container">
+<header><div class="heading-copy"><div class="eyebrow">CUDA-Q Academic · Quantum walks</div><h1>Qubitization Walk</h1><p class="summary-text">Follow two amplitudes: repeating the encoding returns to the start; pairing two reflections produces a rotation and a polynomial response.</p></div>
+<details class="usage" id="instructions">
+  <summary>Instructions</summary>
+  <ol>
+    <li>Choose <strong>Encoding</strong> or <strong>Walk</strong>, then select an eigenstate to follow.</li>
+    <li>In Encoding mode, press <strong>Apply U<sub>H</sub></strong> twice to see the arrow return to its start. In Walk mode, press <strong>Apply U<sub>H</sub></strong> and then <strong>Apply R</strong> to complete one walk step.</li>
+    <li>Compare the hollow point (before) with the arrow tip (after). Use <strong>Previous operation</strong> to go back one click or <strong>Restart</strong> to return to the starting state.</li>
+  </ol>
+  <p class="note"><kbd>Tab</kbd> moves between controls. Use <kbd>Enter</kbd> or <kbd>Space</kbd> to activate buttons and arrow keys to select an eigenstate.</p>
+</details>
+</header>
+<section class="basis" aria-labelledby="basis-title">
+<div class="basis-intro"><h2 id="basis-title">Read the arrow as two amplitudes.</h2><p>U<sub>H</sub> is the full PREPARE → SELECT → UNPREPARE encoding of H/α; α is its normalization. R flips only the zero-label sign. To understand the mechanism, assume the system input is one energy eigenstate, H|E⟩ = E|E⟩. This is a simplifying assumption for visualization, not a requirement to find or prepare an eigenstate. Two <em>joint label-and-system states</em> define the directions:</p></div>
+<div class="basis-defs"><p><strong class="zero">Zero-label direction |g<sub>E</sub>⟩</strong> |0<sub>label</sub>⟩|E⟩: the starting state.</p><p><strong class="rest">Remainder direction |b<sub>E</sub>⟩</strong> After one encoding, gather all the terms whose label register contains at least one 1. Normalizing that part of the joint state gives |b<sub>E</sub>⟩. It is orthogonal to |g<sub>E</sub>⟩ because their labels never overlap. The walk tracks these terms together with one amplitude.</p></div>
+<div class="basis-formula"><div class="formula"><var>U<sub>H</sub></var>|<var>g<sub>E</sub></var>⟩ = <span class="zero"><var>x</var>|<var>g<sub>E</sub></var>⟩</span> + <span class="rest"><var>s</var>|<var>b<sub>E</sub></var>⟩</span></div><div><span class="zero math"><var>x</var> = <var>E</var>/<var>α</var></span> comes from <span class="math">(<var>H</var>/<var>α</var>)|<var>E</var>⟩ = <var>x</var>|<var>E</var>⟩</span>. <span class="rest math"><var>s</var> = √(1 − <var>x</var>²)</span> is the remainder's norm.</div></div>
+</section>
+<main id="main" tabindex="-1">
+<div class="controls">
+<div class="setup">
+<section class="instructions" aria-labelledby="instructions-title">
+  <h2 id="instructions-title">Choose a circuit to repeat</h2>
+  <div class="cases" role="group" aria-labelledby="instructions-title">
+    <button type="button" id="bare" class="btn-secondary" aria-pressed="true" aria-labelledby="bare-name" aria-describedby="bare-detail">
+      <span id="bare-name">Encoding U<sub>H</sub></span>
+      <span class="mode-detail" id="bare-detail">Apply twice to return the arrow to its start.</span>
+    </button>
+    <button type="button" id="walk" class="btn-secondary" aria-pressed="false" aria-labelledby="walk-name" aria-describedby="walk-detail">
+      <span id="walk-name">Walk U<sub>H</sub> → R</span>
+      <span class="mode-detail" id="walk-detail">Encode, then reflect. Together they rotate the arrow.</span>
+    </button>
+  </div>
+  <details>
+    <summary>How the walk works</summary>
+    <p>For each eigenstate shown here, the zero-label and remainder states define two directions. A walk step rotates the arrow in their plane, like an effective qubit. This construction is called <strong>qubitization</strong>. The walk acts on every component of a superposition at once. The graph follows one eigenstate at a time.</p>
+  </details>
+</section>
+<div class="configuration">
+  <label class="control-label" for="energy-case">Eigenstate to follow</label>
+  <select id="energy-case" aria-describedby="energy-help"><option value="high">Higher energy</option><option value="low">Lower energy</option></select>
+  <div class="model">
+    <p id="model-formula" class="formula"></p>
+    <p id="model-note" class="note"></p>
+    <p id="energy-help" class="note">Switching eigenstates restarts the graph. The circuit works even when the energy is unknown.</p>
+  </div>
+</div>
+</div>
+<div class="transport">
+<div class="steps"><button id="back" class="btn-secondary" disabled>Previous operation</button><button id="next" class="btn-primary">Apply U_H</button><button id="reset" class="btn-secondary">Restart</button><span id="step-count" class="count"></span></div>
+<div id="walk-progress" class="gate-sequence" hidden aria-label="Operations in one walk step"><span id="gate-u">1. U_H · encode</span><span aria-hidden="true">→</span><span id="gate-r">2. R · sign flip</span><span id="gate-status"></span></div>
+</div>
+</div>
+<div class="lab"><section class="plane-panel" aria-labelledby="plane-heading"><h2 id="plane-heading">The arrow represents <span class="math"><var>c</var>|<var>g<sub>E</sub></var>⟩ + <var>d</var>|<var>b<sub>E</sub></var>⟩</span></h2>
+<figure>
+<svg id="plane" viewBox="0 0 520 415" role="img" aria-labelledby="plane-title plane-desc"><title id="plane-title">Two amplitudes in one energy plane</title><desc id="plane-desc"></desc><defs><marker id="arrow-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b0e579"/></marker><marker id="arc-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f7ce85"/></marker></defs>
+<circle cx="250" cy="204" r="140" fill="none" stroke="#738078" stroke-width="1.5"/>
+<path d="M66 204H434" stroke="#8ecbff" stroke-width="1.5"/><path d="M250 38V370" stroke="#ddbbff" stroke-width="1.5"/>
+<text x="250" y="23" text-anchor="middle" style="fill:var(--rest)">d: remainder amplitude</text><text x="250" y="404" text-anchor="middle" style="fill:var(--zero)">c: zero-label amplitude</text><text x="401" y="229">+1</text><text x="77" y="229">−1</text><text x="260" y="57">+1</text><text x="260" y="359">−1</text><g id="geometry"></g></svg>
+<figcaption><div class="legend"><span class="green"><i></i>Joint state</span><span class="zero"><i></i>c component</span><span class="rest"><i></i>d component</span><span id="axis-key" class="axis-key" hidden><i></i><span id="axis-operation"></span> reflection axis</span></div></figcaption></figure>
+<p id="operation-note" class="note operation-note"></p>
+<p class="note">Read the tip of the arrow as a point (c, d). Its horizontal position c gives the amplitude of the zero-label state, and its vertical position d gives the amplitude of the remainder state. The arrow starts at (1, 0). Apply U<sub>H</sub> once to move it to (x, s). Both operations keep the state in this plane, so c² + d² = 1 and the tip stays on the circle.</p>
+</section><section class="math-panel" aria-labelledby="math-title"><h2 id="math-title">Before the first call</h2><p class="note">x and s stay fixed for this energy. After one encoding, (c, d) = (x, s); later operations can change these coordinates.</p><p class="numeric"><span class="zero"><var>x</var> = <output id="x-value"></output></span><span class="rest"><var>s</var> = <output id="s-value"></output></span></p><div id="calculation" class="equation"></div><div class="results"><div class="result"><h3 id="state-label">Current joint state</h3><p class="formula"><span class="zero"><output id="c-value">1.000000</output>|g<sub>E</sub>⟩</span> + <span class="rest">(<output id="d-value">0.000000</output>)|b<sub>E</sub>⟩</span></p><p class="note" id="normalization"></p></div><div class="result"><h3>Blue return amplitude</h3><div id="polynomial" class="return zero"></div><p id="return-meaning" class="note"></p></div></div></section></div>
+<section class="takeaway" aria-labelledby="takeaway-title"><h2 id="takeaway-title">What do I have now?</h2><div id="takeaway"></div></section>
+<section class="api-reference" aria-labelledby="walk-api-heading">
+  <h2 id="walk-api-heading">Quantum walks in CUDA-Q Algorithms</h2>
+  <p>Pass the Hamiltonian’s block encoding to <code>cudaq_algorithms.Walk</code>. On the resulting <code>walk</code> object, <code>walk.kernel(power=k)</code> builds the circuit for <var>k</var> complete walk steps. One step in this widget applies <span class="math"><var>U<sub>H</sub></var></span> and then reflects with <var>R</var>.</p>
+  <p><a href="https://nvidia.github.io/cudaq-algorithms/guide/qubitization_qsvt.html#the-qubitization-walk">CUDA-Q Algorithms walk guide</a></p>
+</section>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+</main><footer class="footer"><p class="note">CUDA-Q convention: W = R U_H. R is a reflection; the pair is a rotation. Analytic illustration of Hermitian Pauli-LCU circuits. <a href="https://nvidia.github.io/cudaq-algorithms/conventions.html">Convention reference</a></p>
+<p class="note"><a href="https://github.com/NVIDIA/cuda-q-academic/blob/main/qis-examples/quantum-walks/lesson.md">Read the quantum walks lesson</a> · <a href="https://nvidia.github.io/cuda-q-academic/visualization-gallery.html">Back to Visualization Gallery</a></p></footer>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const C={zero:'#8ecbff',rest:'#ddbbff',green:'#b0e579',gold:'#f7ce85',muted:'#c0c8c4'};
+const hamiltonian={formula:'H = 0.50 I + 0.75 X − 0.25 Y + 1.00 Z',alpha:2.5,energies:[.5-Math.sqrt(1.625),.5+Math.sqrt(1.625)]};
+let mode='bare',branch='high',n=0;
+const maxCalls=6,clean=v=>Math.abs(v)<1e-12?0:v,f=(v,d=6)=>clean(v).toFixed(d).replace('-','−');
+const x=()=>hamiltonian.energies[branch==='low'?0:1]/hamiltonian.alpha;
+const s=()=>Math.sqrt(1-x()*x()),theta=()=>Math.acos(-x());
+const calls=()=>mode==='bare'?n:Math.ceil(n/2),completed=()=>Math.floor(n/2),pending=()=>mode==='walk'&&n%2===1;
+function applyU(v){return[x()*v[0]+s()*v[1],s()*v[0]-x()*v[1]];}
+function stateAt(t=n,which=mode){let v=[1,0];for(let j=0;j<t;j++){if(which==='bare'||j%2===0)v=applyU(v);else v[0]=-v[0];}return v;}
+function polynomial(k){return ['1','−x','2x² − 1','−4x³ + 3x','8x⁴ − 8x² + 1','−16x⁵ + 20x³ − 5x','32x⁶ − 48x⁴ + 18x² − 1'][k];}
+function elem(tag,attrs={},text){const e=document.createElementNS(NS,tag);for(const[a,b]of Object.entries(attrs))e.setAttribute(a,b);if(text!==undefined)e.textContent=text;return e;}
+const point=(a,b,r=140)=>[250+r*a,204-r*b];
+function line(g,a,b,attrs){const p=point(...a),q=point(...b);g.append(elem('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],...attrs}));}
+function draw(isEncoding){const v=stateAt(),g=$('geometry');g.replaceChildren();
+ if(n>0){
+   // U_H reflects (1, 0) onto (x, s), so its axis bisects their angle.
+   const angle = isEncoding ? Math.atan2(s(), x()) / 2 : Math.PI / 2;
+   const cAxis = Math.cos(angle), dAxis = Math.sin(angle);
+   line(g, [-cAxis, -dAxis], [cAxis, dAxis], {class:'reflection-axis'});
+ }
+ if(n>0){const before=stateAt(n-1),p=point(...before);line(g,[0,0],before,{stroke:C.muted,'stroke-width':1.5,'stroke-dasharray':'5 5'});g.append(elem('circle',{cx:p[0],cy:p[1],r:5,fill:'#171a1b',stroke:C.muted,'stroke-width':1.5}));}
+ if(mode==='walk'&&n>0&&!pending()){const start=(completed()-1)*theta(),end=completed()*theta(),pts=[];for(let j=0;j<=50;j++){const a=start+(end-start)*j/50;pts.push(point(Math.cos(a),Math.sin(a),116));}g.append(elem('path',{d:pts.map((p,i)=>(i?'L':'M')+p.join(',')).join(' '),fill:'none',stroke:C.gold,'stroke-width':2.5,'marker-end':'url(#arc-tip)'}));}
+ line(g,[0,0],[v[0],0],{stroke:C.zero,'stroke-width':5});line(g,[v[0],0],v,{stroke:C.rest,'stroke-width':4,'stroke-dasharray':'7 4'});line(g,[0,0],v,{stroke:C.green,'stroke-width':3.5,'marker-end':'url(#arrow-tip)'});
+ const p=point(...v),q=point(v[0],0);g.append(elem('circle',{cx:p[0],cy:p[1],r:4.5,fill:C.green}));g.append(elem('circle',{cx:q[0],cy:q[1],r:4,fill:C.zero}));
+}
+function matrix(values,cols){return '<span class="matrix m'+cols+'">'+values.map(a=>'<span>'+a+'</span>').join('')+'</span>';}
+function product(m,v,out){return '<div class="matrix-line" aria-hidden="true">'+matrix(m,2)+'<span>×</span>'+matrix(v,1)+'<span>=</span>'+matrix(out,1)+'</div>';}
+function equations(){
+ if(n===0)return '<p>Start at <span class="zero">c = 1</span>, <span class="rest">d = 0</span>. Apply U_H to see the multiplication.</p>';
+ const before=stateAt(n-1),after=stateAt(),isU=mode==='bare'||n%2===1;
+ const symbolic=isU?product(['x','s','s','−x'],['c','d'],['xc + sd','sc − xd']):product(['−1','0','0','1'],['c','d'],['−c','d']);
+ const m=isU?[x(),s(),s(),-x()]:[-1,0,0,1];
+ const numerical=product(m.map(a=>isU?f(a,6):f(a,0)),before.map(a=>f(a,6)),after.map(a=>f(a,6)));
+ let note='';
+ if(n===1)note='The first encoding gives c = x and d = s.';
+ else if(mode==='bare'&&n===2)note='After the second encoding, the new coordinates are c = x·x + s·s = 1 and d = s·x − x·s = 0. The fixed coefficients x, s are different from the current coordinates c, d. The state still satisfies c² + d² = 1.';
+ else if(mode==='walk'&&n===2)note='R changes (x, s) to (−x, s). One walk step is now complete.';
+ else if(mode==='walk'&&n===3)note='U_H acts on (−x, s): c = −x² + s² and d = −2xs. R is still needed to finish step 2.';
+ else if(mode==='walk'&&n===4)note='R negates the first component: c = x² − s² = 2x² − 1. Two full steps are complete.';
+ else note=isU?'Both input components contribute to each output component.':'R negates only c and leaves d unchanged. This completes the walk step.';
+ const alt=(isU?'U_H':'R')+' matrix rows '+m.slice(0,2).map(a=>f(a,6)).join(', ')+'; '+m.slice(2).map(a=>f(a,6)).join(', ')+', times vector '+before.map(a=>f(a,6)).join(', ')+', equals '+after.map(a=>f(a,6)).join(', ')+'.';
+ return '<div class="matrix-region" tabindex="0" role="region" aria-label="Matrix multiplication; scroll if needed">'+symbolic+numerical+'</div><p class="sr-only">'+alt+'</p><p class="matrix-caption">Rows are the blue and purple output components. Displayed numbers are rounded; calculation uses full precision.</p><p>'+note+'</p>';
+}
+function takeaway(){
+ if(mode==='bare')return '<p>'+ (n===0?'The starting state has no polynomial applied yet.':n%2?'For the eigenstate being followed, the blue amplitude is c = x. Another U_H call returns the full state to (c, d) = (1, 0).':'The full state has returned to the start. Repeated U_H only alternates between the identity and the original encoding.')+' Switch to Walk to build higher-degree responses.</p>';
+ if(pending())return '<p>'+completed()+' full walk step'+(completed()===1?' is':'s are')+' complete. You are now between U_H and R. Apply R before interpreting the result as the next power of W.</p>';
+ const k=completed();if(k===0)return '<p>A full step is U_H followed by R. The blue return will become a polynomial of the normalized energy.</p>';
+ return '<p>After <strong>'+k+' full step'+(k===1?'':'s')+'</strong>, the blue zero-label amplitude for the eigenstate being followed is</p><p class="output-formula zero">c = T<sub>'+k+'</sub>(−x) = '+polynomial(k)+'.</p><p>T<sub>'+k+'</sub> is a Chebyshev polynomial. Its argument comes from the fixed normalized energy x = E/α; the number of walk steps sets the polynomial degree. This is an amplitude in the joint state, not a directly measured energy.</p>';
+
+}
+function render(){const v=stateAt(),m=hamiltonian;$('bare').setAttribute('aria-pressed',String(mode==='bare'));$('walk').setAttribute('aria-pressed',String(mode==='walk'));$('x-value').textContent=f(x());$('s-value').textContent=f(s());$('back').disabled=n===0;$('next').disabled=n>=(mode==='bare'?maxCalls:2*maxCalls);$('next').textContent=mode==='walk'&&pending()?'Apply R · finish step '+(completed()+1):'Apply U_H';
+ $('step-count').textContent=mode==='bare'?n+' encoding call'+(n===1?'':'s'):completed()+' full step'+(completed()===1?'':'s')+' · '+calls()+' encoding call'+(calls()===1?'':'s');
+ $('walk-progress').hidden=mode!=='walk';$('gate-u').classList.toggle('active',!pending()&&n<2*maxCalls);$('gate-r').classList.toggle('active',pending());$('gate-status').textContent=pending()?'Paused before R':'Next: start step '+(completed()+1);if(n===2*maxCalls&&mode==='walk')$('gate-status').textContent='Six steps complete';
+ $('model-formula').textContent=m.formula+'; α = '+f(m.alpha,2);for(const [i,opt]of Array.from($('energy-case').options).entries())opt.textContent=(i===0?'Higher':'Lower')+' energy: '+f(m.energies[i===0?1:0],6);
+ $('model-note').textContent='E = '+f(x()*m.alpha,6)+' · x = E/α = '+f(x(),6);
+ $('math-title').textContent=n===0?'Before the first operation':mode==='bare'||pending()?'Applied U_H':'Applied R · step '+completed()+' complete';$('calculation').innerHTML=equations();$('c-value').textContent=f(v[0]);$('d-value').textContent=f(v[1]);$('normalization').textContent='Whole-state normalization: c² + d² = '+f(v[0]**2+v[1]**2)+'.';
+ $('polynomial').textContent=mode==='bare'?'c = '+(n%2?'x':'1'):pending()?(n===1?'c = x':n===3?'c = 1 − 2x²':'c = −['+polynomial(calls())+']'):'c = '+polynomial(completed());
+ $('return-meaning').textContent='At this energy: '+f(v[0])+'. Zero-label probability |c|² = '+f(v[0]**2,6)+'.'+(pending()?' This is an intermediate state; the walk step is unfinished.':'');
+ const isEncoding = mode==='bare' || pending();
+ $('axis-key').hidden = n===0;
+ $('axis-operation').textContent = isEncoding ? 'U_H' : 'R';
+ let operationNote = 'Start at (c, d) = (1, 0). The axes are amplitudes along two fixed joint states.';
+ if(n>0){
+   if(isEncoding){
+     operationNote = 'The dashed line bisects the angle between (1, 0) and (x, s) because U_H reflects one onto the other. ' +
+       (mode==='bare' ? 'Two applications undo one another.' : 'Apply R next to complete the walk step.');
+   }else{
+     operationNote = 'The dashed line follows the vertical d-axis because R flips c and keeps d fixed. The gold arc shows the rotation from both operations together ('+f(theta()*180/Math.PI,2)+'°).';
+   }
+   operationNote += ' The hollow point reflects across the dashed line to the green arrow tip.';
+ }
+ $('operation-note').textContent = operationNote;
+ $('takeaway').innerHTML=takeaway();$('plane-desc').textContent=$('math-title').textContent+'. c = '+f(v[0])+', d = '+f(v[1])+'. '+$('step-count').textContent+'. '+operationNote;draw(isEncoding);
+}
+function announce(){$('live').textContent=$('math-title').textContent+'. '+$('step-count').textContent+'. c = '+$('c-value').textContent+', d = '+$('d-value').textContent;}
+function move(delta){const max=mode==='bare'?maxCalls:2*maxCalls;if(n+delta<0||n+delta>max)return;n+=delta;render();announce();}
+function restart(){n=0;render();announce();}
+function setMode(next){if(next===mode)return;mode=next;restart();}
+$('bare').addEventListener('click',()=>setMode('bare'));$('walk').addEventListener('click',()=>setMode('walk'));$('next').addEventListener('click',()=>move(1));$('back').addEventListener('click',()=>move(-1));$('reset').addEventListener('click',restart);$('energy-case').addEventListener('change',()=>{branch=$('energy-case').value;restart();});render();
+</script>
+</body>
+</html>

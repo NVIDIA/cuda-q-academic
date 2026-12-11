@@ -110,6 +110,21 @@
       "widget_id": "trajectory-noise-demo",
       "html": "interactive_widgets/trajectory_noise_demo.html",
       "python": "widget-examples/trajectory_noise_demo.py"
+    },
+    {
+      "widget_id": "lcu-block-encoding",
+      "html": "interactive_widgets/lcu-block-encoding.html",
+      "python": "widget-examples/lcu_block_encoding.py",
+      "generate_snippet": true,
+      "slider_inputs": [
+        "coefficients"
+      ]
+    },
+    {
+      "widget_id": "double-factorization",
+      "html": "chemistry-simulations/Images/double-factorization-explorer.html",
+      "python": "widget-examples/double_factorization.py",
+      "generate_snippet": true
     }
   ]
 }

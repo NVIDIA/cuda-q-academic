@@ -38,7 +38,7 @@ What it covers:
 - Local `href`/`src` attributes point to files that exist in the checkout.
 - `curriculum.json` is internally consistent (tracks, lessons, gallery order) and its widget entries map to real pages.
 - When `widget-examples/manifest.json` exists, each listed widget has a matching `curriculum.json` entry and agrees on the page path.
-- Three interactions: CNOT state, binary fraction toggles, gallery preview iframe.
+- Interaction checks cover the CNOT state, binary fraction toggles, gallery preview iframe, and LCU slider values in the copyable Python example.
 
 ## Python example checks (`widgets:examples`)
 
@@ -60,6 +60,10 @@ This job is the fast gate: stdlib only, no installs, so it fails in seconds on a
 
 The two jobs are not redundant. `widgets:examples-run` proves the `.py` files work; the snippet check above proves the HTML shows *those same* files. Without it, a widget page could display code that CI never executed, which is the version learners actually copy. Keep both.
 
+### Building the LCU and Double Factorization snippets
+
+Edit their scripts in `widget-examples/`, then run `npm run build` from the repository root. This reads the current Python files and regenerates the code listings in both widget pages. Commit the updated HTML alongside the scripts so the branch-served site publishes the new listings. CI flags a script change if its published listing would be stale. The builder updates entries marked `generate_snippet` in the manifest. The HTML includes the source so the widgets also open offline. LCU substitutes the current slider values for the coefficient list. The remaining Python is shared across settings.
+
 ## Executing the examples (`widgets:examples-run`)
 
 This is the check that fails on CUDA-Q API errors. Each example is executed in a subprocess; a non-zero exit or a hang fails the job, and the traceback is printed.
@@ -72,6 +76,7 @@ Examples declare their dependencies in a leading `# pip install ...` comment. `c
 |---|---|---|
 | `general` | `cudaq qutip matplotlib scipy` | 18 |
 | `qec` | `cudaq-qec` | 1 |
+| `algorithms` | `cudaq-algorithms pyscf` (CUDA-Q is installed by CUDA-Q Algorithms) | 2 |
 | `chemistry` | `cudaq==0.15.1 cudaq-algorithms==0.1.0 pyscf` | 3 |
 
 The chemistry examples pin CUDA-Q 0.15.1 and must not share an environment with the rest (their own `# pip install` lines pin it, and MR !79 documents the requirement), so each environment is a separate parallel job. The unpinned groups are mutually compatible and share one environment to avoid repeating a large install.

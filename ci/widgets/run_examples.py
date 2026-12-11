@@ -37,6 +37,7 @@ MANIFEST = f"{EXAMPLES_DIR}/manifest.json"
 # each other, so they share one environment to avoid repeating a large install.
 ENVIRONMENTS = {
     "general": ["cudaq", "qutip", "matplotlib", "scipy"],
+    "algorithms": ["cudaq-algorithms", "pyscf"],
     "qec": ["cudaq-qec"],
     "chemistry": ["cudaq==0.15.1", "cudaq-algorithms==0.1.0", "pyscf"],
 }

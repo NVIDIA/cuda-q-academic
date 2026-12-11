@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LCU Block Encoding — CUDA-Q Academic</title>
+<style>
+:root{
+  --accent:#76b900;
+  --accent-dark:#5e9400;
+  --bg:#1A1A1A;
+  --surface:#2A2A2A;
+  --border:#444444;
+  --fg:#E0E0E0;
+  --muted:#AAAAAA;
+  /* per-term identity colours, lightened so every one clears 4.5:1 on --surface */
+  --t-i:#AAAAAA;
+  --t-x:#76b900;
+  --t-y:#C77DEB;
+  --t-z:#5FA8F5;
+  --t-neg:#F06BB5;
+  --gutter:clamp(16px,3vw,36px);
+  --section-gap:clamp(24px,4vw,40px);
+  --math:"STIX Two Text","Cambria Math",Cambria,Georgia,"DejaVu Serif",serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background-color:var(--bg);
+  color:var(--fg);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  line-height:1.5;
+  padding:24px 16px;
+  -webkit-font-smoothing:antialiased;
+}
+
+.skip-link{position:absolute;top:-40px;left:0;background:var(--accent);color:#000;
+  padding:8px 16px;z-index:100;text-decoration:none;font-weight:bold}
+.skip-link:focus{top:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border-width:0}
+
+.widget-container{
+  margin:0 auto;
+  max-width:1160px;
+  padding:var(--gutter);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-top:4px solid var(--accent);
+  border-radius:8px;
+}
+.masthead{position:relative}
+.masthead > div{padding-inline-end:11rem}
+.widget-container h1{
+  margin:0;color:var(--fg);font-size:clamp(1.8rem,3.4vw,2.65rem);
+  line-height:1.12;font-weight:650;letter-spacing:-.04em;
+}
+.widget-container .summary-text{
+  margin:10px 0 0;max-width:73ch;color:var(--muted);line-height:1.55;
+}
+.instructions-section[open]{padding-top:4px}
+.instructions-section summary{position:absolute;inset:0 0 auto auto;border:1px solid var(--border);border-radius:4px;padding:0 12px}
+@media(max-width:650px){
+  .masthead > div{padding-inline-end:0}
+  .instructions-section{margin-top:10px}
+  .instructions-section[open]{padding-top:0}
+  .instructions-section summary{position:static}
+}
+.instructions-section ol,.instructions-section p{max-width:78ch}
+
+.instructions-section summary{width:fit-content;min-height:44px;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+.instructions-section summary::-webkit-details-marker{display:none}
+.instructions-section summary::before{
+  content:'▶';font-size:0.7rem;color:var(--accent);transition:transform 0.15s;flex-shrink:0;
+}
+.instructions-section[open] > summary::before{transform:rotate(90deg)}
+.instructions-section summary:focus{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.instructions-section summary h2{display:inline}
+.instructions-section h2{color:var(--fg);font-size:.95rem;margin:0;font-weight:700}
+
+.instructions-section ol{margin-top:12px}
+.instructions-section li{margin-bottom:6px}
+.instructions-section .kbd{background:var(--border);padding:2px 6px;border-radius:4px;
+  font-family:inherit;font-size:0.9em}
+
+/* ---------- panels ---------- */
+.info-box{
+  margin-top:var(--section-gap);
+  border-top:1px solid var(--border);
+  padding-top:20px;
+}
+.masthead + .info-box{margin-top:22px}
+.info-box > h2{margin:0 0 16px;font-size:clamp(1.18rem,2.2vw,1.48rem);line-height:1.35;color:var(--fg)}
+.section-index{display:inline-block;color:var(--accent);font:600 .82rem var(--mono);margin-right:.7rem;
+  border-right:1px solid var(--border);padding-right:.7rem;vertical-align:middle}
+.info-box h3{color:var(--fg);font-size:.95rem;font-weight:600;margin:16px 0 9px}
+
+.hint{color:var(--muted);font-size:0.85rem;font-weight:400;text-transform:none;letter-spacing:0}
+
+/* ---------- buttons ---------- */
+button{font-family:inherit;font-size:0.875rem;border-radius:6px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn-primary{background:var(--accent);color:var(--bg);border:1px solid var(--accent);
+  min-height:44px;min-width:44px;padding:0 18px;font-weight:700}
+.btn-primary:hover{color:#000;box-shadow:inset 0 0 0 1px var(--bg)}
+.btn-secondary{background:transparent;color:var(--fg);border:1px solid var(--muted);
+  min-height:44px;min-width:44px;padding:0 16px;font-weight:600}
+.btn-secondary:hover{background:rgba(255,255,255,0.05);color:#fff}
+button:disabled{opacity:1;cursor:default;color:var(--muted);border-style:dashed}
+.btn-primary:disabled,.btn-primary:disabled:hover{background:var(--surface);color:var(--muted);border:1px dashed var(--border)}
+.btn-secondary:disabled:hover{background:transparent;color:var(--muted)}
+.bit-btn{background:var(--surface);color:#FFFFFF;border:1px solid var(--border);
+  border-bottom:3px solid var(--accent);min-height:44px;min-width:44px;padding:0 14px;font-weight:600}
+.bit-btn:hover,.bit-btn.active{background:var(--accent);color:#000000;border-color:var(--accent)}
+
+/* The equation and its four inputs occupy one shared work surface. */
+.hgrid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);
+  align-items:stretch;gap:var(--gutter)}
+.coefficients{background:var(--bg);padding:20px 24px;border-radius:5px;min-width:0}
+.h-display{font-family:var(--math);font-size:clamp(1.3rem,2vw,1.65rem);font-weight:400;line-height:1.55;
+  font-variant-numeric:tabular-nums;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.h-display .op{color:var(--muted);font-weight:400}
+.h-display span{white-space:nowrap}
+.h-display :is(.t-i,.t-x,.t-y,.t-z){font-style:italic;font-weight:400}
+.coef-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.hgrid h3{color:var(--muted);font-size:.82rem;font-weight:600;margin:0 0 4px}
+.hreadout{display:grid;align-content:center;gap:12px;min-width:0}
+.hreadout > div{min-width:0}
+.hreadout h3{margin-bottom:8px}
+.hreadout > div + div{padding-top:12px;border-top:1px solid var(--border)}
+.hreadout .mat{justify-self:start;width:max-content}
+.ket-line{font:1.15rem/1.5 var(--math);font-variant-numeric:lining-nums tabular-nums}
+.ket-line .op{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:20px 0 0;
+  border-block:1px solid var(--border);padding:14px 0;font-variant-numeric:tabular-nums}
+.stats > div{display:flex;flex-direction:column;gap:3px;padding:0 18px;border-left:1px solid var(--border)}
+.stats > div:first-child{border-left:0;padding-left:0}
+.stats dt{font-size:.82rem;line-height:1.4;color:var(--muted)}
+.stats dd{margin:auto 0 0;font:1.35rem/1.3 var(--math);font-variant-numeric:lining-nums tabular-nums;color:var(--fg)}
+.verdict{display:grid;grid-template-columns:minmax(140px,.65fr) minmax(0,3fr);gap:var(--gutter);
+  margin:16px 0 0;color:var(--muted);font-size:.9rem;line-height:1.55}
+.verdict > b{color:var(--fg)}
+.verdict.ok > b{color:var(--accent)}
+@media(max-width:1100px){
+  .hgrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}
+  .coefficients{padding:16px}
+  .coef-grid{column-gap:14px}
+}
+@media(max-width:880px){
+  .hgrid{grid-template-columns:minmax(0,1fr)}
+  .hreadout{grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));align-items:start;gap:18px}
+  .hreadout > div + div{padding:0;border:0}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+  .stats > div:nth-child(odd){border-left:0;padding-left:0}
+}
+@media(max-width:640px){
+  .hreadout{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:540px){
+  .coef-grid{grid-template-columns:1fr}
+  .verdict{grid-template-columns:minmax(0,1fr);gap:4px}
+}
+
+/* ---------- sliders ---------- */
+.slider-row{display:grid;grid-template-columns:1.1em minmax(0,1fr) 3em;align-items:center;gap:8px;
+  min-height:44px}
+.term-tag{display:flex;align-items:center;justify-content:center;height:24px;
+  font:italic 1.05rem/1 var(--math);cursor:pointer}
+.tag-i{color:var(--t-i)} .tag-x{color:var(--t-x)}
+.tag-y{color:var(--t-y)} .tag-z{color:var(--t-z)}
+.slider-val{font:1rem/1.3 var(--math);font-variant-numeric:lining-nums tabular-nums;color:var(--fg);text-align:right}
+.slider-wrap{display:flex;align-items:center}
+.slider-wrap:focus-within{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+input[type=range]{-webkit-appearance:none;width:100%;height:44px;margin:0;background:transparent}
+input[type=range]:focus{outline:none}
+input[type=range]:focus::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--accent)}
+input[type=range]:focus::-moz-range-thumb{box-shadow:0 0 0 3px var(--accent)}
+input[type=range]::-webkit-slider-runnable-track{width:100%;height:4px;cursor:pointer;
+  background:var(--muted);border-radius:5px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;height:18px;width:18px;
+  border-radius:50%;background:#76B900;cursor:pointer;margin-top:-7px;border:2px solid #1A1A1A}
+input[type=range]::-moz-range-track{width:100%;height:4px;cursor:pointer;background:var(--muted);
+  border-radius:5px}
+input[type=range]::-moz-range-thumb{height:14px;width:14px;border-radius:50%;background:#76B900;
+  cursor:pointer;border:2px solid #1A1A1A}
+
+/* ---------- matrices and math ---------- */
+/* square brackets drawn as corner rules, so the matrix reads as a matrix */
+.mat{position:relative;display:inline-grid;grid-template-columns:repeat(2,1fr);
+  gap:.36em 1.3em;padding:.3em .8em;font:1.13rem/1.35 var(--math);font-variant-numeric:lining-nums tabular-nums}
+.mat::before,.mat::after{content:"";position:absolute;top:0;bottom:0;width:.32em;
+  border:1px solid var(--fg);pointer-events:none}
+.mat::before{left:0;border-right:0}
+.mat::after{right:0;border-left:0}
+.mat span{text-align:center;white-space:nowrap}
+.mat.block{background:rgba(118,185,0,0.14);border-radius:3px}
+.mat.block::before,.mat.block::after{border-color:var(--accent)}
+.matwrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.matlabel{font:1.1rem/1.4 var(--math)}
+.t-i{color:var(--t-i);font-weight:700}
+.t-x{color:var(--t-x);font-weight:700}
+.t-y{color:var(--t-y);font-weight:700}
+.t-z{color:var(--t-z);font-weight:700}
+.fact{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:6px;
+  padding:10px 12px;font-size:0.85rem;color:var(--muted);margin-top:12px;
+  font-variant-numeric:tabular-nums}
+.fact b{color:var(--fg)}
+.fact .hi{color:var(--accent);font-weight:700}
+
+/* ---------- circuit (canonical) ---------- */
+.circuit-wire{stroke:#E0E0E0;stroke-width:2}
+.circuit-gate-box{fill:#2A2A2A;stroke:#76b900;stroke-width:2}
+.circuit-gate-text{fill:#E0E0E0;font-family:Inter,sans-serif;font-weight:bold;font-size:16px;
+  text-anchor:middle;dominant-baseline:middle}
+.circuit-gate-param{fill:#E0E0E0;font-family:Inter,sans-serif;font-weight:bold;font-size:12px;
+  text-anchor:middle;dominant-baseline:middle}
+.circuit-gate-text.operation-name{font-size:14px}
+.circuit-qubit-label{fill:#76b900;font-family:Inter,sans-serif;font-size:14px;font-weight:bold}
+.circuit-ctrl-dot{fill:#76b900;stroke:none}
+.circuit-ctrl-line{stroke:#E0E0E0;stroke-width:2}
+.circuit-target-circle{fill:#2A2A2A;stroke:#76b900;stroke-width:2}
+.circuit-target-plus{stroke:#76b900;stroke-width:2}
+/* widget-specific additions, same palette */
+.circuit-ctrl-open{fill:#2A2A2A;stroke:#76b900;stroke-width:2}
+.circuit-band{fill:#76b900;opacity:0.14}
+.circuit-note{fill:#AAAAAA;font-family:Inter,sans-serif;font-size:12px;text-anchor:middle}
+.circuit-note-l{fill:#AAAAAA;font-family:Inter,sans-serif;font-size:12px}
+.circuit-bracket{fill:none;stroke:#444444;stroke-width:1;stroke-dasharray:4 3}
+.circuit-meter{stroke:#E0E0E0;stroke-width:2;fill:none}
+.dimmed{opacity:.85}
+.circuit-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:8px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main:focus{outline-offset:0}
+#circuit{display:block;width:clamp(820px,100%,1040px);max-width:none;height:auto;margin:0 auto}
+@media (max-width:850px){#circuit{margin:0}}
+
+/* ---------- walk layout ---------- */
+.stepbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;
+  padding:12px 16px;border-bottom:1px solid var(--border)}
+.step-position{display:grid;gap:6px}
+.step-actions{display:flex;gap:8px;flex-wrap:wrap}
+.progress{display:flex;gap:4px}
+.progress i{width:16px;height:3px;background:var(--border);display:block}
+.progress i.done{background:var(--muted)}
+.progress i.now{background:var(--accent)}
+.walk{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:var(--gutter);align-items:start;margin-top:20px}
+@media (max-width:800px){ .walk{grid-template-columns:minmax(0,1fr)} }
+.circuit-figure{min-width:0;margin:0;background:var(--bg);border:1px solid var(--border);border-radius:5px}
+.circuit-figure .circuit-scroll{margin:12px 0 0;padding-inline:8px}
+.circuit-figure .legend{margin:0;padding:10px 16px;border-top:1px solid var(--border)}
+
+.ladder{padding:4px 0 10px;overflow-x:auto;font-variant-numeric:tabular-nums;
+  font-size:0.85rem}
+.lrow{white-space:nowrap;padding:5px 8px;border-left:2px solid transparent}
+.lrow.now{border-left-color:var(--accent);background:var(--bg)}
+.lrow.dim{color:var(--muted)}
+.lstep{display:inline-block;width:96px;min-width:96px;color:var(--muted);font-size:0.72rem;
+  text-transform:uppercase;letter-spacing:1px}
+.lsub{white-space:nowrap;font-size:0.8rem;color:var(--fg);padding:2px 0 5px 106px}
+.lsub .eq{color:var(--muted)}
+.lnew{background:var(--bg);border-radius:3px;padding:1px 4px;
+  outline:1px solid #F9C500}
+.ltag{font-size:0.62rem;letter-spacing:1px;padding:2px 7px;border-radius:3px;margin-left:12px;
+  font-weight:700;text-transform:uppercase}
+.ltag.acc{background:var(--accent);color:#000}
+.ltag.rej{background:var(--border);color:var(--fg)}
+.lrej{color:var(--muted)}
+.lnote{color:var(--muted);font-weight:400}
+.lstrike{text-decoration:line-through;text-decoration-color:var(--t-neg);
+  text-decoration-thickness:2px}
+.lhr{border-top:1px dashed var(--border);margin:9px 0 7px}
+
+.rail{border-left:1px solid var(--border);padding:0 0 0 20px;overflow-wrap:anywhere}
+@media(max-width:800px){.rail{border-left:0;border-top:1px solid var(--border);padding:14px 0 0}}
+.rail-step{font-size:0.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--accent);
+  font-weight:700;margin:0}
+.walk h3{margin:0 0 10px;font-weight:600}
+.rail-say{font-size:0.875rem;color:var(--fg);line-height:1.55;margin-bottom:14px}
+.rail-say b{color:#fff}
+.rail-math{font-size:0.8rem;line-height:1.8;border-top:1px solid var(--border);padding-top:12px;
+  font-variant-numeric:tabular-nums}
+.rail-math .h{font-size:0.65rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);
+  font-weight:700;margin:4px 0 6px}
+.rail-math .h.first{margin-top:0}
+.rail-math .dim{color:var(--muted)}
+.rail-math .hi{color:var(--accent);font-weight:700}
+.rail-math .rule{border-top:1px dashed var(--border);margin:11px 0 9px}
+.rail-math .ind{padding-left:14px}
+.rail-math .ptr{font-size:0.78rem;color:var(--muted);line-height:1.5;margin-top:4px}
+.rail-math .ptr b{color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:0.78rem;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend svg{flex:0 0 auto}
+
+/* ---------- results ---------- */
+.locked{color:var(--muted);background:rgba(255,255,255,0.03);border:1px dashed var(--border);
+  border-radius:8px;padding:16px;font-size:0.9rem}
+.p-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.p-num{font-family:var(--math);font-size:2.15rem;font-weight:400;color:var(--accent);line-height:1;
+  font-variant-numeric:tabular-nums}
+.p-sub{color:var(--muted);font-size:0.875rem}
+.probability{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:12px 28px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.probability h3{margin-top:0}
+@media(max-width:700px){.probability{grid-template-columns:1fr}}
+.pbar{height:12px;background:var(--border);border-radius:4px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(to top,#5e9400,#76b900)}
+.pbar-scale{display:flex;justify-content:space-between;color:var(--muted);
+  font-size:0.7rem;margin-top:4px}
+
+.wsplit{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start;
+  margin-top:20px}
+@media (max-width:900px){ .wsplit{grid-template-columns:minmax(0,1fr)} }
+.wscroll{overflow-x:auto}
+.wtab{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.wtab caption{caption-side:top;text-align:left;color:var(--muted);font-size:0.78rem;line-height:1.35;
+  margin-bottom:8px;max-width:560px}
+.wtab th{font-size:0.65rem;font-weight:700;color:var(--muted);padding:0 0 6px;text-align:center;
+  white-space:nowrap}
+.wtab th.rl{text-align:right;padding-right:10px;font-weight:400}
+.wtab th.rl.on{color:var(--fg);font-weight:700}
+.wtab td{min-width:44px;height:44px;text-align:center;font:0.94rem/1.25 var(--math);
+  border:1px solid var(--border);color:var(--muted);background:transparent}
+.wtab td.hb{background:rgba(118,185,0,0.22);color:#fff;font-weight:700;border-color:var(--accent)}
+.runchip{display:inline-block;background:var(--accent);color:#000;font-size:0.6rem;font-weight:700;
+  letter-spacing:0.5px;padding:2px 6px;border-radius:3px}
+.wlegend{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:0.8rem;
+  color:var(--muted)}
+.chip{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:8px;
+  border:1px solid var(--border)}
+.chip.hb{background:rgba(118,185,0,0.22);border-color:var(--accent)}
+.p3intro{font-size:0.875rem;color:var(--fg);line-height:1.6;margin-bottom:16px;max-width:76ch}
+.p3intro b{color:#fff}
+
+details.code{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  margin-top:20px}
+details.code > summary{cursor:pointer;list-style:none;padding:14px 16px;color:var(--accent);
+  font-size:.94rem;font-weight:600;
+  display:flex;align-items:center;gap:8px}
+details.code > summary::-webkit-details-marker{display:none}
+details.code > summary::before{content:'▶';font-size:0.7rem;color:var(--accent);
+  transition:transform .15s;flex-shrink:0}
+details.code[open] > summary::before{transform:rotate(90deg)}
+details.code > summary:focus{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+details.code > p{margin:0 16px 12px;max-width:76ch;line-height:1.6}
+pre{margin:0 16px 16px;padding:14px 16px;background:var(--bg);border:1px solid var(--border);
+  border-radius:6px;color:var(--fg);font-family:var(--mono);font-size:0.75rem;line-height:1.7;
+  overflow-x:auto}
+pre .tok-keyword{color:var(--accent)} pre .tok-comment{color:var(--muted)} pre .tok-number,pre [data-input]{color:#F9C500}
+
+.widget-footer{display:flex;gap:24px;flex-wrap:wrap;margin-top:8px;padding-top:16px;
+  border-top:1px solid var(--border);font-size:0.85rem}
+.widget-footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.widget-footer a:hover{text-decoration:underline}
+.widget-footer a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+@media (max-width:540px){
+  body{padding:8px}
+  .coefficients{padding:12px 16px}
+  .mat{column-gap:.7em;padding-inline:.55em;font-size:1rem}
+  .matwrap .mat{font-size:.94rem;column-gap:.6em}
+  .stepbar{gap:6px}
+  .stepbar button{padding:0 10px}
+  .stepbar{padding:12px}
+  .step-position{width:100%}
+  .widget-footer{gap:0 16px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div id="status-announce" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+
+<main class="widget-container" id="main-content" tabindex="-1">
+
+  <header class="masthead">
+    <div>
+      <h1>LCU Block Encoding</h1>
+      <p class="summary-text">Choose a one-qubit Pauli-sum Hamiltonian. Follow the three steps of the linear combination of unitaries (LCU) method
+        to encode its action in a larger unitary circuit.</p>
+    </div>
+    <details class="instructions-section" aria-labelledby="instructions-heading">
+      <summary><h2 id="instructions-heading">Instructions</h2></summary>
+      <ol>
+        <li>Set signed coefficients in H = h<sub>I</sub>I + h<sub>X</sub>X + h<sub>Y</sub>Y + h<sub>Z</sub>Z; at least one must be nonzero.</li>
+        <li>Step through PREPARE, SELECT, and UNPREPARE. After those three LCU operations,
+          an optional measurement check illustrates the all-zero label component.</li>
+      </ol>
+      <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> moves between controls; the focused
+        slider is ringed in green. On a narrow screen, focus a scrollable diagram, equation, or code listing and use the arrow keys to pan.
+        <span class="kbd">←</span> and <span class="kbd">→</span> step the
+        circuit back and forward. <span class="kbd">Esc</span> resets to the first step.
+        <span class="kbd">Enter</span> or <span class="kbd">Space</span> activates any focused button.</p>
+    </details>
+  </header>
+
+  <!-- ========== 1 · CONTROLS ========== -->
+  <section class="info-box" aria-labelledby="head-choose">
+    <h2 id="head-choose"><span class="section-index">1</span> Choose a Hamiltonian</h2>
+    <div class="hgrid">
+      <div class="coefficients">
+        <div class="h-display" id="hDisplay"></div>
+        <h3>Signed coefficients h<sub>j</sub></h3>
+        <div class="coef-grid" id="alphaSliders"></div>
+      </div>
+      <div class="hreadout">
+        <div>
+          <h3>Matrix form</h3>
+          <div class="mat" id="hMat"></div>
+        </div>
+        <div>
+          <h3>Acting on the input |0⟩</h3>
+          <div class="ket-line" id="hpsiKet"></div>
+        </div>
+      </div>
+    </div>
+    <dl class="stats" id="hStats"></dl>
+    <div class="verdict" id="whyOut"></div>
+  </section>
+
+  <!-- ========== 2 · PRIMARY VISUALIZATION ========== -->
+  <section class="info-box" aria-labelledby="head-walk">
+    <h2 id="head-walk"><span class="section-index">2</span> Step through the LCU circuit</h2>
+    <figure class="circuit-figure">
+      <div class="stepbar">
+        <div class="step-position">
+          <div class="rail-step" id="railStep"></div>
+          <div class="progress" id="progress" aria-hidden="true"></div>
+        </div>
+        <div class="step-actions">
+          <button type="button" class="btn-secondary" id="btnPrev">Back</button>
+          <button type="button" class="btn-primary" id="btnNext">Next</button>
+          <button type="button" class="btn-secondary" id="btnReset">Reset</button>
+        </div>
+      </div>
+        <div class="circuit-scroll" role="region" tabindex="0" aria-label="LCU circuit; scroll horizontally on narrow screens">
+          <svg id="circuit" viewBox="0 0 760 210" role="img" aria-labelledby="circuit-desc"></svg>
+        </div>
+        <p id="circuit-desc" class="sr-only"></p>
+        <figcaption class="legend">
+          <span><svg width="16" height="16" aria-hidden="true"><circle class="circuit-ctrl-dot" cx="8" cy="8" r="6"/></svg>
+                control on 1</span>
+          <span><svg width="16" height="16" aria-hidden="true"><circle class="circuit-ctrl-open" cx="8" cy="8" r="5"/></svg>
+                control on 0</span>
+        </figcaption>
+    </figure>
+    <div class="walk">
+      <div>
+        <h3 id="ladder-title">Joint state by step</h3>
+        <div class="ladder" id="ladder" role="region" tabindex="0" aria-labelledby="ladder-title"></div>
+      </div>
+      <aside class="rail" aria-labelledby="note-title">
+        <h3 id="note-title">Current operation</h3>
+        <div class="rail-say" id="railSay"></div>
+        <div class="rail-math" id="railMath"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ========== 3 · QUANTITATIVE RESULTS ========== -->
+  <section class="info-box" aria-labelledby="head-results">
+    <h2 id="head-results"><span class="section-index">3</span> Examine the block encoding <span class="hint" id="p3note"></span></h2>
+    <div class="locked" id="p3lock">
+      Step through UNPREPARE to see the completed block encoding. The optional measurement check
+      then illustrates its success probability and postselected output.
+    </div>
+    <div id="p3body">
+      <div class="probability">
+        <div>
+          <h3 id="probability-heading">Success probability if the label is measured</h3>
+          <div class="p-head">
+            <span class="p-num" id="pNum"></span>
+            <span class="p-sub" id="pSub"></span>
+          </div>
+        </div>
+        <div>
+          <div class="pbar" role="img" aria-labelledby="probability-heading pNum"><i id="pbar"></i></div>
+          <div class="pbar-scale"><span>0%</span><span>100%</span></div>
+        </div>
+      </div>
+
+      <h3>The block encoding</h3>
+      <div class="p3intro">The non-highlighted branches were not discarded from the mathematics — they
+        are the rest of this matrix. The circuit is one 8×8 unitary <b>W</b>; keep only the |00⟩
+        rows and columns and what is left is <b>H / α</b>. That corner is what "block encoding"
+        names. The remaining blocks are not the desired result, but they complete <b>W</b> to a
+        unitary matrix.</div>
+      <div class="wsplit">
+        <div>
+          <div class="wscroll" role="region" tabindex="0" aria-label="Unitary matrix"><table class="wtab" id="wtab"></table></div>
+          <div class="wlegend">
+            <span><i class="chip hb"></i>the block: ⟨00|W|00⟩ = H / α</span>
+            <span><i class="chip"></i>the remaining blocks complete W to a unitary.</span>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Multiply the block by α</h3>
+          <div id="recover"></div>
+          <div class="fact" id="endianOut"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <details class="code">
+    <summary>CUDA-Q kernel and readout for the current H</summary>
+    <p>The coefficients below follow the sliders. Run the cell to recover H and its zero-label probability. The final lines build the encoding from the same coefficients with CUDA-Q Algorithms.</p>
+    <pre id="code" tabindex="0" role="region" aria-label="CUDA-Q kernel, readout, and Algorithms example"><code class="snippet-code">%pip install cudaq-algorithms
+<span class="tok-keyword">import</span> cudaq
+<span class="tok-keyword">import</span> numpy <span class="tok-keyword">as</span> np
+<span class="tok-keyword">from</span> cudaq_algorithms <span class="tok-keyword">import</span> PauliLCU, sim_utils
+
+<span class="tok-comment"># The sliders set the signed coefficients of I, X, Y and Z, respectively.</span>
+coefficients = <span data-input="coefficients">[<span class="tok-number">1.00</span>, <span class="tok-number">1.00</span>, <span class="tok-number">1.00</span>, <span class="tok-number">1.00</span>]</span>
+weights = np.abs(coefficients)
+normalization = weights.sum()
+beta = np.sqrt(weights / normalization)
+low = np.hypot(beta[<span class="tok-number">0</span>], beta[<span class="tok-number">1</span>])
+high = np.hypot(beta[<span class="tok-number">2</span>], beta[<span class="tok-number">3</span>])
+angles = [
+    <span class="tok-number">2</span> * np.arctan2(high, low),
+    <span class="tok-number">2</span> * np.arctan2(beta[<span class="tok-number">1</span>], beta[<span class="tok-number">0</span>]) <span class="tok-keyword">if</span> low <span class="tok-keyword">else</span> <span class="tok-number">0.0</span>,
+    <span class="tok-number">2</span> * np.arctan2(beta[<span class="tok-number">3</span>], beta[<span class="tok-number">2</span>]) <span class="tok-keyword">if</span> high <span class="tok-keyword">else</span> <span class="tok-number">0.0</span>,
+]
+
+
+@cudaq.kernel
+<span class="tok-keyword">def</span> lcu(th: list[float], h: list[float], system_bit: int):
+    anc = cudaq.qvector(<span class="tok-number">2</span>)
+    sys = cudaq.qubit()
+    <span class="tok-keyword">if</span> system_bit == <span class="tok-number">1</span>:
+        x(sys)
+
+    <span class="tok-comment"># PREPARE the label amplitudes from the coefficient magnitudes.</span>
+    ry(th[<span class="tok-number">0</span>], anc[<span class="tok-number">0</span>])
+    x(anc[<span class="tok-number">0</span>])
+    ry.ctrl(th[<span class="tok-number">1</span>], anc[<span class="tok-number">0</span>], anc[<span class="tok-number">1</span>])
+    x(anc[<span class="tok-number">0</span>])
+    ry.ctrl(th[<span class="tok-number">2</span>], anc[<span class="tok-number">0</span>], anc[<span class="tok-number">1</span>])
+
+    <span class="tok-comment"># SELECT the Pauli for each active label. A negative coefficient</span>
+    <span class="tok-comment"># adds a minus sign only on the branch that selected that Pauli.</span>
+    <span class="tok-keyword">if</span> h[<span class="tok-number">0</span>] &lt; <span class="tok-number">0.0</span>:  <span class="tok-comment"># |00&gt;: I needs only its sign</span>
+        x(anc[<span class="tok-number">0</span>])
+        x(anc[<span class="tok-number">1</span>])
+        z.ctrl(anc[<span class="tok-number">0</span>], anc[<span class="tok-number">1</span>])
+        x(anc[<span class="tok-number">1</span>])
+        x(anc[<span class="tok-number">0</span>])
+
+    <span class="tok-keyword">if</span> h[<span class="tok-number">1</span>] != <span class="tok-number">0.0</span>:  <span class="tok-comment"># |01&gt;: X</span>
+        x(anc[<span class="tok-number">0</span>])
+        x.ctrl([anc[<span class="tok-number">0</span>], anc[<span class="tok-number">1</span>]], sys)
+        <span class="tok-keyword">if</span> h[<span class="tok-number">1</span>] &lt; <span class="tok-number">0.0</span>:
+            z.ctrl(anc[<span class="tok-number">0</span>], anc[<span class="tok-number">1</span>])
+        x(anc[<span class="tok-number">0</span>])
+
+    <span class="tok-keyword">if</span> h[<span class="tok-number">2</span>] != <span class="tok-number">0.0</span>:  <span class="tok-comment"># |10&gt;: Y</span>
+        x(anc[<span class="tok-number">1</span>])
+        y.ctrl([anc[<span class="tok-number">0</span>], anc[<span class="tok-number">1</span>]], sys)
+        <span class="tok-keyword">if</span> h[<span class="tok-number">2</span>] &lt; <span class="tok-number">0.0</span>:
+            z.ctrl(anc[<span class="tok-number">0</span>], anc[<span class="tok-number">1</span>])
+        x(anc[<span class="tok-number">1</span>])
+
+    <span class="tok-keyword">if</span> h[<span class="tok-number">3</span>] != <span class="tok-number">0.0</span>:  <span class="tok-comment"># |11&gt;: Z</span>
+        z.ctrl([anc[<span class="tok-number">0</span>], anc[<span class="tok-number">1</span>]], sys)
+        <span class="tok-keyword">if</span> h[<span class="tok-number">3</span>] &lt; <span class="tok-number">0.0</span>:
+            z.ctrl(anc[<span class="tok-number">0</span>], anc[<span class="tok-number">1</span>])
+
+    <span class="tok-comment"># UNPREPARE by reversing the preparation gates.</span>
+    ry.ctrl(-th[<span class="tok-number">2</span>], anc[<span class="tok-number">0</span>], anc[<span class="tok-number">1</span>])
+    x(anc[<span class="tok-number">0</span>])
+    ry.ctrl(-th[<span class="tok-number">1</span>], anc[<span class="tok-number">0</span>], anc[<span class="tok-number">1</span>])
+    x(anc[<span class="tok-number">0</span>])
+    ry(-th[<span class="tok-number">0</span>], anc[<span class="tok-number">0</span>])
+
+
+<span class="tok-comment"># One simulation per input basis state gives the two columns of H/alpha.</span>
+<span class="tok-comment"># anc[0], anc[1], sys are allocated in order, so rows 0 and 4 have label 00.</span>
+columns = []
+<span class="tok-keyword">for</span> bit <span class="tok-keyword">in</span> (<span class="tok-number">0</span>, <span class="tok-number">1</span>):
+    state = np.asarray(cudaq.get_state(lcu, angles, coefficients, bit))
+    columns.append(state[[<span class="tok-number">0</span>, <span class="tok-number">4</span>]])
+block = np.column_stack(columns)
+print(<span class="tok-string">"H ="</span>, block * normalization)
+print(<span class="tok-string">"P(00) for system input |0&gt; ="</span>, np.linalg.norm(block[:, <span class="tok-number">0</span>]) ** <span class="tok-number">2</span>)
+
+i, x_weight, y_weight, z_weight = coefficients
+expected = [[i + z_weight, x_weight - <span class="tok-number">1j</span>*y_weight],
+            [x_weight + <span class="tok-number">1j</span>*y_weight, i - z_weight]]
+np.testing.assert_allclose(block * normalization, expected, atol=<span class="tok-number">1e-10</span>)
+
+<span class="tok-comment"># CUDA-Q Algorithms can construct the encoding from the same signed terms.</span>
+terms = dict(zip(<span class="tok-string">"IXYZ"</span>, coefficients))
+encoding = PauliLCU(terms)
+kernel = encoding.encode_kernel()
+<span class="tok-keyword">for</span> bit <span class="tok-keyword">in</span> (<span class="tok-number">0</span>, <span class="tok-number">1</span>):
+    psi = sim_utils.state_from(np.eye(<span class="tok-number">2</span>, dtype=complex)[:, bit].copy())
+    output = np.asarray(cudaq.get_state(kernel, psi))
+    good = sim_utils.good_subspace(encoding, output)
+    np.testing.assert_allclose(good, block[:, bit], atol=<span class="tok-number">1e-10</span>)</code></pre>
+  </details>
+
+  <footer class="widget-footer">
+    <a href="https://github.com/NVIDIA/cuda-q-academic/blob/main/qis-examples/lcu-block-encoding/lesson.md">Read the LCU lesson</a>
+    <a href="https://nvidia.github.io/cuda-q-academic/visualization-gallery.html">Back to Visualization Gallery</a>
+    <a href="https://github.com/NVIDIA/cuda-q-academic">CUDA-Q Academic</a>
+  </footer>
+</main>
+
+<script>
+"use strict";
+/* ================= complex + linear algebra ================= */
+const C=(re,im)=>({re:re||0,im:im||0});
+const cadd=(a,b)=>C(a.re+b.re,a.im+b.im);
+const cmul=(a,b)=>C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cscl=(a,s)=>C(a.re*s,a.im*s);
+const cconj=a=>C(a.re,-a.im);
+const cabs=a=>Math.hypot(a.re,a.im);
+const zeros=n=>Array.from({length:n},()=>Array.from({length:n},()=>C(0,0)));
+const eye=n=>{const M=zeros(n);for(let i=0;i<n;i++)M[i][i]=C(1,0);return M;};
+function matmul(A,B){const n=A.length,M=zeros(n);
+  for(let i=0;i<n;i++)for(let k=0;k<n;k++){const a=A[i][k];if(a.re===0&&a.im===0)continue;
+    for(let j=0;j<n;j++)M[i][j]=cadd(M[i][j],cmul(a,B[k][j]));}return M;}
+function dag(A){const n=A.length,M=zeros(n);
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)M[i][j]=cconj(A[j][i]);return M;}
+function kron(A,B){const a=A.length,b=B.length,M=zeros(a*b);
+  for(let i=0;i<a;i++)for(let j=0;j<a;j++)for(let k=0;k<b;k++)for(let l=0;l<b;l++)
+    M[i*b+k][j*b+l]=cmul(A[i][j],B[k][l]);return M;}
+function matvec(A,v){const n=A.length,w=[];
+  for(let i=0;i<n;i++){let s=C(0,0);for(let j=0;j<n;j++)s=cadd(s,cmul(A[i][j],v[j]));w.push(s);}return w;}
+
+const PAULI=[
+  {n:"I",m:[[C(1),C(0)],[C(0),C(1)]],cls:"t-i"},
+  {n:"X",m:[[C(0),C(1)],[C(1),C(0)]],cls:"t-x"},
+  {n:"Y",m:[[C(0),C(0,-1)],[C(0,1),C(0)]],cls:"t-y"},
+  {n:"Z",m:[[C(1),C(0)],[C(0),C(-1)]],cls:"t-z"}
+];
+const I2=PAULI[0].m;
+const ryM=t=>{const c=Math.cos(t/2),s=Math.sin(t/2);return [[C(c),C(-s)],[C(s),C(c)]];};
+
+/* =================================================================
+   Internal index convention is ancilla-major: |a1 a0>|s> -> 4*a1 + 2*a0 + s.
+   This is a display choice, and it is what puts the block in the top-left
+   corner of W. It is NOT cudaq.get_state's statevector layout: there
+   anc[0]=q0, anc[1]=q1, sys=q2, so the ancilla-|00> amplitudes are at
+   indices 0 and 4. The generated kernel extracts those rows explicitly.
+   alpha = sum_j |h_j|;  PREP|00> = sum_j sqrt(|h_j|/alpha)|j>;
+   SEL = sum_j |j><j| (x) sgn(h_j) P_j; PREP^dag . SEL . PREP encodes H/alpha.
+   ================================================================= */
+function buildModel(alpha){
+  const weights=alpha.map(a=>Math.abs(a));
+  const act=[0,1,2,3].filter(j=>weights[j]>1e-9);
+  const s=weights.reduce((a,b)=>a+b,0);
+  if(s<=1e-12) throw new Error("At least one Hamiltonian coefficient must be nonzero.");
+  const beta=weights.map(a=>Math.sqrt(a/s));
+  const signs=alpha.map(a=>a<0?-1:1);
+
+  const n0=Math.hypot(beta[0],beta[1]), n1=Math.hypot(beta[2],beta[3]);
+  const ta=2*Math.atan2(n1,n0);
+  const tb=n0>1e-12?2*Math.atan2(beta[1],beta[0]):0;
+  const tc=n1>1e-12?2*Math.atan2(beta[3],beta[2]):0;
+
+  const A=kron(ryM(ta),I2);
+  const P0=zeros(4),P1=zeros(4); P0[0][0]=P0[1][1]=C(1); P1[2][2]=P1[3][3]=C(1);
+  const Bm=matmul(P0,kron(I2,ryM(tb))), Bn=matmul(P1,kron(I2,ryM(tc)));
+  const B=zeros(4);
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++)B[i][j]=cadd(Bm[i][j],Bn[i][j]);
+  const V=matmul(B,A);
+
+  const gPrep=kron(V,I2), gPrepD=kron(dag(V),I2);
+  const gSel=j=>{const M=eye(8);
+    for(let r=0;r<2;r++)for(let c=0;c<2;c++)
+      M[2*j+r][2*j+c]=cscl(PAULI[j].m[r][c],signs[j]);
+    return M;};
+  const gates=[gPrep,...act.map(gSel),gPrepD];
+
+  const H=[[C(0),C(0)],[C(0),C(0)]];
+  for(const j of act)for(let r=0;r<2;r++)for(let c=0;c<2;c++)
+    H[r][c]=cadd(H[r][c],cscl(PAULI[j].m[r][c],alpha[j]));
+  const Hs=H.map(r=>r.map(z=>cscl(z,1/s)));
+
+  let W=eye(8); gates.forEach(g=>{W=matmul(g,W);});
+
+  const psi=[C(1),C(0)];
+  let v=[psi[0],psi[1],C(0),C(0),C(0),C(0),C(0),C(0)];
+  const states=[v];
+  gates.forEach(g=>{v=matvec(g,v);states.push(v);});
+  const Hpsi=[H[0][0],H[1][0]];
+  const nH=Math.hypot(cabs(Hpsi[0]),cabs(Hpsi[1]));
+  // An impossible outcome can leave a roundoff residue in the simulated circuit.
+  const pSucc=nH===0 ? 0 : cabs(v[0])**2+cabs(v[1])**2;
+  const conditionalState=pSucc===0 ? null : v.slice(0,2).map(z=>cscl(z,1/Math.sqrt(pSucc)));
+
+  const cf=[0,1,2,3].map(k=>[0,1,2,3].map(j=>
+    cscl(cconj(V[j][k]),beta[j]*signs[j])));
+  const runs=[0,1].map(c=>[0,1,2,3,4,5,6,7].map(r=>W[r][c]));
+
+  let err=0;
+  for(let r=0;r<2;r++)for(let c=0;c<2;c++)
+    err=Math.max(err,cabs(C(W[r][c].re-Hs[r][c].re,W[r][c].im-Hs[r][c].im)));
+
+  return {alpha,weights,signs,act,s,beta,ta,tb,tc,V,W,H,Hs,psi,Hpsi,nH,states,conditionalState,cf,runs,pSucc,err};
+}
+const buildSteps=act=>[{k:"init"},{k:"prep"},...act.map(j=>({k:"sel",j})),{k:"unprep"},{k:"check"}];
+
+/* ================= state ================= */
+const codeCoefficients=document.querySelector('#code [data-input="coefficients"]');
+const DEFAULT_A=JSON.parse(codeCoefficients.textContent);                 /* signed one-qubit Pauli coefficients */
+let alpha=DEFAULT_A.slice();
+let step=0, M=null, STEPS=[];
+
+/* proper U+2212 minus, and anything that rounds to zero at the chosen
+   precision prints as zero rather than "−0.00" */
+const nf=(x,dp)=>{const s=Math.abs(x).toFixed(dp); return (x<0&&parseFloat(s)!==0?"−":"")+s;};
+const f2=x=>(Math.abs(x)<5e-3?"0":nf(x,2));
+function fc(z,dp){
+  dp=dp||2; const eps=0.5*Math.pow(10,-dp);
+  const sr=Math.abs(z.re)<eps, si=Math.abs(z.im)<eps;
+  if(sr&&si) return "0";
+  if(si) return nf(z.re,dp);
+  if(sr) return nf(z.im,dp)+"i";
+  return nf(z.re,dp)+(z.im<0?" − ":" + ")+Math.abs(z.im).toFixed(dp)+"i";
+}
+function sgn(z,first,dp){
+  dp=dp||2; const eps=0.5*Math.pow(10,-dp);
+  const sr=Math.abs(z.re)<eps, si=Math.abs(z.im)<eps;
+  if(sr&&si) return null;
+  if(si){const neg=z.re<0;
+    return (first?(neg?"−":""):(neg?" − ":" + "))+Math.abs(z.re).toFixed(dp);}
+  if(sr){const neg=z.im<0;
+    return (first?(neg?"−":""):(neg?" − ":" + "))+Math.abs(z.im).toFixed(dp)+"i";}
+  return (first?"":" + ")+"("+fc(z,dp)+")";
+}
+function ketStr(v,dp){
+  dp=dp||2; const out=[];
+  [0,1].forEach(i=>{const t=sgn(v[i],out.length===0,dp); if(t===null) return;
+    out.push(t+"|"+i+"⟩");});
+  return out.length?out.join(""):"0";
+}
+/* parenthesise only when there is more than one term, so a lone complex
+   amplitude reads (a + bi)|1⟩ rather than ( (a + bi)|1⟩ ) */
+function ketExpr(v,dp){
+  dp=dp||2;
+  const nz=[0,1].filter(i=>sgn(v[i],true,dp)!==null).length;
+  const s=ketStr(v,dp);
+  return nz>1 ? "( "+s+" )" : s;
+}
+const KET=j=>"|"+((j>>1)&1)+(j&1)+"⟩";
+const IDXKET=i=>"|"+((i>>2)&1)+((i>>1)&1)+","+(i&1)+"⟩";
+const tk=(j,t)=>`<span class="${PAULI[j].cls}">${t}</span>`;
+const applyP=j=>[PAULI[j].m[0][0],PAULI[j].m[1][0]];
+const applyU=j=>applyP(j).map(z=>cscl(z,M.signs[j]));
+const operatorName=j=>(alpha[j]<-1e-9?"−":"")+PAULI[j].n;
+function signedTerm(j,first){
+  const negative = alpha[j] < -1e-9;
+  const sign = first ? (negative ? "−" : "") : `<span class="op">${negative ? "−" : "+"}</span> `;
+  // Keep the operator with its term when the equation wraps.
+  const term = `<span>${sign}${f2(Math.abs(alpha[j]))} ${tk(j, PAULI[j].n)}</span>`;
+  return first ? term : " "+term;
+}
+const announce=t=>{document.getElementById("status-announce").textContent=t;};
+
+/* ================= 1 · controls ================= */
+function renderControls(){
+  const box=document.getElementById("alphaSliders");
+  if(!box.dataset.built){
+    PAULI.forEach((p,j)=>{
+      const row=document.createElement("div");
+      row.className="slider-row"; row.id="row"+j;
+      row.innerHTML=
+        `<label class="term-tag ${p.cls}" for="a${j}">${p.n}</label>`+
+        `<div class="slider-wrap"><input type="range" id="a${j}" min="-2" max="2" step="0.05"`+
+        ` aria-label="Coefficient of Pauli ${p.n}"></div>`+
+        `<span class="slider-val" id="av${j}"></span>`;
+      box.appendChild(row);
+      row.querySelector("input").addEventListener("input",e=>{
+        const proposed=parseFloat(e.target.value);
+        const totalMagnitude=alpha.reduce((sum,value,index)=>
+          sum+Math.abs(index===j?proposed:value),0);
+        if(totalMagnitude<=1e-12){
+          e.target.value=alpha[j];
+          announce("At least one Hamiltonian coefficient must stay nonzero.");
+          return;
+        }
+        alpha[j]=proposed;
+        step=0; recompute();
+        announce(`Hamiltonian updated. α = ${f2(totalMagnitude)}. Returned to step 1.`);
+      });
+    });
+    box.dataset.built="1";
+  }
+  for(let j=0;j<4;j++){
+    document.getElementById("a"+j).value=alpha[j];
+    document.getElementById("av"+j).textContent=f2(alpha[j]);
+  }
+}
+function renderPanel1(){
+  document.getElementById("hDisplay").innerHTML =
+    `<span class="op"><i>H</i> =</span> `+
+    M.act.map((j,i)=>signedTerm(j,i===0)).join("");
+
+  const el=document.getElementById("hMat"); el.innerHTML="";
+  for(let r=0;r<2;r++)for(let c=0;c<2;c++){
+    const sp=document.createElement("span"); sp.textContent=fc(M.H[r][c]); el.appendChild(sp);}
+  document.getElementById("hpsiKet").innerHTML=
+    `<span class="op"><i>H</i>|0⟩ =</span> ${ketStr(M.Hpsi,2)}`;
+
+  const d=Math.hypot(alpha[1],alpha[2],alpha[3]);
+  const lo=alpha[0]-d, hi=alpha[0]+d;
+  const unitarityDefect=Math.max(Math.abs(Math.abs(lo)-1),Math.abs(Math.abs(hi)-1));
+  const unitary=unitarityDefect<5e-3;
+
+  document.getElementById("hStats").innerHTML=
+    `<div><dt>Eigenvalues of H</dt><dd>${f2(lo)}, ${f2(hi)}</dd></div>`+
+    `<div><dt>Largest ||eigenvalue| − 1|</dt><dd>${unitarityDefect.toFixed(3)}</dd></div>`+
+    `<div><dt>Output length ‖H|0⟩‖</dt><dd>${M.nH.toFixed(3)}</dd></div>`+
+    `<div><dt>LCU normalization α = Σ|h<sub>j</sub>|</dt><dd>${f2(M.s)}</dd></div>`;
+
+  const v=document.getElementById("whyOut");
+  v.className="verdict"+(unitary?" ok":"");
+  v.innerHTML = unitary
+    ? `<b>H is already unitary.</b> <span>Both eigenvalues have magnitude 1, so H<sup>†</sup>H = I and
+       this H could be applied as a gate directly. The displayed output length is consistent with
+       that result, but checking one input alone would not prove unitarity. LCU still works; it is
+       just not needed here.</span>`
+    : `<b>H is not unitary.</b> <span>A gate must preserve every input's length. These eigenvalues do not
+       both have magnitude 1, so H<sup>†</sup>H ≠ I and no gate can apply H directly. The displayed
+       ‖H|0⟩‖ describes this particular input only; it can happen to equal 1 even when H is not
+       unitary. That is the problem LCU solves.</span>`;
+}
+
+/* ================= 2 · circuit (canonical SVG) ================= */
+const YW=[46,106,176];
+function renderCircuit(){
+  const act=M.act, n=act.length, st=STEPS[step];
+  const X0=96, XP=[112,216], SELX0=234, COLW=64;
+  const bw=n*COLW+16;
+  const cols=act.map((j,i)=>SELX0+8+COLW/2+i*COLW);
+  const XPD=[SELX0+bw+18, SELX0+bw+122];
+  const XM=XPD[1]+62, XEND=XM+222;
+  const svg=document.getElementById("circuit");
+  svg.setAttribute("viewBox",`0 0 ${XEND} 210`);
+
+  let g="";
+  const band=(x1,x2)=>`<rect class="circuit-band" x="${x1}" y="14" width="${x2-x1}" height="182" rx="4"/>`;
+  if(st.k==="prep")   g+=band(XP[0]-8,XP[1]+8);
+  if(st.k==="sel")    {const i=act.indexOf(st.j); g+=band(cols[i]-28,cols[i]+28);}
+  if(st.k==="unprep") g+=band(XPD[0]-8,XPD[1]+8);
+  if(st.k==="check")  g+=band(XM-30,XM+30);
+
+  g+=`<rect class="circuit-bracket" x="${SELX0}" y="18" width="${bw}" height="174" rx="4"/>`+
+     `<text class="circuit-note" x="${SELX0+bw/2}" y="205">SELECT</text>`;
+
+  YW.forEach(y=>{g+=`<line class="circuit-wire" x1="${X0}" y1="${y}" x2="${XM+22}" y2="${y}"/>`;});
+  g+=`<text class="circuit-qubit-label" x="0" y="${YW[0]+5}">anc[0] |0⟩</text>`+
+     `<text class="circuit-qubit-label" x="0" y="${YW[1]+5}">anc[1] |0⟩</text>`+
+     `<text class="circuit-qubit-label" x="0" y="${YW[2]+5}">sys |0⟩</text>`;
+
+  /* PREPARE / PREPARE-dagger: multi-qubit boxes, canonical fill and stroke */
+  const bigBox=(x1,x2,t,sub)=>
+    `<rect class="circuit-gate-box" x="${x1}" y="${YW[0]-24}" width="${x2-x1}"`+
+    ` height="${YW[1]-YW[0]+48}" rx="4"/>`+
+    `<text class="circuit-gate-text operation-name" x="${(x1+x2)/2}" y="${(YW[0]+YW[1])/2-8}">${t}</text>`+
+    `<text class="circuit-gate-param" x="${(x1+x2)/2}" y="${(YW[0]+YW[1])/2+12}">${sub}</text>`;
+  g+=bigBox(XP[0],XP[1],"PREPARE","√(|hⱼ|/α)");
+  g+=bigBox(XPD[0],XPD[1],"UNPREPARE","fold back");
+
+  act.forEach((j,i)=>{
+    const x=cols[i], a1=(j>>1)&1, a0=j&1;
+    const on=(st.k==="sel"&&st.j===j);
+    const done=STEPS.slice(0,step).some(s=>s.k==="sel"&&s.j===j);
+    const cls=(on||done)?"":"dimmed";
+    let t=`<line class="circuit-ctrl-line" x1="${x}" y1="${YW[0]}" x2="${x}" y2="${YW[2]}"/>`;
+    [0,1].forEach(k=>{
+      const bit=k===0?a1:a0;
+      t+= bit
+        ? `<circle class="circuit-ctrl-dot" cx="${x}" cy="${YW[k]}" r="6"/>`
+        : `<circle class="circuit-ctrl-open" cx="${x}" cy="${YW[k]}" r="5"/>`;
+    });
+    t+=`<rect class="circuit-gate-box" x="${x-22}" y="${YW[2]-18}" width="44" height="36" rx="4"/>`+
+       `<text class="circuit-gate-text" x="${x}" y="${YW[2]}">${operatorName(j)}</text>`+
+       `<text class="circuit-note" x="${x}" y="12">${KET(j)}</text>`;
+    g+=`<g class="${cls}">${t}</g>`;
+  });
+
+  /* optional postselection check: canonical meters, no letter */
+  [0,1].forEach(k=>{
+    g+=`<rect class="circuit-gate-box" x="${XM-22}" y="${YW[k]-18}" width="44" height="36" rx="4"/>`+
+       `<path class="circuit-meter" d="M ${XM-11} ${YW[k]+7} A 11 11 0 0 1 ${XM+11} ${YW[k]+7}"/>`+
+       `<line class="circuit-meter" x1="${XM}" y1="${YW[k]+7}" x2="${XM+8}" y2="${YW[k]-6}"/>`;
+  });
+  g+=`<text class="circuit-note-l" x="${XM+30}" y="${YW[0]-6}">optional check: <tspan x="${XM+30}" dy="16">accept iff |00⟩</tspan></text>`+
+    `<text class="circuit-note-l" x="${XM+30}" y="${YW[2]+4}">H|0⟩ / ‖H|0⟩‖</text>`;
+  svg.innerHTML=g;
+
+  const label=st.k==="sel"
+    ? `select ${operatorName(st.j)} on branch ${KET(st.j)}`
+    : {init:"initialize",prep:"prepare",unprep:"unprepare",check:"optional measurement check"}[st.k];
+  document.getElementById("circuit-desc").textContent =
+    `LCU circuit on three qubits: two ancillas and one system qubit. `+
+    `PREPARE, then ${n} controlled signed-Pauli gate${n===1?"":"s"}, then UNPREPARE. `+
+    `An optional final check measures both ancillas. Current view: ${label}.`;
+
+  document.getElementById("progress").innerHTML =
+    STEPS.map((s,i)=>`<i class="${i===step?"now":(i<step?"done":"")}"></i>`).join("");
+}
+
+/* ================= 2 · notes rail ================= */
+function renderRail(){
+  const st=STEPS[step], k=st.k;
+  const NAME={init:"initialize",prep:"prepare",unprep:"unprepare",check:"optional measurement check"};
+  const stepName=k==="sel"?"select "+operatorName(st.j):NAME[k];
+  document.getElementById("railStep").textContent=k==="check"
+    ? "optional verification after the three LCU operations"
+    : `circuit view ${step+1} of ${STEPS.length} · ${stepName}`;
+
+  const SAY={
+    init:`Both ancillas and the system start in |0⟩. Nothing is entangled yet.`,
+    prep:`Coefficient magnitudes become amplitudes — square roots, because amplitude squared is probability.`,
+    unprep:`UNPREPARE completes LCU. The full state is still a superposition: its |00⟩ component is
+            H|0⟩/α, while the other label branches carry the remaining amplitude.`,
+    check:M.conditionalState===null
+      ? `H|0⟩ is zero. Measuring the label can never give 00 for this input.`
+      : `This optional postselection check measures the label. On 00, the system holds the normalised
+            H|0⟩ state; other outcomes are rejected. One accepted shot alone does not verify the circuit.`
+  };
+  document.getElementById("railSay").innerHTML = k==="sel"
+    ? `Only the ${KET(st.j)} branch is touched. The others are left alone.`
+    : SAY[k];
+
+  const m=document.getElementById("railMath");
+  if(k==="init"){
+    m.innerHTML=`<div class="h first">the target</div>
+      <div class="ind">H|0⟩ = ${ketStr(M.Hpsi,2)}</div>
+      <div class="ind">‖H|0⟩‖ = <span class="hi">${M.nH.toFixed(3)}</span></div>
+      <div class="ptr">Remember this length — it sets the success rate.</div>`;
+  }
+  else if(k==="prep"){
+    m.innerHTML=`<div class="h first">α = Σ|hⱼ|</div>
+      <div class="ind">${M.act.map(j=>tk(j,f2(M.weights[j]))).join(" + ")}
+        = <span class="hi">${f2(M.s)}</span></div>
+      <div class="rule"></div>
+      <div class="h">amplitude per branch</div>
+      ${M.act.map(j=>`<div class="ind">${tk(j,KET(j))} √(${f2(M.weights[j])}/${f2(M.s)})
+        = ${tk(j,M.beta[j].toFixed(3))}</div>`).join("")}`;
+  }
+  else if(k==="sel"){
+    m.innerHTML=`<div class="h first">what this gate does</div>
+      <div class="ind">${tk(st.j,operatorName(st.j)+"|0⟩")} = ${tk(st.j,ketStr(applyU(st.j),2))}</div>`;
+  }
+  else if(k==="unprep"){
+    const line=M.act.map((j,i)=>tk(j,sgn(M.cf[0][j],i===0)+" "+PAULI[j].n)).join("");
+    m.innerHTML=`<div class="h first">each root, met twice</div>
+      ${M.act.map(j=>`<div class="ind">${tk(j,operatorName(j))}: ${M.beta[j].toFixed(3)}²
+        = ${tk(j,(M.weights[j]/M.s).toFixed(3))}</div>`).join("")}
+      <div class="rule"></div>
+      <div class="h">so the |00⟩ line reads</div>
+      <div class="ind">(${line} )|0⟩ <span class="dim">=</span>
+        <span class="hi">H|0⟩/α</span></div>`;
+  }
+  else{
+    const acc=M.states.at(-1).slice(0,2);
+    const parts=[0,1].filter(i=>cabs(acc[i])>5e-4);
+    m.innerHTML=`<div class="h first">P(00) = squared length of the kept line</div>
+      <div class="ind">|00⟩ ⊗ ${ketExpr(acc,2)}</div>
+      <div class="ind">${parts.map(i=>`${cabs(acc[i]).toFixed(3)}²`).join(" + ")||"0"}
+        = <span class="hi">${(100*M.pSucc).toFixed(1)}%</span></div>
+      <div class="rule"></div>
+      <div class="dim">same as ‖H|0⟩‖²/α² = ${(M.nH*M.nH).toFixed(3)}/${(M.s*M.s).toFixed(3)}</div>
+      <div class="ptr">‖H|0⟩‖ ≤ α always, so P ≤ 1. <b>That gap is the cost of LCU.</b></div>`;
+  }
+}
+
+/* ================= 2 · equation ladder ================= */
+function rowsForStep(i,atMeas){
+  const st=STEPS[i], act=M.act, out=[];
+  const sel=STEPS.slice(0,i+1).filter(s=>s.k==="sel").map(s=>s.j);
+
+  if(st.k==="init") return [{label:"init",html:"|00⟩ ⊗ |0⟩"}];
+
+  if(st.k==="prep"||st.k==="sel"){
+    const parts=act.map((j,n)=>{
+      const isNew=(st.k==="sel"&&st.j===j);
+      const op=sel.includes(j)
+        ? (isNew?`<span class="lnew">${operatorName(j)}</span>|0⟩`:`${operatorName(j)}|0⟩`)
+        : `|0⟩`;
+      return (n?" + ":"")+tk(j,M.beta[j].toFixed(3)+" "+KET(j))+" ⊗ "+tk(j,op);
+    }).join("");
+    out.push({label:st.k==="prep"?"prepare":"select "+operatorName(st.j), html:parts});
+    if(st.k==="sel")
+      out.push({sub:true,html:`<span class="eq">${operatorName(st.j)}|0⟩ = </span>`+
+        tk(st.j,ketStr(applyU(st.j),2))});
+    return out;
+  }
+
+  /* UNPREPARE prints the full state, one line per ancilla branch. MEASURE adds
+     no new block — it strikes these same lines through in place.              */
+  if(st.k==="check") return out;
+
+  const v=M.states.at(-1);
+  let first=true;
+  for(let k=0;k<4;k++){
+    const ket=[v[2*k],v[2*k+1]];
+    if(cabs(ket[0])<5e-4 && cabs(ket[1])<5e-4) continue;
+    const keep=(k===0);
+    const cls=keep?"":"lrej"+(atMeas?" lstrike":"");
+    const tag=atMeas
+      ? (keep?`<span class="ltag acc">accept</span>`:`<span class="ltag rej">discard</span>`)
+      : "";
+    const note=(keep&&!atMeas)?`<span class="lnote"> &nbsp;= H|0⟩ / α</span>`:"";
+    out.push({label:first?"unprepare":"",
+              html:`<span class="${cls}">${KET(k)} ⊗ ${ketExpr(ket,2)}</span>${tag}${note}`});
+    first=false;
+  }
+  if(atMeas){
+    const conditional=M.conditionalState;
+    out.push({sub:true,html:conditional===null
+      ? `The probability of |00⟩ is zero. There is no postselected state.`
+      : `<span class="eq">keep |00⟩, renormalise &nbsp;→&nbsp; |00⟩ ⊗ </span>`+
+        `<span class="t-x">${ketExpr(conditional,2)}</span>`});
+  }
+  return out;
+}
+function renderLadder(){
+  const atMeas=STEPS[step].k==="check";
+  const last=atMeas?step-1:step;      /* the optional check restyles UNPREPARE in place */
+  let html="";
+  for(let i=0;i<=last;i++){
+    const now=(i===last);
+    if(i&&STEPS[i].k==="unprep") html+=`<div class="lhr"></div>`;
+    rowsForStep(i,atMeas).forEach(r=>{
+      if(r.sub){ if(now) html+=`<div class="lsub">${r.html}</div>`; return; }
+      html+=`<div class="lrow ${now?"now":"dim"}"><span class="lstep">${r.label||""}</span>${r.html}</div>`;
+    });
+  }
+  document.getElementById("ladder").innerHTML=html;
+}
+
+/* ================= 3 · results ================= */
+function wCell(z){
+  const eps=5e-4, sr=Math.abs(z.re)<eps, si=Math.abs(z.im)<eps;
+  if(sr&&si) return "0";
+  if(si) return nf(z.re,3);
+  if(sr) return nf(z.im,3)+"i";
+  return nf(z.re,3)+"<br>"+(z.im<0?"−":"+")+Math.abs(z.im).toFixed(3)+"i";
+}
+function renderResults(){
+  const unlocked=["unprep","check"].includes(STEPS[step].k);
+  document.getElementById("p3lock").style.display=unlocked?"none":"block";
+  document.getElementById("p3body").style.display=unlocked?"":"none";
+  document.getElementById("p3note").textContent=unlocked
+    ? "— block complete; measurement statistics are optional"
+    : "— available after UNPREPARE";
+  if(!unlocked) return;
+
+  const p=M.pSucc;
+  document.getElementById("pNum").textContent=(100*p).toFixed(1)+"%";
+  document.getElementById("pSub").innerHTML=
+    `P(ancilla reads 00) = ‖H|0⟩‖² / α² &nbsp;·&nbsp; about `+
+    `<b>${p>0?(1/p).toFixed(1):"∞"}</b> shots per usable one`;
+  document.getElementById("pbar").style.width=(100*p).toFixed(1)+"%";
+
+  let h=`<caption>Unitary W in the displayed three-qubit basis. Highlighted rows and columns form the all-zero-label block.</caption>`+
+        `<thead><tr><th class="rl" scope="col">row / column</th>`;
+  for(let c=0;c<8;c++)
+    h+=`<th scope="col">${IDXKET(c)}${c<2?`<br><span class="runchip">run ${c?"B":"A"}</span>`:""}</th>`;
+  h+=`</tr></thead><tbody>`;
+  for(let r=0;r<8;r++){
+    h+=`<tr><th class="rl ${r<2?"on":""}" scope="row">${r} &nbsp;${IDXKET(r)}</th>`;
+    for(let c=0;c<8;c++){
+      const hb=(r<2&&c<2);
+      h+=`<td class="${hb?"hb":""}" title="W[${r}][${c}] = ${fc(M.W[r][c],4)}">${wCell(M.W[r][c])}</td>`;
+    }
+    h+=`</tr>`;
+  }
+  h+=`</tbody>`;
+  document.getElementById("wtab").innerHTML=h;
+
+  const b=(r,c)=>fc(M.W[r][c],3), gh=(r,c)=>fc(M.H[r][c],2);
+  document.getElementById("recover").innerHTML=
+    `<div class="matwrap">
+       <div class="mat block"><span>${b(0,0)}</span><span>${b(0,1)}</span>
+         <span>${b(1,0)}</span><span>${b(1,1)}</span></div>
+       <span class="matlabel">= H / α</span>
+     </div>
+     <div class="matwrap">
+       <span class="matlabel">× α = ${f2(M.s)}</span>
+     </div>
+     <div class="matwrap">
+       <div class="mat"><span>${gh(0,0)}</span><span>${gh(0,1)}</span>
+         <span>${gh(1,0)}</span><span>${gh(1,1)}</span></div>
+       <span class="matlabel">= H</span>
+     </div>`;
+
+  /* Display order is ancilla-major, which is what puts the block in the corner.
+     cudaq.get_state indexes its statevector differently — see the note. */
+  document.getElementById("endianOut").innerHTML=
+    `<b>Display order</b> above is |a₁a₀,s⟩ — ancilla first — which is what puts the block in the `+
+    `corner. <b>In code</b>, <code>cudaq.get_state</code> indexes the statevector with `+
+    `anc[0] = q₀, anc[1] = q₁, sys = q₂, so the ancilla-|00⟩ amplitudes land at indices `+
+    `<b>0 and 4</b>, not 0 and 1. The kernel listing below extracts them with `+
+    `<code>good_rows = np.array([0, 4])</code>.<br>`+
+    `Block agreement here: <b>${M.err.toExponential(1)}</b>.`;
+}
+
+/* ================= CUDA-Q code ================= */
+function renderCode(){
+  codeCoefficients.textContent = "[" + alpha.map(value => value.toFixed(2)).join(", ") + "]";
+}
+
+/* ================= drive ================= */
+function draw(){
+  step=Math.max(0,Math.min(STEPS.length-1,step|0));
+  renderControls();renderPanel1();renderCircuit();renderRail();
+  renderLadder();renderResults();renderCode();
+  document.getElementById("btnPrev").disabled = (step===0);
+  document.getElementById("btnNext").disabled = (step===STEPS.length-1);
+}
+function recompute(){M=buildModel(alpha);STEPS=buildSteps(M.act);draw();}
+function go(d){
+  const was=step;
+  step=Math.max(0,Math.min(STEPS.length-1,step+d));
+  draw();
+  if(step!==was){
+    const st=STEPS[step];
+    const name=st.k==="sel"?"select "+operatorName(st.j)
+      :{init:"initialize",prep:"prepare",unprep:"unprepare",check:"optional measurement check"}[st.k];
+    announce(`Step ${step+1} of ${STEPS.length}, ${name}.`+
+      (st.k==="unprep"?" LCU is complete; the state remains a label--system superposition."
+        :(st.k==="check"?` Optional-check success probability ${(100*M.pSucc).toFixed(1)} percent.`:"")));
+  }
+}
+function resetAll(){step=0;draw();announce("Reset to step 1 of the LCU sequence.");}
+document.getElementById("btnNext").onclick=()=>go(1);
+document.getElementById("btnPrev").onclick=()=>go(-1);
+document.getElementById("btnReset").onclick=resetAll;
+
+window.addEventListener("keydown",e=>{
+  const t=e.target, tag=t&&t.tagName;
+  if(tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA") return;   /* sliders own the arrows */
+  const scrollRegion = t?.closest?.('[tabindex="0"]');
+  if((e.key==="ArrowRight"||e.key==="ArrowLeft") && scrollRegion && scrollRegion.scrollWidth>scrollRegion.clientWidth) return;
+  if(e.key==="Escape"){resetAll();e.preventDefault();return;}
+  if(e.key==="ArrowRight"){go(1);e.preventDefault();}
+  else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}
+});
+
+recompute();
+
+/* ================= self-test =================
+   1. W unitary   2. W[:2,:2] == H/alpha   3. the two runs are its columns
+   4. ladder branch coefficients reproduce the state vector
+   5. P(00) == ||H|0>||^2 / alpha^2                                                */
+(function selfTest(){
+  const cases=[[0,1,0,1],[1,1,0,0],[0.3,-1,0.7,0.2],[-1,1,-1,1],[-1,0,0,0],[0,0,0,-1],[2,-1,1,-1],[0.05,0,0,-1.4],[1,1,1,1]];
+  let eU=0,eB=0,eR=0,eL=0,eP=0;
+  cases.forEach(a=>{
+    const m=buildModel(a);
+    eB=Math.max(eB,m.err);
+    const P=matmul(dag(m.W),m.W);
+    for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+      const t=(i===j)?C(P[i][j].re-1,P[i][j].im):P[i][j]; eU=Math.max(eU,cabs(t));}
+    for(let r=0;r<2;r++)for(let c=0;c<2;c++)
+      eR=Math.max(eR,cabs(C(m.runs[c][r].re-m.Hs[r][c].re,m.runs[c][r].im-m.Hs[r][c].im)));
+    const post=m.states.at(-1);
+    for(let k=0;k<4;k++)for(let s=0;s<2;s++){
+      let acc=C(0,0);
+      for(const j of m.act) acc=cadd(acc,cmul(m.cf[k][j],PAULI[j].m[s][0]));
+      eL=Math.max(eL,cabs(C(post[2*k+s].re-acc.re,post[2*k+s].im-acc.im)));}
+    eP=Math.max(eP,Math.abs(m.pSucc-(m.nH*m.nH)/(m.s*m.s)));
+  });
+  const pass=Math.max(eU,eB,eR,eL,eP)<1e-12;
+  console.log("LCU self-test — unitarity",eU.toExponential(1),"| block",eB.toExponential(1),
+    "| runs",eR.toExponential(1),"| ladder",eL.toExponential(1),"| P(00)",eP.toExponential(1),
+    pass?"✓ PASS":"✗ FAIL");
+})();
+</script>
+</body>
+</html>

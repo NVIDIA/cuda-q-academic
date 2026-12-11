@@ -25,6 +25,7 @@ How to navigate it
 Important modeling rules
 
 - Shared lessons appear once in `lessons` and can belong to multiple tracks through `track_ids`.
+- Markdown lessons use `source_kind: local_markdown`. Their `link` opens the lesson on the content branch, and `widget_ids` lists the gallery widgets used in the lesson.
 - External lessons that live outside this repo use `source_kind: external_notebook` and should be linked through `lessons[lesson_id].link`.
 - Live widget metadata comes from the published gallery on the `widgets-as-html` branch, so some widget `source_repo_path` values do not exist on `main`.
 

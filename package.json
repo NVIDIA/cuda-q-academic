@@ -7,6 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "build": "python3 ci/widgets/build_examples.py",
     "test": "node --test tests/unit.test.mjs && playwright test",
     "test:unit": "node --test tests/unit.test.mjs",
     "test:widgets": "playwright test",

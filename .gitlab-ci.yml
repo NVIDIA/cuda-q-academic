@@ -72,9 +72,12 @@ widgets:examples-run:
   timeout: 45 minutes
   before_script: []
   cache: []
+  variables:
+    OMP_NUM_THREADS: "1"
+    OPENBLAS_NUM_THREADS: "1"
   parallel:
     matrix:
-      - EXAMPLE_ENV: [general, qec, chemistry]
+      - EXAMPLE_ENV: [general, qec, chemistry, algorithms]
   rules:
     - exists:
         - widget-examples/manifest.json
