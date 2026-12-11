@@ -46,36 +46,45 @@ from the module README. Add an entry to `curriculum.json` with
 path relative to the repository root. Point `link` at the Markdown lesson.
 The notebook builder discovers every `local_markdown` entry.
 
-Use the Academic intro fields **What You Will Do**, **Prerequisites**,
-**Key Terminology**, and **CUDA-Q Syntax**. Divide the lesson into cells with
-standalone HTML comments. GitHub hides these comments when rendering the Markdown.
-The first prose block starts with the lesson title. For example:
+Use a Jupytext Markdown lesson such as [LCU](qis-examples/lcu-block-encoding/lesson.md)
+as the template. Keep its Python kernel header, SPDX cell, Academic intro fields,
+commented Colab setup, and `run_script` helper. Update the Colab folder and packages
+for the lesson. List one glossary concept per bullet under **Key Terminology**.
+Put the learner’s Colab setup instruction immediately before the commented cell.
+Ordinary Markdown contains the prose, equations, and local figures.
+Use a green GitHub alert for each exercise and for the **Open-ended AI coding project**.
 
-```markdown
-<!-- notebook: prose -->
-# Preparing a reference state
+````markdown
+> [!TIP]
+> ### Exercise 1 — predict the reference energy
+>
+> ![Reference state circuit](images/reference.svg)
+>
+> Predict the energy and compare it with the script output.
 
-<!-- notebook: figure -->
-![Circuit preparing the reference state](images/reference.svg)
-
-<!-- notebook: prose -->
-Predict the energy measured after preparing the reference state.
-
-<!-- notebook: code scripts/reference_energy.py -->
 [Exercise script](scripts/reference_energy.py)
 
-<!-- notebook: prose -->
-Compare the energy in the output with your prediction.
+```python
+run_script("scripts/reference_energy.py")
 ```
+````
 
-A **prose** block becomes a Markdown cell, including any fenced examples. A
-**figure** block contains one local image, written as Markdown or an HTML
-`<img>` tag. Put its caption in a subsequent prose block. A **code** marker
-produces a link to the full script followed by an executable cell such as
-`run_script("scripts/reference_energy.py")`. The optional matching exercise link
-gives Markdown readers the same source file. Keep editable parameters and
-imports in the script. Rerunning the cell uses the updated file and displays
-its output in the notebook.
+### Editing an existing Markdown lesson
+
+- **Text, figures, and exercise order.** Edit `lesson.md` and its local figures.
+  Move the exercise link and its fenced Python cell together when reordering an
+  exercise. Update `curriculum.json` if the title, prerequisites, keywords,
+  summary, or track membership changes.
+- **Exercise code.** Edit the file in `scripts/`. A code-only change is sufficient
+  to trigger a fresh build on push. To add or rename an exercise script, use the
+  exact label `[Exercise script](scripts/filename.py)` on its own line outside
+  the alert, followed by the fenced Python cell shown above. Both paths are
+  relative to the lesson folder. CI discovers scripts from these links. A numeric
+  filename prefix is optional. Helpers imported by an exercise are tested through
+  that exercise.
+- **Submitting and reviewing.** Commit the edited sources. Leave generated
+  notebooks in the Git-ignored `lesson-artifacts/` directory. Push your branch
+  and open the pipeline for that commit to review its generated notebook.
 
 ### Opening the generated notebooks
 
@@ -105,15 +114,15 @@ pipeline, `build:notebooks:markdown` runs the converter unit tests and builds
 all lessons marked `local_markdown`. The build job saves the clean notebooks
 with their source files. The dependent GPU job `test:notebooks:markdown`
 downloads that artifact, executes each notebook in its own folder and fresh
-kernel, and saves the outputs. A failing exercise fails the job. Both jobs
-request one week of artifact retention and Developer access.
+kernel, and saves the outputs. A second job, `test:scripts:markdown`, independently
+runs each linked exercise from the same build. Both checks must pass.
 
 To test a branch manually, use **Build → Pipelines → New pipeline** and select
 the branch. The Markdown jobs require no pipeline variables. To enable the same
 process on `main`, merge the tested CI configuration, converter, tests, catalog
 and lesson sources through the repository's normal merge process. The project
 needs a runner able to run the existing GPU notebook test environment. Verify
-both Markdown jobs on the resulting main-branch pipeline. A persistent public
+all three Markdown jobs on the resulting main-branch pipeline. A persistent public
 **Open in Colab** link requires separately hosting the generated notebook.
 
 To reproduce the jobs locally, use Python 3.11 or later for the tests and a
@@ -121,13 +130,15 @@ Jupyter kernel with CUDA-Q, CUDA-Q Algorithms, NumPy and PySCF for execution.
 The Dynamics exercises require a GPU.
 
 ```bash
+python -m pip install jupytext==1.19.8
 python -m unittest discover -s utilities/tests -p 'test_lesson_to_notebook.py'
 python utilities/lesson_to_notebook.py
+python utilities/lesson_to_notebook.py --test-scripts
 python utilities/lesson_to_notebook.py --execute-built
 ```
 
-The converter writes to the Git-ignored `lesson-artifacts/` directory. To test
-one lesson, pass its `lesson.md` path to both converter commands. Use
+For an optional local check of one lesson, pass its `lesson.md` path to all three
+`lesson_to_notebook.py` commands. Use
 `--kernel NAME` when executing with a named local kernel.
 
 ## Contributing Labs/Modules

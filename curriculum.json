@@ -1525,11 +1525,14 @@
         "correlation energy",
         "VQE",
         "ansatz",
-        "UCCSD"
+        "UCCSD",
+        "active space"
       ],
       "summary": "Compare Hartree–Fock and correlated trial states for small molecular models using energy and ground-state fidelity. Use CUDA-Q to optimize two trial circuits for stretched water and compare their electron configurations against an exact reference.",
       "metadata_source": "lesson.md",
-      "widget_ids": [],
+      "widget_ids": [
+        "unitary-circuit-synthesis"
+      ],
       "is_new": true,
       "added_date": "2026-11-20"
     },
@@ -1556,7 +1559,9 @@
         "Trotterization",
         "product formulas",
         "time slice",
-        "state fidelity"
+        "state fidelity",
+        "time-evolution operator",
+        "commutator"
       ],
       "summary": "Use CUDA-Q Dynamics to solve the Schrödinger equation for small spin models, then simulate the same evolution with a product-formula circuit. Compare observable trajectories, final-state fidelity, and gate counts as the time-slice count and formula order change.",
       "metadata_source": "lesson.md",
@@ -1586,7 +1591,10 @@
         "Pauli sums",
         "label register",
         "postselection",
-        "truncation error"
+        "truncation error",
+        "PREPARE–SELECT–UNPREPARE",
+        "LCU normalization factor",
+        "coefficient threshold"
       ],
       "summary": "Build a block encoding from weighted Pauli words, verify the encoded amplitudes in simulation, and compare the gates saved by dropping small terms with the change in the Hamiltonian.",
       "metadata_source": "lesson.md",
@@ -1618,7 +1626,10 @@
         "X-DF",
         "C-DF",
         "ground-state energy",
-        "block encoding"
+        "block encoding",
+        "factorization leaf",
+        "core matrix",
+        "reconstruction error"
       ],
       "summary": "Explore how double factorization groups electron interactions, compare ground-state energies when fewer factors are retained, and examine the circuit operations for two encodings of the same molecular Hamiltonian.",
       "metadata_source": "lesson.md",
@@ -1652,7 +1663,9 @@
         "energy distribution",
         "mean",
         "variance",
-        "skewness"
+        "skewness",
+        "Chebyshev polynomial",
+        "reflection"
       ],
       "summary": "Build a quantum walk from a block encoding and check its first three steps against a direct matrix calculation. Use walk measurements to distinguish energy distributions with the same mean and variance but different skewness.",
       "metadata_source": "lesson.md",
@@ -1880,10 +1893,12 @@
       "source_url": "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/ai-for-quantum/widgets/unitary_widget.html",
       "source_repo_path": "ai-for-quantum/widgets/unitary_widget.html",
       "related_content": [
-        "AI for Quantum"
+        "AI for Quantum",
+        "State Preparation for Molecular Ground States"
       ],
       "related_track_ids": [
-        "ai-for-quantum"
+        "ai-for-quantum",
+        "chemistry-simulations"
       ],
       "summary": "Visualize the link between Unitary matrices and quantum gates on the Bloch Sphere.",
       "keywords": [
@@ -2078,6 +2093,7 @@
       "source_url": "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/lcu-block-encoding.html",
       "source_repo_path": "interactive_widgets/lcu-block-encoding.html",
       "related_content": [
+        "Block Encoding with a Linear Combination of Unitaries (LCU)",
         "QIS Foundational Algorithms"
       ],
       "related_track_ids": [
@@ -2098,6 +2114,7 @@
       "source_url": "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/qubitization-walk.html",
       "source_repo_path": "interactive_widgets/qubitization-walk.html",
       "related_content": [
+        "Quantum Walks: Reading an Encoded Hamiltonian",
         "QIS Foundational Algorithms"
       ],
       "related_track_ids": [
@@ -2118,6 +2135,7 @@
       "source_url": "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/chemistry-simulations/Images/double-factorization-explorer.html",
       "source_repo_path": "chemistry-simulations/Images/double-factorization-explorer.html",
       "related_content": [
+        "Double Factorization of Molecular Hamiltonians",
         "Chemistry Simulations"
       ],
       "related_track_ids": [

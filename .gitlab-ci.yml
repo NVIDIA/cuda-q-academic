@@ -474,6 +474,7 @@ build:notebooks:markdown:
   stage: build
   image: python:3.12-slim
   script:
+    - python -m pip install jupytext==1.19.8
     - python -m unittest discover -s utilities/tests -p 'test_lesson_to_notebook.py'
     - python utilities/lesson_to_notebook.py
   artifacts:
@@ -486,7 +487,7 @@ build:notebooks:markdown:
   rules:
     - when: on_success
 
-test:notebooks:markdown:
+.test:markdown:
   extends: .test:notebooks
   needs:
     - job: build:notebooks:markdown
@@ -496,6 +497,11 @@ test:notebooks:markdown:
     NOTEBOOK_GPU_COUNT: "1"
     OMP_NUM_THREADS: "1"
     OPENBLAS_NUM_THREADS: "1"
+  rules:
+    - when: on_success
+
+test:notebooks:markdown:
+  extends: .test:markdown
   script:
     - python utilities/lesson_to_notebook.py --execute-built
     - find lesson-artifacts -name lesson.executed.ipynb -exec
@@ -505,8 +511,11 @@ test:notebooks:markdown:
     when: always
     paths:
       - lesson-artifacts/
-  rules:
-    - when: on_success
+
+test:scripts:markdown:
+  extends: .test:markdown
+  script:
+    - python utilities/lesson_to_notebook.py --test-scripts
 
 test:notebooks:cpu:
   extends: .test:notebooks

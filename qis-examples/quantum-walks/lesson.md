@@ -1,10 +1,36 @@
-<!-- notebook: prose -->
+---
+jupyter:
+  jupytext:
+    text_representation:
+      extension: .md
+      format_name: markdown
+  kernelspec:
+    display_name: Python 3 (ipykernel)
+    language: python
+    name: python3
+---
+
+```python
+# SPDX-License-Identifier: Apache-2.0 AND CC-BY-NC-4.0
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+```
 
 # Quantum Walks: Reading an Encoded Hamiltonian
 
 Measuring the energy of a prepared quantum state can give different results on different runs. The Hamiltonian determines the possible energies, and the prepared state determines how likely each one is. In this lesson, you’ll turn a circuit that encodes the Hamiltonian into a **quantum walk**. Each walk step rotates different energy components by different angles. By repeating the step and measuring the circuit, you can learn about the shape of the energy distribution, including differences that its average and spread alone would miss.
 
-> **Using a coding agent.** For the guided exercises, you can run the supplied scripts yourself or ask a coding agent to help you interpret the code and results. The open-ended project requires a coding agent. You choose what to test and verify its conclusions.
+> **Using a coding agent.** For the guided exercises, you can run the supplied scripts yourself or ask a coding agent to help you interpret the code and results. The open-ended AI coding project requires a coding agent. You choose what to test and verify its conclusions.
 
 **What You Will Do:**
 
@@ -19,12 +45,17 @@ Measuring the energy of a prepared quantum state can give different results on d
 
 **Key Terminology:**
 
-- Energy distribution of a prepared state
-- Block encoding and label register
-- Reflection (a sign flip) and quantum walk
-- Qubitization (building a walk whose rotation angles encode energies)
-- Chebyshev moments (averages obtained from the walk measurements)
-- Mean, variance, and skewness
+- Energy distribution
+- Block encoding
+- Label register
+- Reflection
+- Quantum walk
+- Qubitization
+- Chebyshev polynomial
+- Chebyshev moment
+- Mean energy
+- Variance
+- Skewness
 
 **CUDA-Q Syntax:**
 
@@ -32,9 +63,49 @@ Measuring the energy of a prepared quantum state can give different results on d
 - [`Walk` and `walk.kernel(power=k)`](https://nvidia.github.io/cudaq-algorithms/guide/qubitization_qsvt.html#the-qubitization-walk) turn the encoding into a walk and build a circuit for $k$ steps.
 - [`walk.moments`](https://nvidia.github.io/cudaq-algorithms/guide/qubitization_qsvt.html#chebyshev-moments) computes the moments you’ll use to recover the mean, variance, and skewness of the prepared state’s energy distribution.
 
-<!-- notebook: prose -->
+If you’re running this notebook in Google Colab, select a GPU runtime, then uncomment and run the setup cell below to install the required packages and download the lesson files.
 
-## Motivation: what can we do with an encoded Hamiltonian?
+```python
+## In a local Jupyter or Brev lesson folder, skip this cell.
+# %pip install cudaq cudaq-algorithms numpy
+# from urllib.request import urlretrieve
+# from zipfile import ZipFile
+# archive, _ = urlretrieve('https://github.com/NVIDIA/cuda-q-academic/archive/refs/heads/main.zip')
+# folder = 'cuda-q-academic-main/qis-examples/quantum-walks/'
+# with ZipFile(archive) as repo:
+#     if folder + 'lesson.md' not in repo.namelist():
+#         raise FileNotFoundError(f'{folder} is missing from the public main branch.')
+#     repo.extractall('/content', [name for name in repo.namelist() if name.startswith(folder)])
+```
+
+After running the Colab setup, restart the session and continue with the next cell. You can explore the downloaded lesson in Colab’s Files panel.
+
+```python
+from pathlib import Path
+import os
+import subprocess
+import sys
+
+# In Colab, run the examples from the downloaded lesson folder.
+colab_lesson = Path('/content/cuda-q-academic-main/qis-examples/quantum-walks')
+if Path.cwd().is_relative_to('/content') and colab_lesson.is_dir():
+    os.chdir(colab_lesson)
+if not Path('scripts').is_dir():
+    raise FileNotFoundError('Run the Colab setup above, or open the notebook in its lesson folder.')
+
+def run_script(path):
+    """Show the script's output in this cell and raise if the exercise fails."""
+    command = [sys.executable, '-u', path]
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as process:
+        for line in process.stdout:
+            print(line, end='', flush=True)
+        if process.wait() != 0:
+            raise subprocess.CalledProcessError(process.returncode, command)
+```
+
+---
+
+## 1. Motivation: what can we do with an encoded Hamiltonian?
 
 Having a circuit that contains $H/\alpha$ is a starting point. Depending on the problem, we may want to learn about the Hamiltonian, characterize a prepared state, or change that state in a way determined by the Hamiltonian. Quantum walks provide building blocks for several such tasks:
 
@@ -54,11 +125,7 @@ $$
 \qquad A=H/\alpha.
 $$
 
-<!-- notebook: figure -->
-
 ![PREPARE–SELECT–UNPREPARE is equivalent to one U_H operation on the label and system. The matrix of that same unitary contains H divided by alpha in its zero-label input and output block; the other blocks remain part of every encoding call.](images/nvidia-branded/02-lcu-circuit-and-block.png)
-
-<!-- notebook: prose -->
 
 Here $a$ is the number of label qubits, and $I$ is the identity on the system. The **zero-label block** is the part selected by starting and ending the label in $|0^a\rangle$. Its system component is $A|\psi\rangle$, generally unnormalized. The remaining label components are essential to making the full circuit unitary.
 
@@ -71,9 +138,9 @@ $$
 
 Many quantum algorithms make useful information accessible by repeating an operation. In [Hamiltonian Simulation with Product Formulas](../hamiltonian-simulation/lesson.md), Trotterization builds longer evolution by repeating a short evolution step; quantum phase estimation uses controlled powers of a unitary to reveal its eigenphases. Here, we will develop a way to repeat operations built from our encoding so that the output contains polynomials involving powers of $H$.
 
-<!-- notebook: prose -->
+---
 
-## Steps towards obtaining powers of H
+## 2. Steps towards obtaining powers of H
 
 We now have a circuit $U_H$ that encodes $H/\alpha$. We can apply this circuit to a prepared system state $|\psi\rangle$ together with a zero-initialized label register. Its zero-label output contains $(H/\alpha)|\psi\rangle$. How can we reuse this circuit to obtain information involving higher powers of $H$?
 
@@ -113,9 +180,9 @@ $$
 
 These lowercase $x$ and $s$ are real coefficients. The zero-label component $x|g_E\rangle$ contains the desired encoded action; it is sometimes called the **signal component**. The remainder $s|b_E\rangle$ has only nonzero labels. It is still part of the coherent joint state, not discarded information.
 
-<!-- notebook: prose -->
+---
 
-## Read the state as a point in a plane
+## 3. Read the state as a point in a plane
 
 For the eigenstate we are following, $|g_E\rangle$ and $|b_E\rangle$ are two fixed, normalized, orthogonal joint states. The second can contain many nonzero label bit strings; it is still one particular direction. For this encoding, applying $U_H$ keeps the state within their span. This is an **invariant subspace**: no third direction is introduced.
 
@@ -133,11 +200,7 @@ Starting from $(1,0)$, these operations keep the amplitudes real and preserve no
 
 The figure shows how to read these coordinates before and after one encoding call.
 
-<!-- notebook: figure -->
-
 ![Two panels show the same amplitude plane: the starting joint state g_E at (1,0), and the encoded state at (x,s) after applying U_H. Blue marks the zero-label coordinate c, purple the remainder coordinate d, and green the full joint-state arrow. The hollow marker in panel (b) marks the starting state at (1,0).](images/nvidia-branded/03-encoding-amplitude-plane-v2.png)
-
-<!-- notebook: prose -->
 
 *The hollow marker in panel (b) marks the starting state, $(1,0)$.*
 
@@ -152,15 +215,16 @@ $$
 
 The first matrix column describes the output from $|g_E\rangle$; the second describes the output from $|b_E\rangle$, fixed by the same encoding and its identity $U_H^2=I$. The primes mark the new amplitudes. This is a compact description within our two-state basis, not the full circuit matrix. For now, use it to connect the displayed coordinates to the moving arrow.
 
+> [!TIP]
 > ### Exercise 1 — watch the encoding repeat
 >
 > Open the [Qubitization Walk widget](https://nvidia.github.io/cuda-q-academic/interactive_widgets/qubitization-walk.html).
 >
 > Pick an eigenstate, choose **Encoding U_H**, and select **Restart**. Click **Apply U_H** several times. Watch the arrow alternate between $(1,0)$ and $(x,s)$, returning to the starting state every second call. Blue shows the zero-label amplitude; purple shows the remainder amplitude. Keep the widget open for the next section.
 
-<!-- notebook: prose -->
+---
 
-## Building a walk step
+## 4. Building a walk step
 
 Repeating the encoding alone returns us to the starting state. On the second call, the zero-label part contributes $x^2$ to the return amplitude, while the remainder contributes $1-x^2$: together they give $1$, rather than a higher-power response. We need an operation between encoding calls that changes how these coherent contributions combine.
 
@@ -204,11 +268,7 @@ This is the qubitization walk: each energy component evolves within its own two-
 
 The rightmost operation acts first. Two steps therefore apply $U_H$, $R$, $U_H$, $R$, with no intermediate measurement or reset. This is the [CUDA-Q Algorithms walk convention](https://nvidia.github.io/cudaq-algorithms/conventions.html#qubitization-walk).
 
-<!-- notebook: figure -->
-
 ![Two walk steps on the joint label and system registers. Each step applies the encoding U_H and then the zero-label reflection R, with no intermediate measurement.](images/nvidia-branded/04-coherent-walk.png)
-
-<!-- notebook: prose -->
 
 *Each $U_H$ contains PREPARE–SELECT–UNPREPARE. Each encoding-and-reflection pair is one $W$; the two pairs together implement $W^2$. Each wire represents a register, and the label input $|0\rangle$ abbreviates $|0^a\rangle$. The optional meter measures the label after both steps; repeated runs can estimate the zero-label probability.*
 
@@ -233,6 +293,7 @@ $$
 
 Our walk rotates by an angle $\theta$ with $\cos\theta=-x$, so after $k$ steps its zero-label amplitude is $\cos(k\theta)=T_k(-x)$. Thus the first walk responses are $1$, $-x$, $2x^2-1$, and $-4x^3+3x$: the minus sign in the argument follows CUDA-Q's walk convention.
 
+> [!TIP]
 > ### Exercise 2 — alternate the encoding and the sign flip
 >
 > Return to the widget you opened in Exercise 1, choose **Higher energy** and **Walk U_H → R**, and select **Restart**. One walk step applies two operations: $U_H$, then $R$.
@@ -268,9 +329,9 @@ Our walk rotates by an angle $\theta$ with $\cos\theta=-x$, so after $k$ steps i
 > <p>Selecting a different eigenstate changes which fixed energy E and value x we follow, so the same polynomial evaluates to a different amplitude. The selected energy E labels the same two-dimensional plane throughout the walk; the changing quantities are c and d. The widget is not measuring a new energy. Changing the selection restarts the widget. The polynomial value is a <strong>signed amplitude</strong>; squaring it gives the zero-label probability. The encoding already determines the energy-dependent response without needing E as an input to the circuit.</p>
 > </details>
 
-<!-- notebook: prose -->
+---
 
-## What if our input is not an eigenstate?
+## 5. What if our input is not an eigenstate?
 
 The eigenstate assumption only simplified the explanation. By linearity, the same walk applies its polynomial to any prepared pure input $|\psi\rangle$:
 
@@ -282,6 +343,7 @@ $$
 
 The remainder has nonzero labels. The zero-label part is generally unnormalized: after two steps it contains $(2H^2/\alpha^2-I)|\psi\rangle$, not simply $H^2|\psi\rangle$. No eigenstate preparation is required. We have produced a polynomial state component; extracting measured properties comes later.
 
+> [!TIP]
 > ### Exercise 3 — compare NumPy polynomials with a CUDA-Q walk
 >
 > Run the annotated script from this lesson directory:
@@ -301,13 +363,15 @@ The remainder has nonzero labels. The zero-label part is generally unnormalized:
 >
 > Full complex amplitudes are simulator diagnostics, not direct hardware measurements. Keep the extracted columns unnormalized for this comparison.
 
-<!-- notebook: code scripts/01_walk_blocks.py -->
-
 [Exercise script](scripts/01_walk_blocks.py)
 
-<!-- notebook: prose -->
+```python
+run_script("scripts/01_walk_blocks.py")
+```
 
-## How can a walk help us learn properties of a Hamiltonian?
+---
+
+## 6. How can a walk help us learn properties of a Hamiltonian?
 
 Knowing a Hamiltonian’s lowest energy is only one possible goal. We may want to know which excitations a system supports, which ones a probe can access strongly, or how much response lies within a particular energy range. These questions concern the structure and weights of its spectrum. Quantum walks give us polynomial averages that can be combined to extract this information. We will begin by seeing how a few such averages distinguish different energy distributions.
 
@@ -374,17 +438,12 @@ Cubing the deviations preserves their signs and emphasizes distant energies. Pos
 
 The energy spread describes the input state, not measurement error from taking finitely many circuit runs.
 
+> [!TIP]
 > ### Exercise 4 — can moments distinguish these distributions?
 >
 > Compare the two three-qubit Hamiltonians supplied in [the exercise script](scripts/02_walk_moments.py). Both use the same input $|+++\rangle=|+\rangle^{\otimes3}$, prepared with one Hadamard per qubit. Both Hamiltonians contain only products of Pauli $Z$, so the eight computational-basis states are energy eigenstates. The input $|+++\rangle$ gives each probability $1/8$.
 >
-
-<!-- notebook: figure -->
-
 > ![Energy distributions for the same plus-plus-plus input. Hamiltonian A has energies −2.7, −0.9, −0.5, −0.1, 0.1, 0.5, 0.9, 2.7. Hamiltonian B has energies −1.5, −1.1, −0.9, −0.7, −0.5, −0.1, 2.1, 2.7. Each listed energy has probability one eighth. A is symmetric about zero; B has six negative energies and two more distant positive energies.](images/nvidia-branded/05-energy-distributions.png)
-
-<!-- notebook: prose -->
-
 >
 > *These are exact classical reference distributions. Stem positions are energies; heights are probabilities. Both panels use the same axes.*
 >
@@ -394,13 +453,15 @@ The energy spread describes the input state, not measurement error from taking f
 > 2. **Identify the new information.** Compare $\mu_1$ and $\mu_2$ between A and B, then compare $\mu_3$. What difference between these distributions would we miss if we stopped at the first two moments?
 > 3. **Separate Hamiltonian from input.** Without running another circuit, predict what would happen to the figure if we prepared $|000\rangle$ instead. It has energy $2.7$ for both Hamiltonians. Which energy weights, mean, and variance would change? Would skewness still be defined?
 
-<!-- notebook: code scripts/02_walk_moments.py -->
-
 [Exercise script](scripts/02_walk_moments.py)
 
-<!-- notebook: prose -->
+```python
+run_script("scripts/02_walk_moments.py")
+```
 
-## Key takeaways
+---
+
+## 7. Key takeaways
 
 - **Turn an encoding into a walk.** `PauliLCU` encodes $H/\alpha$, and `Walk(encoding)` supplies circuits that combine it with a label reflection. For this construction, each energy component undergoes an effective two-state rotation: qubitization.
 - **Apply polynomials to a prepared state.** `Walk.kernel(power=k, uncompute=True, state_prep=...)` produces the zero-label component $T_k(-H/\alpha)|\psi\rangle$. This works for a general input, without knowing its eigenstates; the selected component is generally unnormalized.
@@ -409,26 +470,24 @@ The energy spread describes the input state, not measurement error from taking f
 
 This leads to **quantum singular value transformation (QSVT)** and the choice of polynomial applied to an encoded Hamiltonian.
 
-<div class="challenge" style="background-color: #eadcff; border-left: 6px solid #7b2cbf; border-radius: 6px; color: #1a1a1a; margin: 1.5rem 0; padding: 1rem 1.2rem;">
+> [!TIP]
+> ### Open-ended AI coding project — estimate a ground energy from quantum-walk moments
+>
+>
+> <p><strong>Challenge.</strong> Study Kirby, Motta, and Mezzacapo’s <a href="https://arxiv.org/abs/2208.00567"><em>Exact and efficient Lanczos method on a quantum computer</em></a>. Use CUDA-Q to reproduce a clearly identified energy-estimation result or convergence trend from the paper: obtain Chebyshev moments with quantum walks, then use them in a small classical eigenvalue calculation.</p>
+>
+> <ul>
+> <li><strong>Study and scope.</strong> Explain how the method turns moments into an energy estimate. Choose a tractable result to reproduce and identify its Hamiltonian, input state, and numerical settings. If you reduce the system size, distinguish the adapted calculation from the published result.</li>
+> <li><strong>Plan verification before implementation.</strong> State what agreement with the paper would look like, which quantities you will compare, and your tolerances and failure conditions. Include independent small-system checks of the moments and energy estimates. Match or explicitly account for differences in normalization, input preparation, and measurement noise.</li>
+> <li><strong>Reproduce, then explore.</strong> Run the comparison and explain any discrepancies. After verifying the baseline, try another system of your choosing or investigate how input overlap or the number of moments affects accuracy. Keep the extension separate from the reproduction.</li>
+> <li><strong>Use AI critically.</strong> Use a coding agent to help implement or test your moment-based energy estimate. Verify its claims and retain a short log of material prompts, tools, proposed changes, and the checks used to accept or reject them.</li>
+> </ul>
+>
+> <p><strong>Deliverables.</strong> Submit your verification plan, reproducible code and run settings, a comparison plot or table, and a short account of the results, limitations, and AI contributions. A well-supported discrepancy or lack of improvement is a valid finding.</p>
 
-<h3>Open project — estimate a ground energy from quantum-walk moments</h3>
+---
 
-<p><strong>Challenge.</strong> Study Kirby, Motta, and Mezzacapo’s <a href="https://arxiv.org/abs/2208.00567"><em>Exact and efficient Lanczos method on a quantum computer</em></a>. Use CUDA-Q to reproduce a clearly identified energy-estimation result or convergence trend from the paper: obtain Chebyshev moments with quantum walks, then use them in a small classical eigenvalue calculation.</p>
-
-<ul>
-<li><strong>Study and scope.</strong> Explain how the method turns moments into an energy estimate. Choose a tractable result to reproduce and identify its Hamiltonian, input state, and numerical settings. If you reduce the system size, distinguish the adapted calculation from the published result.</li>
-<li><strong>Plan verification before implementation.</strong> State what agreement with the paper would look like, which quantities you will compare, and your tolerances and failure conditions. Include independent small-system checks of the moments and energy estimates. Match or explicitly account for differences in normalization, input preparation, and measurement noise.</li>
-<li><strong>Reproduce, then explore.</strong> Run the comparison and explain any discrepancies. After verifying the baseline, try another system of your choosing or investigate how input overlap or the number of moments affects accuracy. Keep the extension separate from the reproduction.</li>
-<li><strong>Use AI critically.</strong> Use a coding agent to help implement or test your moment-based energy estimate. Verify its claims and retain a short log of material prompts, tools, proposed changes, and the checks used to accept or reject them.</li>
-</ul>
-
-<p><strong>Deliverables.</strong> Submit your verification plan, reproducible code and run settings, a comparison plot or table, and a short account of the results, limitations, and AI contributions. A well-supported discrepancy or lack of improvement is a valid finding.</p>
-
-</div>
-
-<!-- notebook: prose -->
-
-## Grounding references
+## 8. Grounding references
 
 - [CUDA-Q Algorithms: qubitization and QSVT](https://nvidia.github.io/cudaq-algorithms/guide/qubitization_qsvt.html) — walk kernels, measured moments, and preparation injection.
 - [CUDA-Q Algorithms: conventions](https://nvidia.github.io/cudaq-algorithms/conventions.html) — raw walk sign and reflection gate versus observable.

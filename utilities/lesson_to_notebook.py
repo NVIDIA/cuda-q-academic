@@ -3,67 +3,23 @@
 import argparse
 import base64
 import hashlib
-from html.parser import HTMLParser
 import json
 import mimetypes
 import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import traceback
-from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
-MARKER = re.compile(r"<!--\s*notebook:\s*(prose|figure|code)(?:\s+([^\s]+))?\s*-->")
-IMAGE = re.compile(r"!\[[^\n]*\]\(([^\s)]+)\)")
-SCRIPT_LINK = re.compile(r"\[Exercise script\]\(([^)]+)\)")
-FENCE = re.compile(r"^(?: {0,3}> ?)* {0,3}(`{3,}|~{3,})(.*)$")
-
-
-def lesson_blocks(path):
-    """Return the marked blocks, leaving examples of markup inside fences alone."""
-    marker = None
-    lines = []
-    delimiter = None
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        fence = FENCE.match(line)
-        if delimiter:
-            if fence and fence[1].startswith(delimiter) and not fence[2].strip():
-                delimiter = None
-        elif fence:
-            delimiter = fence[1]
-        elif re.match(r"^\s*<!--\s*notebook\b", line):
-            match = MARKER.fullmatch(line.strip())
-            if not match or (match[1] == "code") != bool(match[2]):
-                raise ValueError(f"{path}:{number}: invalid notebook marker: {line}")
-            if marker:
-                yield (*marker, "\n".join(lines).strip("\n"))
-            elif any(text.strip() for text in lines):
-                raise ValueError(f"{path}: content before the first notebook marker")
-            marker = (match[1], match[2], number)
-            lines = []
-            continue
-        elif marker and marker[0] == "prose":
-            visible = line.strip().removeprefix("> ").strip()
-            if SCRIPT_LINK.fullmatch(visible) or IMAGE.fullmatch(visible) or visible.startswith("<img "):
-                raise ValueError(f"{path}:{number}: add a notebook code or figure marker before this component")
-        lines.append(line)
-    if delimiter:
-        raise ValueError(f"{path}: unclosed code fence")
-    if not marker:
-        raise ValueError(f"{path}: missing notebook markers")
-    yield (*marker, "\n".join(lines).strip("\n"))
-
-
-class ImageTag(HTMLParser):
-    """Read the src attribute of a standalone HTML image."""
-    src = None
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "img":
-            self.src = dict(attrs).get("src")
+SCRIPT_LINK = re.compile(r"^\[Exercise script\]\((scripts/[^)]+\.py)\)$", re.MULTILINE)
+SCRIPT_CALL = re.compile(r"""run_script\((["'])(scripts/[^"']+\.py)\1\)""")
+ALERT = re.compile(r"^> \[!TIP\]\n((?:^>[^\n]*(?:\n|$))+)", re.MULTILINE)
+GREEN_BOX = ('<div class="exercise" style="background-color: #d9efc0; border-left: 6px solid '
+             '#76b900; border-radius: 6px; color: #1a1a1a; margin: 1.5rem 0; padding: 1rem 1.2rem;">')
 
 
 def require_file(folder, name, location):
@@ -84,112 +40,77 @@ def notebook_prose(text, folder):
     return text
 
 
-def lesson_cells(path):
-    for kind, name, line, body in lesson_blocks(path):
-        location = f"{path}:{line}"
-        if kind == "code":
-            if not name.startswith("scripts/") or Path(name).suffix != ".py":
-                raise ValueError(f"{location}: expected a lesson-relative scripts/*.py path")
-            require_file(path.parent / "scripts", name[len("scripts/"):], location)
-            if body:
-                link = SCRIPT_LINK.fullmatch(body.strip())
-                if not link or link[1] != name:
-                    raise ValueError(f"{location}: expected the matching exercise link or the next marker")
-            yield "markdown", f"View the full script: [`{name}`]({quote(name)})."
-            yield "code", f"run_script({json.dumps(name)})"
-        elif kind == "figure":
-            image = body.strip().removeprefix("> ").strip()
-            match = IMAGE.fullmatch(image)
-            src = match[1] if match else None
-            if not src and re.fullmatch(r"<img\b[^>]*>", image, re.IGNORECASE):
-                tag = ImageTag()
-                tag.feed(image)
-                src = tag.src
-            if not src:
-                raise ValueError(f"{location}: expected a single local Markdown image or HTML img")
-            asset = require_file(path.parent, src, location)
-            # Colab renders Markdown outside the kernel. Embed the exact branch figure.
-            mime_type = mimetypes.guess_type(asset.name)[0]
-            if not mime_type or not mime_type.startswith("image/"):
-                raise ValueError(f"{location}: unknown image format {src!r}")
-            data = base64.b64encode(asset.read_bytes()).decode("ascii")
-            url = f"data:{mime_type};base64,{data}"
-            if match:
-                body = body.replace(f"]({src})", f"]({url})")
-            else:
-                body = re.sub(r"""(\bsrc\s*=\s*["'])""" + re.escape(src) + r"""(["'])""",
-                              lambda m: m[1] + url + m[2], body, flags=re.IGNORECASE)
-            yield "markdown", body
-        else:
-            if not body.strip():
-                raise ValueError(f"{location}: empty prose block")
-            yield "markdown", notebook_prose(body, path.parent)
+def notebook_markdown(text, folder):
+    """Embed local figures for Colab and render GitHub green alerts in Jupyter."""
+    def embed(match):
+        name = match["path"]
+        if "://" in name or name.startswith("data:"):
+            return match[0]
+        image = require_file(folder, name, folder)
+        mime = mimetypes.guess_type(image.name)[0]
+        if not mime or not mime.startswith("image/"):
+            raise ValueError(f"{image}: expected a lesson figure")
+        data = base64.b64encode(image.read_bytes()).decode("ascii")
+        return match["prefix"] + f"data:{mime};base64,{data}"
+
+    def green_box(match):
+        lines = [re.sub(r"^> ?", "", line) for line in match[1].splitlines()]
+        return GREEN_BOX + "\n\n" + "\n".join(lines) + "\n\n</div>\n"
+
+    text = notebook_prose(text, folder)
+    text = ALERT.sub(green_box, text)
+    figures = r"""(?P<prefix>!\[[^\n]*?\]\(|<img\b[^>]*?\bsrc=["'])(?P<path>[^\s)"']+)"""
+    return re.sub(figures, embed, text, flags=re.IGNORECASE)
 
 
 def build(path):
-    template = json.loads((ROOT / "notebook_template.ipynb").read_text())
-    content = iter(lesson_cells(path))
-    first_kind, intro = next(content)
-    if first_kind != "markdown" or not intro.startswith("# "):
-        raise ValueError(f"{path}: the first prose block must begin with the lesson title")
-    folder = path.parent.relative_to(ROOT)
-    packages = "cudaq cudaq-algorithms numpy"
-    if folder.parts[0] == "chemistry-simulations":
-        packages += " pyscf"
-    entries = [
-        ("code", "".join(template["cells"][0]["source"])),
-        ("markdown", intro),
-        ("code", "## In Colab, select a GPU runtime and uncomment the lines below.\n"
-         "## This downloads the lesson files from CUDA-Q Academic on GitHub.\n"
-         "## In a local Jupyter or Brev lesson folder, skip this cell.\n"
-         f"# %pip install {packages}\n"
-         "# from urllib.request import urlretrieve\n"
-         "# from zipfile import ZipFile\n"
-         "# archive, _ = urlretrieve('https://github.com/NVIDIA/cuda-q-academic/archive/refs/heads/main.zip')\n"
-         f"# folder = 'cuda-q-academic-main/{folder.as_posix()}/'\n"
-         "# with ZipFile(archive) as repo:\n"
-         "#     if folder + 'lesson.md' not in repo.namelist():\n"
-         "#         raise FileNotFoundError(f'{folder} is missing from the public main branch.')\n"
-         "#     repo.extractall('/content', [name for name in repo.namelist() if name.startswith(folder)])"),
-        ("markdown", "After running the Colab setup, restart the session and continue with the next cell. "
-         "You can explore the downloaded lesson in Colab’s Files panel."),
-        ("code", "from pathlib import Path\nimport os\nimport subprocess\nimport sys\n\n"
-         "# In Colab, run the examples from the downloaded lesson folder.\n"
-         f"colab_lesson = Path('/content/cuda-q-academic-main/{folder.as_posix()}')\n"
-         "if Path.cwd().is_relative_to('/content') and colab_lesson.is_dir():\n"
-         "    os.chdir(colab_lesson)\n"
-         "if not Path('scripts').is_dir():\n"
-         "    raise FileNotFoundError('Run the Colab setup above, or open the notebook in its lesson folder.')\n\n"
-         "def run_script(path):\n"
-         "    \"\"\"Show the script's output in this cell and raise if the exercise fails.\"\"\"\n"
-         "    command = [sys.executable, '-u', path]\n"
-         "    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as process:\n"
-         "        for line in process.stdout:\n"
-         "            print(line, end='', flush=True)\n"
-         "        if process.wait() != 0:\n"
-         "            raise subprocess.CalledProcessError(process.returncode, command)"),
-    ]
-    section = 0
-    for kind, source in content:
-        if kind == "markdown" and source.startswith("## "):
-            section += 1
-            source = f"---\n\n## {section}. {source[3:]}"
-        entries.append((kind, source))
+    import jupytext
+    import nbformat
 
-    cells = []
-    for kind, source in entries:
-        source = source.strip("\n")
-        cell_id = hashlib.sha256(f"{len(cells)}:{source}".encode()).hexdigest()[:12]
-        cell = dict(cell_type=kind, id=cell_id, metadata={}, source=source.splitlines(True))
-        if kind == "code":
-            cell.update(execution_count=None, outputs=[])
-        cells.append(cell)
-    return dict(cells=cells, metadata={"kernelspec": {
-        "display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"
-    }}, nbformat=4, nbformat_minor=5)
+    notebook = jupytext.read(path, fmt="md")
+    links = []
+    calls = []
+    for index, cell in enumerate(notebook.cells):
+        if cell.cell_type == "markdown":
+            links.extend(SCRIPT_LINK.findall(cell.source))
+            cell.source = notebook_markdown(cell.source, path.parent)
+        elif cell.source.startswith("run_script("):
+            match = SCRIPT_CALL.fullmatch(cell.source)
+            if not match:
+                raise ValueError(f"{path}: expected a single exercise script call")
+            name = match[2]
+            require_file(path.parent / "scripts", name.removeprefix("scripts/"), path)
+            calls.append(name)
+        cell.id = hashlib.sha256(f"{index}:{cell.source}".encode()).hexdigest()[:12]
+    if links != calls:
+        raise ValueError(f"{path}: exercise links and run_script cells must match in order")
+    if (len(notebook.cells) < 2
+            or notebook.cells[0].cell_type != "code"
+            or "SPDX-License-Identifier:" not in notebook.cells[0].source
+            or notebook.cells[1].cell_type != "markdown"
+            or not notebook.cells[1].source.startswith("# ")):
+        raise ValueError(f"{path}: expected a license cell followed by the lesson title")
+    nbformat.validate(notebook)
+    return notebook
+
+
+def test_scripts(lesson_folder):
+    """Run each linked exercise once, independently of the notebook kernel."""
+    scripts = SCRIPT_LINK.findall((lesson_folder / "lesson.md").read_text(encoding="utf-8"))
+    failed = []
+    for name in dict.fromkeys(scripts):
+        script = require_file(lesson_folder / "scripts", name.removeprefix("scripts/"), lesson_folder)
+        print(f"Running {script}", flush=True)
+        result = subprocess.run([sys.executable, "-u", str(script)], cwd=lesson_folder)
+        if result.returncode:
+            failed.append(name)
+    if failed:
+        raise RuntimeError("Failed scripts: " + ", ".join(failed))
 
 
 def build_lesson(path, destination):
+    import nbformat
+
     notebook = build(path)
     # Only replace a directory this tool populated on a previous build.
     if destination.exists() and not (destination / "lesson.ipynb").is_file():
@@ -199,8 +120,7 @@ def build_lesson(path, destination):
         work = Path(temp) / "new"
         shutil.copytree(path.parent, work, ignore=shutil.ignore_patterns(
             "lesson*.ipynb", "__pycache__", ".ipynb_checkpoints"))
-        (work / "lesson.ipynb").write_text(
-            json.dumps(notebook, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        nbformat.write(notebook, work / "lesson.ipynb")
         previous = Path(temp) / "previous"
         if destination.exists():
             destination.rename(previous)
@@ -233,6 +153,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--execute", action="store_true", help="build all selected notebooks, then execute them")
     mode.add_argument("--execute-built", action="store_true", help="execute the existing build artifacts")
+    mode.add_argument("--test-scripts", action="store_true", help="run the exercise scripts from existing build artifacts")
     parser.add_argument("--kernel", default="python3", help="Jupyter kernel for execution")
     args = parser.parse_args()
     lessons = args.lessons
@@ -248,24 +169,28 @@ def main():
         if destination.is_relative_to(path.parent) or path.parent.is_relative_to(destination):
             parser.error(f"Output overlaps lesson sources: {destination}")
         notebook = destination / "lesson.ipynb"
-        if not args.execute_built:
+        if not (args.execute_built or args.test_scripts):
             print(f"Building {relative} -> {notebook}", flush=True)
             build_lesson(path, destination)
         notebooks.append(notebook)
 
-    if args.execute or args.execute_built:
+    if args.execute or args.execute_built or args.test_scripts:
         failed = []
         for notebook in notebooks:
-            print(f"Executing {notebook}", flush=True)
             try:
-                execute(notebook, args.kernel)
+                if args.test_scripts:
+                    test_scripts(notebook.parent)
+                else:
+                    print(f"Executing {notebook}", flush=True)
+                    execute(notebook, args.kernel)
             except Exception:
                 traceback.print_exc()
                 failed.append(str(notebook))
             else:
-                print(f"Passed {notebook}", flush=True)
+                print(f"Passed {notebook.parent if args.test_scripts else notebook}", flush=True)
         if failed:
-            sys.exit("Failed notebooks:\n" + "\n".join(failed))
+            label = "script bundles" if args.test_scripts else "notebooks"
+            sys.exit(f"Failed {label}:\n" + "\n".join(failed))
 
 
 if __name__ == "__main__":

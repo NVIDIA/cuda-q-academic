@@ -1,10 +1,36 @@
-<!-- notebook: prose -->
+---
+jupyter:
+  jupytext:
+    text_representation:
+      extension: .md
+      format_name: markdown
+  kernelspec:
+    display_name: Python 3 (ipykernel)
+    language: python
+    name: python3
+---
+
+```python
+# SPDX-License-Identifier: Apache-2.0 AND CC-BY-NC-4.0
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+```
 
 # State Preparation for Molecular Ground States
 
 How can you tell whether a circuit prepares a good approximation to a molecule’s ground state? For a small molecule, you can check both how close the energy is to the ground-state energy and how much the prepared state overlaps the ground state. You’ll use both checks to see what a simple Hartree–Fock state captures and what a more flexible circuit can improve.
 
-> **Using a coding agent.** For the guided exercises, you can run the supplied scripts yourself or ask a coding agent to help you interpret the code and results. The open-ended project requires a coding agent. You choose what to test and verify its conclusions.
+> **Using a coding agent.** For the guided exercises, you can run the supplied scripts yourself or ask a coding agent to help you interpret the code and results. The open-ended AI coding project requires a coding agent. You choose what to test and verify its conclusions.
 
 **What You Will Do:**
 
@@ -18,12 +44,17 @@ How can you tell whether a circuit prepares a good approximation to a molecule�
 
 **Key Terminology:**
 
-- Hamiltonian and ground state
+- Hamiltonian
+- Ground state
 - Ground-state fidelity
-- Hartree–Fock (HF) reference and Slater determinant
-- Full configuration interaction (FCI) and correlation energy
-- Variational quantum eigensolver (VQE) and *ansatz* (a family of trial states)
-- Unitary coupled cluster with singles and doubles (UCCSD)
+- Hartree–Fock state
+- Slater determinant
+- Full configuration interaction (FCI)
+- Correlation energy
+- Active space
+- Ansatz
+- VQE (Variational Quantum Eigensolver)
+- UCCSD (Unitary Coupled Cluster with Singles and Doubles)
 
 **CUDA-Q Syntax:**
 
@@ -32,9 +63,49 @@ How can you tell whether a circuit prepares a good approximation to a molecule�
 - The `stateprep` [`make_uccsd_operator_pool` and `make_upccgsd_operator_pool` functions](https://nvidia.github.io/cudaq-algorithms/guide/state_prep.html) build the two sets of excitation operators used to construct the trial circuits.
 - [`cudaq.observe`](https://nvidia.github.io/cuda-quantum/latest/api/languages/python_api.html#cudaq.observe) evaluates the energy of each prepared state.
 
-<!-- notebook: prose -->
+If you’re running this notebook in Google Colab, select a GPU runtime, then uncomment and run the setup cell below to install the required packages and download the lesson files.
 
-## Motivation
+```python
+## In a local Jupyter or Brev lesson folder, skip this cell.
+# %pip install cudaq cudaq-algorithms numpy pyscf
+# from urllib.request import urlretrieve
+# from zipfile import ZipFile
+# archive, _ = urlretrieve('https://github.com/NVIDIA/cuda-q-academic/archive/refs/heads/main.zip')
+# folder = 'cuda-q-academic-main/chemistry-simulations/state-preparation/'
+# with ZipFile(archive) as repo:
+#     if folder + 'lesson.md' not in repo.namelist():
+#         raise FileNotFoundError(f'{folder} is missing from the public main branch.')
+#     repo.extractall('/content', [name for name in repo.namelist() if name.startswith(folder)])
+```
+
+After running the Colab setup, restart the session and continue with the next cell. You can explore the downloaded lesson in Colab’s Files panel.
+
+```python
+from pathlib import Path
+import os
+import subprocess
+import sys
+
+# In Colab, run the examples from the downloaded lesson folder.
+colab_lesson = Path('/content/cuda-q-academic-main/chemistry-simulations/state-preparation')
+if Path.cwd().is_relative_to('/content') and colab_lesson.is_dir():
+    os.chdir(colab_lesson)
+if not Path('scripts').is_dir():
+    raise FileNotFoundError('Run the Colab setup above, or open the notebook in its lesson folder.')
+
+def run_script(path):
+    """Show the script's output in this cell and raise if the exercise fails."""
+    command = [sys.executable, '-u', path]
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as process:
+        for line in process.stdout:
+            print(line, end='', flush=True)
+        if process.wait() != 0:
+            raise subprocess.CalledProcessError(process.returncode, command)
+```
+
+---
+
+## 1. Motivation
 
 Many quantum algorithms depend on preparing a useful input state efficiently. An
 arbitrary $n$-qubit state generally requires exponentially many parameters,
@@ -42,17 +113,13 @@ so efficient preparation relies on physical or algorithmic structure. A
 correlated molecular state, probability distribution, or encoded dataset may
 require substantial circuit depth or classical preprocessing.
 
-<!-- notebook: figure -->
-
 ![Three example problems that need state prep: quantum phase estimation for molecular eigenenergies, Hamiltonian simulation for physical dynamics, and quantum amplitude estimation for financial expected values.](images/state-preparation-algorithms.png)
-
-<!-- notebook: prose -->
 
 Each algorithm in the figure starts from a state prepared for its task.
 
-<!-- notebook: prose -->
+---
 
-## Assessing a prepared state
+## 2. Assessing a prepared state
 
 When a trusted target state $|\psi\rangle$ is available, **fidelity**
 
@@ -88,22 +155,19 @@ returns the ground-state energy under these assumptions. With a finite phase reg
 amplitude already present in the input, but it cannot create missing
 ground-state amplitude.
 
-### Exercise 1 — match a one-qubit unitary
+> [!TIP]
+> ### Exercise 1 — match a one-qubit unitary
+>
+> <p>Open CUDA-Q Academic's <a href="https://nvidia.github.io/cuda-q-academic/ai-for-quantum/widgets/unitary_widget.html">Unitary Circuit Synthesis widget</a> (titled <em>Quantum Unitary Matching</em> on its page). Use the available gates to match a target single-qubit unitary, then compare your unitary on the computational, X-basis, and Y-basis inputs. A circuit that acts correctly on one input need not implement the intended operation on every state. Reflect on the contrast: this widget works in a tiny one-qubit space, while an unconstrained <em>n</em>-qubit state or unitary has exponentially many degrees of freedom. Efficient state preparation needs physical or algorithmic structure.</p>
 
-<p>Open CUDA-Q Academic's <a href="https://nvidia.github.io/cuda-q-academic/ai-for-quantum/widgets/unitary_widget.html">Quantum Unitary Matching widget</a>. Use the available gates to match a target single-qubit unitary, then compare your unitary on the computational, X-basis, and Y-basis inputs. A circuit that acts correctly on one input need not implement the intended operation on every state. Reflect on the contrast: this widget works in a tiny one-qubit space, while an unconstrained <em>n</em>-qubit state or unitary has exponentially many degrees of freedom. Efficient state preparation needs physical or algorithmic structure.</p>
+---
 
-<!-- notebook: prose -->
-
-## Preparing a simple molecular initial state: Hartree–Fock
+## 3. Preparing a simple molecular initial state: Hartree–Fock
 
 For chemistry, our goal is to write a quantum circuit that prepares a state
 close to the chosen molecular model's electronic ground-state wavefunction.
 
-<!-- notebook: figure -->
-
 ![Workflow from an H2 molecule through electronic integrals and a Jordan–Wigner qubit mapping to Hartree–Fock orbital occupations and an X-gate preparation circuit.](images/molecule-to-hf-circuit-v2.svg)
-
-<!-- notebook: prose -->
 
 In the above figure, the first two cards are classical. From a geometry and orbital basis set, we
 compute electronic integrals and solve the Hartree–Fock (HF) self-consistent
@@ -151,28 +215,31 @@ Here $H=\sum_j h_jP_j$ is written as Pauli strings $P_j$ determined from the Jor
 expectation-value computation.
 
 
-### Exercise 2 — establish the Hartree–Fock baseline
-
-<p>Answers to these questions are printed in the script’s output.</p>
-
-<p>Run <code>python 02_hartree_fock_reference.py</code> from <code>scripts/</code>. It maps H₂/STO-3G integrals with CUDA-Q Algorithms' <code>chemistry.qubit_hamiltonian</code>. The HF reference is prepared with <code>stateprep.hartree_fock</code>, and CUDA-Q's <code>cudaq.observe</code> evaluates its energy. Compare the printed results for H₂ and stretched H₂O.</p>
-
-<ol>
-<li>How far above the ground-state reference energy is the HF energy for each molecule, in Hartrees?</li>
-<li>Which molecule has the larger energy difference?</li>
-<li>In each table's <code>weight</code> column, is the first entry close to 1, and do any other rows have nonzero entries?</li>
-<li>For which molecule is the first entry in the <code>weight</code> column smaller?</li>
-</ol>
-
-<p>You do not need to interpret <code>CI coefficient</code> or <code>weight</code> yet—just note the numerical pattern. The next section explains what these columns mean and how they help us assess the HF state.</p>
-
-<!-- notebook: code scripts/02_hartree_fock_reference.py -->
+> [!TIP]
+> ### Exercise 2 — establish the Hartree–Fock baseline
+>
+> <p>Answers to these questions are printed in the script’s output.</p>
+>
+> <p>Run <code>python 02_hartree_fock_reference.py</code> from <code>scripts/</code>. It maps H₂/STO-3G integrals with CUDA-Q Algorithms' <code>chemistry.qubit_hamiltonian</code>. The HF reference is prepared with <code>stateprep.hartree_fock</code>, and CUDA-Q's <code>cudaq.observe</code> evaluates its energy. Compare the printed results for H₂ and stretched H₂O.</p>
+>
+> <ol>
+> <li>How far above the ground-state reference energy is the HF energy for each molecule, in Hartrees?</li>
+> <li>Which molecule has the larger energy difference?</li>
+> <li>In each table's <code>weight</code> column, is the first entry close to 1, and do any other rows have nonzero entries?</li>
+> <li>For which molecule is the first entry in the <code>weight</code> column smaller?</li>
+> </ol>
+>
+> <p>You do not need to interpret <code>CI coefficient</code> or <code>weight</code> yet—just note the numerical pattern. The next section explains what these columns mean and how they help us assess the HF state.</p>
 
 [Exercise script](scripts/02_hartree_fock_reference.py)
 
-<!-- notebook: prose -->
+```python
+run_script("scripts/02_hartree_fock_reference.py")
+```
 
-## Building correlated states with quantum circuits
+---
+
+## 4. Building correlated states with quantum circuits
 
 The goal is to prepare a circuit state close to the ground state, even though
 the full $n$-qubit Hilbert space grows exponentially.
@@ -223,11 +290,7 @@ dimensionless, whereas an energy gap is not.
 
 If a trial circuit can still prepare HF, adding more determinants can lower the minimum energy available to the optimizer. Energy and fidelity measure different things: the energy also depends on which excited states contribute.
 
-<!-- notebook: figure -->
-
 ![In minimal-basis H₂, mixing the doubly excited determinant with the HF reference preserves the ground state’s parity and can lower the energy.](images/hf-to-fci-correlation.svg)
-
-<!-- notebook: prose -->
 
 To improve on the HF state, we need to add an **ansatz**, or a set of operators
 that act on the HF state and mix in other Slater determinants. Thankfully,
@@ -254,11 +317,7 @@ better operator family can help, but it does not make the parameter search
 easy. The UCCSD-style circuit below can mix multiple allowed Slater determinants,
 but its parameters must still be found.
 
-<!-- notebook: figure -->
-
 ![A general particle-number-preserving UCCSD-style circuit can mix singly excited determinants into the HF reference. A symmetry-adapted circuit would further restrict the allowed excitations.](images/uccsd-correlation-circuit.svg)
-
-<!-- notebook: prose -->
 
 CUDA-Q Algorithms includes several state-preparation families beyond
 `stateprep.uccsd`: generalized UCCSD (`stateprep.uccgsd`), paired
@@ -266,27 +325,30 @@ generalized doubles (`stateprep.upccgsd`), and a coupled-exchange-operator
 ansatz (`stateprep.ceo`). More expressive families enlarge the set of
 allowed correlated states, but usually add parameters and circuit cost.
 
-### Exercise 3 — optimize correlated H₂O trial states
-
-<p>Answers to these questions are printed in the script’s output.</p>
-
-<p>Run <code>03_h2o_vqe_ansatz_comparison.py</code>. It constructs a frozen-core, stretched-H₂O CAS(2e,3o) model and uses CUDA-Q Algorithms' <code>chemistry.qubit_hamiltonian</code> to spin-expand the active-space integrals and apply the Jordan–Wigner transformation. It then builds UCCSD and UpCCGSD operator pools and uses fixed-parameter UCC kernels to prepare candidates. CUDA-Q evaluates each VQE energy with <code>cudaq.observe</code>. Compare HF, UCCSD and UpCCGSD candidates from their initial parameters, and their COBYLA VQE optimizations (up to 300 objective evaluations). Read both tables to answer:</p>
-
-<ol>
-<li>Which Slater determinants beyond the HF determinant acquire weight in the UCCSD and UpCCGSD candidates? Recall that a determinant's weight is the squared magnitude of its coefficient.</li>
-<li>For each ansatz, how does the optimized energy compare with its initial energy and the HF energy? Report the energy differences in Hartrees.</li>
-<li>Does a lower energy always imply a higher ground-state fidelity? Use the candidates in this run to look for a counterexample.</li>
-</ol>
-
-<p>The simulator's exact energy expectation removes shot noise so that the ansatz and optimizer behavior are visible; the FCI state and fidelity remain small-model classical diagnostics.</p>
-
-<!-- notebook: code scripts/03_h2o_vqe_ansatz_comparison.py -->
+> [!TIP]
+> ### Exercise 3 — optimize correlated H₂O trial states
+>
+> <p>Answers to these questions are printed in the script’s output.</p>
+>
+> <p>Run <code>03_h2o_vqe_ansatz_comparison.py</code>. It constructs a frozen-core, stretched-H₂O CAS(2e,3o) model and uses CUDA-Q Algorithms' <code>chemistry.qubit_hamiltonian</code> to spin-expand the active-space integrals and apply the Jordan–Wigner transformation. It then builds UCCSD and UpCCGSD operator pools and uses fixed-parameter UCC kernels to prepare candidates. CUDA-Q evaluates each VQE energy with <code>cudaq.observe</code>. Compare HF, UCCSD and UpCCGSD candidates from their initial parameters, and their COBYLA VQE optimizations (up to 300 objective evaluations). Read both tables to answer:</p>
+>
+> <ol>
+> <li>Which Slater determinants beyond the HF determinant acquire weight in the UCCSD and UpCCGSD candidates? Recall that a determinant's weight is the squared magnitude of its coefficient.</li>
+> <li>For each ansatz, how does the optimized energy compare with its initial energy and the HF energy? Report the energy differences in Hartrees.</li>
+> <li>Does a lower energy always imply a higher ground-state fidelity? Use the candidates in this run to look for a counterexample.</li>
+> </ol>
+>
+> <p>The simulator's exact energy expectation removes shot noise so that the ansatz and optimizer behavior are visible; the FCI state and fidelity remain small-model classical diagnostics.</p>
 
 [Exercise script](scripts/03_h2o_vqe_ansatz_comparison.py)
 
-<!-- notebook: prose -->
+```python
+run_script("scripts/03_h2o_vqe_ansatz_comparison.py")
+```
 
-## VQE as a teaching example and its limits at scale
+---
+
+## 5. VQE as a teaching example and its limits at scale
 
 VQE illustrates how a circuit can build a correlated state, but its measurement
 and optimization costs can make larger problems impractical. State preparation
@@ -300,9 +362,9 @@ Other approaches to preparing states for quantum algorithms include:
 - Adaptive circuit construction, such as ADAPT-VQE.
 - AI-assisted circuit generation, such as ADAPT-GQE.
 
-<!-- notebook: prose -->
+---
 
-## Key takeaways
+## 6. Key takeaways
 
 - **State preparation affects the whole quantum algorithm.** The input state determines which energies phase estimation can reveal and which physical dynamics a simulation describes.
 - **HF provides a useful baseline.** Correlated states combine multiple Slater determinants; CI weights and the HF–FCI energy gap help show what a single determinant misses.
@@ -310,56 +372,55 @@ Other approaches to preparing states for quantum algorithms include:
 - **CUDA-Q evaluates the prepared circuits.** `cudaq.observe` connects each trial state to its energy, enabling the optimization loop. Exact FCI states provide small-model checks of fidelity and determinant weights.
 - **A useful preparation balances accuracy and cost.** Compare energy, fidelity, circuit resources, and optimization effort. The tools support this comparison; choosing an effective state and preparing it efficiently remain central challenges.
 
-### Group project — AI-assisted scientific search for a ground-state preparation circuit
+> [!TIP]
+> ### Open-ended AI coding project — AI-assisted scientific search for a ground-state preparation circuit
+>
+> <p><strong>Challenge.</strong> Build and defend a ground-state preparation strategy for <strong>formaldehyde (CH₂O)</strong> in STO-3G. Use a CAS(4e,4o): freeze all canonical RHF orbitals below the two highest occupied orbitals, and retain those two occupied plus the two lowest virtual spatial orbitals. This is an eight-qubit, four-electron target. Your team receives <strong>no project starter files</strong>; learn the workflow from GSOpt, then build your own benchmark.</p>
+>
+> <p><strong>Copyable XYZ geometry (Å).</strong></p>
+>
+> <pre><code>4
+> formaldehyde, STO-3G, CAS(4e,4o)
+> C   0.000   0.000   0.000
+> O   0.000   0.000   1.208
+> H   0.942   0.000  -0.588
+> H  -0.942   0.000  -0.588</code></pre>
+>
+>
+> ![Formaldehyde geometry and canonical RHF orbital ladder. The highlighted active space contains the two highest occupied and two lowest virtual spatial orbitals.](images/formaldehyde-cas-active-space.svg)
+>
+>
+> <h4>Project steps</h4>
+> <ul>
+> <li><strong>Learn:</strong> Clone <a href="https://github.com/bestquark/gsopt">GSOpt</a>, run one VQE example unchanged, and identify its method file, evaluator, score, and run log.</li>
+> <li><strong>Build a VQE baseline:</strong> Create your own CH₂O HF + VQE harness. Pin the geometry, active space, environment, seeds, score, and resource proxy before searching.</li>
+> <li><strong>Build a symmetry-verification gate:</strong> Create automated tests that every retained AI-proposed preparation must pass. At minimum, assert the CH₂O CAS(4e,4o) model specification (eight qubits and four active electrons) and—using the complete simulator statevector—zero probability outside the four-electron Slater-determinant sector. Include a deliberately particle-number-violating circuit that the test rejects. Select and test additional conserved symmetries, such as spin or spatial symmetry, when they are relevant to the preparation method or a retained claim.</li>
+> <li><strong>Explore beyond VQE:</strong> Use a coding agent to research one other ground-state or state-preparation method represented in GSOpt or compatible with your environment—for example, a tensor-network method, DMRG, AFQMC, or an adaptive circuit-construction strategy. Explain why it is appropriate or inappropriate for this molecule, then build a small harness that tests it against your VQE baseline.</li>
+> <li><strong>Search scientifically:</strong> There is no cap on iterations. For each trial, record a hypothesis, one coherent change, the result, and a keep/reject decision. Stop using a pre-registered scientific criterion, not convenience alone.</li>
+> <li><strong>Use AI responsibly:</strong> AI may help research, design, code, and debug. The team must verify every retained claim and change; record the verification result for every retained AI-proposed circuit; and disclose prompts/tools/models in a sanitized log.</li>
+> </ul>
+>
+> <h4>Deliverables and assessment</h4>
+> <ul>
+> <li><strong>Repository:</strong> your VQE harness, second-method harness, verification suite (including its deliberate failure case), complete log, baseline archive, and one command for each result.</li>
+> <li><strong>Report (3–4 pages):</strong> VQE baseline, second-method rationale and comparison, verification results and other resource/validity checks, one rejected trial, and limitations.</li>
+> <li><strong>Presentation (7 minutes):</strong> show the two methods, an evidence-based decision, what AI contributed, and what the team verified or rejected.</li>
+> </ul>
+>
+> <table>
+> <thead><tr><th>Grading criterion</th><th>What to demonstrate</th></tr></thead>
+> <tbody>
+> <tr><td>Creativity of methods</td><td>Explore and justify new state-preparation or ground-state methods beyond VQE, then build a meaningful harness to test them.</td></tr>
+> <tr><td>Use of AI</td><td>Provide a clear AI-use log and explain where AI was most useful, where it failed or misled the team, and how the team verified its output.</td></tr>
+> <tr><td>Presentation and findings</td><td>Present a clear analysis of the state-preparation results, decisions, limitations, and what the team learned.</td></tr>
+> </tbody>
+> </table>
+>
+> <p>A documented negative result can earn full credit. The best raw energy alone does not.</p>
 
-<p><strong>Challenge.</strong> Build and defend a ground-state preparation strategy for <strong>formaldehyde (CH₂O)</strong> in STO-3G. Use a CAS(4e,4o): freeze all canonical RHF orbitals below the two highest occupied orbitals, and retain those two occupied plus the two lowest virtual spatial orbitals. This is an eight-qubit, four-electron target. Your team receives <strong>no project starter files</strong>; learn the workflow from GSOpt, then build your own benchmark.</p>
+---
 
-<p><strong>Copyable XYZ geometry (Å).</strong></p>
-
-<pre><code>4
-formaldehyde, STO-3G, CAS(4e,4o)
-C   0.000   0.000   0.000
-O   0.000   0.000   1.208
-H   0.942   0.000  -0.588
-H  -0.942   0.000  -0.588</code></pre>
-
-<!-- notebook: figure -->
-
-![Formaldehyde geometry and canonical RHF orbital ladder. The highlighted active space contains the two highest occupied and two lowest virtual spatial orbitals.](images/formaldehyde-cas-active-space.svg)
-
-<!-- notebook: prose -->
-
-<h4>Project steps</h4>
-<ul>
-<li><strong>Learn:</strong> Clone <a href="https://github.com/bestquark/gsopt">GSOpt</a>, run one VQE example unchanged, and identify its method file, evaluator, score, and run log.</li>
-<li><strong>Build a VQE baseline:</strong> Create your own CH₂O HF + VQE harness. Pin the geometry, active space, environment, seeds, score, and resource proxy before searching.</li>
-<li><strong>Build a symmetry-verification gate:</strong> Create automated tests that every retained AI-proposed preparation must pass. At minimum, assert the CH₂O CAS(4e,4o) model specification (eight qubits and four active electrons) and—using the complete simulator statevector—zero probability outside the four-electron Slater-determinant sector. Include a deliberately particle-number-violating circuit that the test rejects. Select and test additional conserved symmetries, such as spin or spatial symmetry, when they are relevant to the preparation method or a retained claim.</li>
-<li><strong>Explore beyond VQE:</strong> Use a coding agent to research one other ground-state or state-preparation method represented in GSOpt or compatible with your environment—for example, a tensor-network method, DMRG, AFQMC, or an adaptive circuit-construction strategy. Explain why it is appropriate or inappropriate for this molecule, then build a small harness that tests it against your VQE baseline.</li>
-<li><strong>Search scientifically:</strong> There is no cap on iterations. For each trial, record a hypothesis, one coherent change, the result, and a keep/reject decision. Stop using a pre-registered scientific criterion, not convenience alone.</li>
-<li><strong>Use AI responsibly:</strong> AI may help research, design, code, and debug. The team must verify every retained claim and change; record the verification result for every retained AI-proposed circuit; and disclose prompts/tools/models in a sanitized log.</li>
-</ul>
-
-<h4>Deliverables and assessment</h4>
-<ul>
-<li><strong>Repository:</strong> your VQE harness, second-method harness, verification suite (including its deliberate failure case), complete log, baseline archive, and one command for each result.</li>
-<li><strong>Report (3–4 pages):</strong> VQE baseline, second-method rationale and comparison, verification results and other resource/validity checks, one rejected trial, and limitations.</li>
-<li><strong>Presentation (7 minutes):</strong> show the two methods, an evidence-based decision, what AI contributed, and what the team verified or rejected.</li>
-</ul>
-
-<table>
-<thead><tr><th>Grading criterion</th><th>What to demonstrate</th></tr></thead>
-<tbody>
-<tr><td>Creativity of methods</td><td>Explore and justify new state-preparation or ground-state methods beyond VQE, then build a meaningful harness to test them.</td></tr>
-<tr><td>Use of AI</td><td>Provide a clear AI-use log and explain where AI was most useful, where it failed or misled the team, and how the team verified its output.</td></tr>
-<tr><td>Presentation and findings</td><td>Present a clear analysis of the state-preparation results, decisions, limitations, and what the team learned.</td></tr>
-</tbody>
-</table>
-
-<p>A documented negative result can earn full credit. The best raw energy alone does not.</p>
-
-<!-- notebook: prose -->
-
-## From state preparation to time evolution
+## 7. From state preparation to time evolution
 
 State preparation is part of an algorithm's cost and credibility argument. A
 useful candidate balances physical structure, target overlap, circuit
