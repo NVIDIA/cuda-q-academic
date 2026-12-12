@@ -143,9 +143,9 @@
             border: 1px solid var(--nvidia-accent);
             border-radius: 4px;
             padding: 0;
-            height: 480px; /* Fixed height for canvas stability */
+            height: auto;
             position: relative;
-            overflow: hidden; 
+            overflow: visible;
             flex-shrink: 0;
         }
 
@@ -195,15 +195,15 @@
 
         /* Visualization Canvas */
         #circuitCanvas {
-            position: absolute;
-            top: 0;
-            left: 0;
+            position: static;
             width: 100%;
-            height: 100%;
+            min-width: 820px;
+            height: 480px;
             display: block;
             cursor: pointer;
             outline: none; 
         }
+        .steane-circuit-scroll { width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
 
         #circuitCanvas:focus {
             outline: var(--focus-outline);
@@ -388,6 +388,12 @@
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
     </style>
+    <style id="widget-reset-styles">
+        .widget-reset-controls { margin: 0 0 16px; }
+        button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
+        button.widget-reset:hover { background: #3a3a3a; }
+        button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
+    </style>
 </head>
 <body>
 
@@ -415,6 +421,7 @@
         </ol>
         <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> — move to circuit (after dropdown). <span class="kbd">Enter</span> — start moving between [E] slots. <span class="kbd">Arrow keys</span> — next/previous error slot. <span class="kbd">Space</span> — place or remove error. <span class="kbd">ESC</span> — exit or reset.</p>
     </details>
+<div class="widget-reset-controls"><button type="button" class="widget-reset" id="widget-reset">Clear error</button></div>
 
     <main id="main-content" class="main-layout">
 
@@ -461,7 +468,9 @@
         <!-- Visualization Section -->
         <section class="visualization-section" aria-label="Interactive Quantum Circuit">
             <p class="circuit-hint" style="margin:0 0 8px 0; font-size:0.9rem; color: var(--nvidia-gray);">Circuit: click a green [E] box to place an error, or <strong>Tab</strong> here then <strong>Enter</strong> to move between slots with the keyboard.</p>
-            <canvas id="circuitCanvas" tabindex="0" aria-label="Quantum circuit with error slots. Tab to focus, then Enter to use arrow keys to move between error slots; Space to place or remove error."></canvas>
+            <div class="steane-circuit-scroll" role="region" aria-label="Scrollable quantum circuit">
+                <canvas id="circuitCanvas" tabindex="0" aria-label="Quantum circuit with error slots. Tab to focus, then Enter to use arrow keys to move between error slots; Space to place or remove error."></canvas>
+            </div>
         </section>
 
         <!-- Results Row -->
@@ -683,6 +692,18 @@ canvas.addEventListener('mousedown', (e) => {
     handleInteraction(row, t);
 });
 
+function keepKeyboardSlotVisible() {
+    const viewport = canvas.closest('.steane-circuit-scroll');
+    if (!viewport) return;
+    const slotX = START_X + kbCursor.t * GATE_W;
+    const padding = 28;
+    if (slotX < viewport.scrollLeft + padding) {
+        viewport.scrollLeft = Math.max(0, slotX - padding);
+    } else if (slotX > viewport.scrollLeft + viewport.clientWidth - padding) {
+        viewport.scrollLeft = slotX - viewport.clientWidth + padding;
+    }
+}
+
 canvas.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
         e.preventDefault();
@@ -695,6 +716,7 @@ canvas.addEventListener('keydown', (e) => {
                 kbCursor.t = valid[0].t;
             }
             announce("Keyboard mode. Arrow keys move between error slots (" + getValidLocations().length + " total). Space to place or remove error. Escape to exit.");
+            keepKeyboardSlotVisible();
             draw();
             return;
         }
@@ -737,7 +759,8 @@ canvas.addEventListener('keydown', (e) => {
             const t = kbCursor.t;
             const type = r < 7 ? 'data' : 'ancilla';
             const idx = r < 7 ? r : r - 7;
-            announce("Slot " + (kbValidIndex + 1) + " of " + valid.length + ": " + (type === 'data' ? "Data Q" + idx : "Ancilla A" + (idx + 1)) + " at time " + t + ". Press Space to place error.");
+            announce("Slot " + (kbValidIndex + 1) + " of " + valid.length + ": " + (type === 'data' ? "Data q" + idx : "Ancilla A" + (idx + 1)) + " at time " + t + ". Press Space to place error.");
+            keepKeyboardSlotVisible();
             draw();
         }
         if (e.key === ' ') {
@@ -996,7 +1019,7 @@ function update() {
     let realErrText = "None";
 
     if (errorInjection) {
-        realErrText = errorInjection.type === 'data' ? `Data Q${errorInjection.index}` : `Ancilla A${errorInjection.index+1}`;
+        realErrText = errorInjection.type === 'data' ? `Data q${errorInjection.index}` : `Ancilla A${errorInjection.index+1}`;
     }
 
     if (predictedQubit === null) {
@@ -1006,7 +1029,7 @@ function update() {
             statusClass = "error";
         }
     } else {
-        document.getElementById('corr-val').innerText = `Apply X on Q${predictedQubit}`;
+        document.getElementById('corr-val').innerText = `Apply X on q${predictedQubit}`;
         if (errorInjection && errorInjection.type === 'data' && errorInjection.index === predictedQubit) {
             statusText = "Corrected Successfully";
             statusClass = "clean";
@@ -1063,5 +1086,12 @@ setMode();
                 new MutationObserver(keep).observe(sec, { subtree: true, attributes: true, attributeFilter: ['tabindex'] }));
         })();
     </script>
+<script>
+document.getElementById('widget-reset').addEventListener('click', () => {
+    errorInjection = null;
+    update();
+    announce('Error cleared.');
+});
+</script>
 </body>
 </html>

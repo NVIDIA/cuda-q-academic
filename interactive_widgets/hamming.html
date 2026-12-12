@@ -240,12 +240,14 @@
         }
 
         .sub-label {
-            position: absolute;
-            bottom: 4px;
+            position: static;
             font-size: 0.65rem;
             opacity: 0.9;
             font-weight: bold;
         }
+        #main-content .bit-btn { min-height: 64px; flex-direction: column; gap: 5px; padding: 8px 6px; line-height: 1.2; }
+        #main-content .bit-btn .sub-label { line-height: 1; }
+        #hammingCanvas { height: auto !important; }
 
         .main-viz {
             display: flex;
@@ -628,6 +630,12 @@
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
     </style>
+    <style id="widget-reset-styles">
+        .widget-reset-controls { margin: 0 0 16px; }
+        button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
+        button.widget-reset:hover { background: #3a3a3a; }
+        button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
+    </style>
 </head>
 <body>
 
@@ -643,11 +651,12 @@
         <summary><h2 id="instructions-heading">Instructions</h2></summary>
         <ol>
             <li><strong>1. Original Message</strong> — Toggle data bits D1–D4 (0 or 1) to set the 4-bit message. The codeword (7 bits: D1,D2,D3,D4,P1,P2,P3) updates automatically.</li>
-            <li><strong>2. Discover Syndromes</strong> — Click exactly one bit in the codeword to inject a single-bit error. The syndrome table on the right fills in as you discover each syndrome. Remove the error and try the next bit until all 7 syndromes are found.</li>
+            <li><strong>2. Discover Syndromes</strong> — Click exactly one bit in the codeword to inject a single-bit error. The Syndrome Discovery table fills in as you discover each syndrome. Remove the error and try the next bit until all 7 syndromes are found.</li>
             <li><strong>3. Test Two-Bit Errors</strong> — Once all 7 syndromes are discovered, multi-bit errors are unlocked. Add two errors to see the syndrome match a <em>different</em> single-bit entry — demonstrating that the decoder would apply the wrong correction.</li>
         </ol>
         <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> — move between sections. <span class="kbd">Left</span> / <span class="kbd">Right</span> — move between bit buttons. <span class="kbd">Enter</span> or <span class="kbd">Space</span> — toggle. <span class="kbd">ESC</span> — reset.</p>
     </details>
+<div class="widget-reset-controls"><button type="button" class="widget-reset" id="widget-reset">Reset</button></div>
 
     <div class="controls">
         <section class="panel" aria-labelledby="label-original">
@@ -1302,5 +1311,8 @@
                 new MutationObserver(keep).observe(sec, { subtree: true, attributes: true, attributeFilter: ['tabindex'] }));
         })();
     </script>
+<script>
+document.getElementById('widget-reset').addEventListener('click', resetSimulation);
+</script>
 </body>
 </html>

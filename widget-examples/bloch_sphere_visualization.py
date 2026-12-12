@@ -1,19 +1,36 @@
 # pip install cudaq qutip matplotlib
 import cudaq
 import numpy as np
+import qutip
+
+
+cudaq.set_target("qpp-cpu")  # One qubit can run on the CPU.
+
+
+# Match the widget’s radius; rotation angles in the circuit use radians.
+radius = 1.0  # 1: pure; 0: maximally mixed; between: partially mixed
 
 
 @cudaq.kernel
-def rotations(theta_x: float, theta_y: float, theta_z: float):
-    qubit = cudaq.qubit()  # starts in |0>
-    rx(theta_x, qubit)
-    ry(theta_y, qubit)
-    rz(theta_z, qubit)
+def circuit():
+    qubit = cudaq.qubit()
+    # Add gates here, or build a circuit in the widget.
 
 
-# Rotation angles in radians (π/2 = 90°); try any values
-theta_x, theta_y, theta_z = np.pi / 2, np.pi / 4, np.pi / 3
+state = cudaq.get_state(circuit)
+psi = np.array(state)
 
-print(cudaq.draw(rotations, theta_x, theta_y, theta_z))
-state = cudaq.get_state(rotations, theta_x, theta_y, theta_z)
-cudaq.show(cudaq.add_to_bloch_sphere(state))
+# Mix the circuit output with I/2 using ordinary matrix arithmetic.
+# The same matrix results from rotating a mixed input with this radius.
+rho = radius * np.outer(psi, psi.conj()) + (1 - radius) * np.eye(2) / 2
+print("Density matrix:\n", np.round(rho, 3))
+print("Purity:", np.trace(rho @ rho).real)
+
+sphere = qutip.Bloch()
+sphere.vector_color = ["#76b900"]
+if radius == 0:
+    sphere.point_color = ["#76b900"]
+    sphere.add_points([0, 0, 0])
+else:
+    sphere.add_states(qutip.Qobj(rho))
+cudaq.show(sphere)

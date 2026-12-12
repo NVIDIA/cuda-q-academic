@@ -288,6 +288,12 @@
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
     </style>
+    <style id="widget-reset-styles">
+        .widget-reset-controls { margin: 0 0 16px; }
+        button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
+        button.widget-reset:hover { background: #3a3a3a; }
+        button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
+    </style>
 </head>
 <body class="p-4 md:p-10">
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -305,6 +311,7 @@
             </ol>
             <p><strong>Keyboard:</strong> <span class="kbd">ESC</span> to reset. <span class="kbd">Enter</span>/<span class="kbd">Space</span> to activate buttons.</p>
         </details>
+<div class="widget-reset-controls"><button type="button" class="widget-reset" id="widget-reset">Reset</button></div>
         <div id="status-announce" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
         <div class="flex gap-1 overflow-x-auto">
             <button id="btn1" onclick="switchCircuit(1)" class="tab-btn active" tabindex="0">Ex 1: Clifford Chain</button>
@@ -322,16 +329,16 @@
                     <div class="controls-area">
                         <div class="text-[10px] text-zinc-500 uppercase font-bold hidden lg:block mb-2 text-center">Initial</div>
                         <div class="flex flex-col items-center">
-                            <span class="lg:hidden text-[10px] text-zinc-500 font-bold mb-1">Q0</span>
-                            <button id="obs0" onclick="toggleObservable(0)" class="obs-selector" tabindex="0" aria-label="Toggle Q0 observable">X</button>
+                            <span class="lg:hidden text-[10px] text-zinc-500 font-bold mb-1">q0</span>
+                            <button id="obs0" onclick="toggleObservable(0)" class="obs-selector" tabindex="0" aria-label="Toggle q0 observable">X</button>
                         </div>
                         <div class="flex flex-col items-center">
-                            <span class="lg:hidden text-[10px] text-zinc-500 font-bold mb-1">Q1</span>
-                            <button id="obs1" onclick="toggleObservable(1)" class="obs-selector" tabindex="0" aria-label="Toggle Q1 observable">X</button>
+                            <span class="lg:hidden text-[10px] text-zinc-500 font-bold mb-1">q1</span>
+                            <button id="obs1" onclick="toggleObservable(1)" class="obs-selector" tabindex="0" aria-label="Toggle q1 observable">X</button>
                         </div>
                         <div class="flex flex-col items-center">
-                            <span class="lg:hidden text-[10px] text-zinc-500 font-bold mb-1">Q2</span>
-                            <button id="obs2" onclick="toggleObservable(2)" class="obs-selector" tabindex="0" aria-label="Toggle Q2 observable">Y</button>
+                            <span class="lg:hidden text-[10px] text-zinc-500 font-bold mb-1">q2</span>
+                            <button id="obs2" onclick="toggleObservable(2)" class="obs-selector" tabindex="0" aria-label="Toggle q2 observable">Y</button>
                         </div>
                     </div>
                 </div>
@@ -432,7 +439,7 @@
     <span class="tok-gate">rx</span>(theta1, q[<span class="tok-number">1</span>])
     <span class="tok-gate">x</span>.ctrl(q[<span class="tok-number">1</span>], q[<span class="tok-number">2</span>])
 
-<span class="tok-comment"># The widget's initial observable on Q0 Q1 Q2: change the Paulis (spin.x, spin.y,</span>
+<span class="tok-comment"># The widget's initial observable on q0 q1 q2: change the Paulis (spin.x, spin.y,</span>
 <span class="tok-comment"># spin.z) and re-run.</span>
 observable = spin.<span class="tok-gate">x</span>(<span class="tok-number">0</span>) * spin.<span class="tok-gate">x</span>(<span class="tok-number">1</span>) * spin.<span class="tok-gate">y</span>(<span class="tok-number">2</span>)
 
@@ -530,7 +537,7 @@ observable = spin.<span class="tok-gate">x</span>(<span class="tok-number">0</sp
             svg += `<defs><filter id="gate-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="4" result="blur"/><feFlood flood-color="#76b900" flood-opacity="0.7"/><feComposite in2="blur" operator="in" result="glow"/><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
             for (let q = 0; q < 3; q++) {
                 svg += `<line x1="${LEFT}" y1="${WIRE_YS[q]}" x2="${LEFT + nCols * COL_W}" y2="${WIRE_YS[q]}" class="circuit-wire" />`;
-                svg += `<text x="8" y="${WIRE_YS[q] + 4}" class="circuit-qubit-label">Q${q}</text>`;
+                svg += `<text x="8" y="${WIRE_YS[q] + 4}" class="circuit-qubit-label">q${q}</text>`;
             }
             circuit.forEach((gate, i) => {
                 const cx = LEFT + i * COL_W + COL_W / 2;
@@ -584,7 +591,7 @@ observable = spin.<span class="tok-gate">x</span>(<span class="tok-number">0</sp
                 });
                 currentStrings = consolidate(nextStrings);
 
-                const desc = gate.type + (gate.type === 'CNOT' ? ` (Q${gate.q1}→Q${gate.q2})` : ` (Q${gate.q1})`);
+                const desc = gate.type + (gate.type === 'CNOT' ? ` (q${gate.q1}→q${gate.q2})` : ` (q${gate.q1})`);
                 addStepUI(`Passed through ${desc}`, currentStrings, i);
             }
 
@@ -775,5 +782,14 @@ observable = spin.<span class="tok-gate">x</span>(<span class="tok-number">0</sp
                 new MutationObserver(keep).observe(sec, { subtree: true, attributes: true, attributeFilter: ['tabindex'] }));
         })();
     </script>
+<script>
+function resetPropagation() {
+    observable = ["X", "X", "Y"];
+    observable.forEach((value, index) => document.getElementById('obs' + index).textContent = value);
+    switchCircuit(1);
+}
+document.getElementById('widget-reset').addEventListener('click', resetPropagation);
+document.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); resetPropagation(); } });
+</script>
 </body>
 </html>
