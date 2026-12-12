@@ -97,6 +97,13 @@
         }
 
         .bloch-panel-title { font-family: inherit; font-size: 1.1rem; font-weight: 600; line-height: 1.4; text-align: left; margin: 0 0 12px; }
+        .rotation-trail-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; width: 100%; }
+        .rotation-trail-controls label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+        .rotation-trail-controls input { width: 20px; height: 20px; accent-color: var(--nvidia-green); }
+        .rotation-trail-controls button { min-width: 44px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--nvidia-accent); border-radius: 6px; background: var(--nvidia-dark); color: var(--nvidia-light); font: inherit; cursor: pointer; }
+        .rotation-trail-controls :is(button, input):focus-visible { outline: 3px solid var(--nvidia-green); outline-offset: 2px; }
+        .rotation-trail-controls button:disabled { opacity: 0.5; cursor: default; }
+        #gate-trail-help { color: var(--nvidia-gray); font-size: 0.85rem; line-height: 1.5; }
 
 
 
@@ -169,6 +176,7 @@
             <ol>
                 <li>Click a gate (X, Y, Z, H, S, T) to add it to the circuit, or <strong>Tab</strong> to a gate and press <strong>Enter</strong>/<strong>Space</strong>. Use <strong>Arrow Left</strong>/<strong>Right</strong> to move between gate buttons.</li>
                 <li>Use <b>Backstep</b> to remove the last gate, or <b>Reset</b> to clear the circuit.</li>
+                <li>Turn on <strong>Show trail</strong> before adding gates to keep their rotation paths visible. <strong>Clear trail</strong> removes the path without changing the circuit or state.</li>
                 <li><strong>Bloch sphere:</strong> Click or <strong>Tab</strong> to focus it; then drag to rotate, or use <strong>Arrow keys</strong> to rotate the view. A green outline shows when the sphere has focus.</li>
             </ol>
             <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> to move between gate buttons and the Bloch sphere. <span class="kbd">Arrow Left</span>/<span class="kbd">Right</span> move between gates when a gate is focused; <span class="kbd">Arrow</span> keys rotate the sphere when it is focused. <span class="kbd">Enter</span>/<span class="kbd">Space</span> activate the focused button. <span class="kbd">ESC</span> to reset.</p>
@@ -208,6 +216,11 @@
                  <div class="info-box flex flex-col items-center space-y-2">
                     <h2 class="bloch-panel-title">Bloch sphere</h2>
                     <div id="bloch-sphere-container" class="w-full h-[32rem] rounded-lg overflow-hidden p-0" tabindex="0" role="img" aria-label="Bloch sphere: 3D view of the qubit state. Use arrow keys to rotate when focused."></div>
+                    <div class="rotation-trail-controls" role="group" aria-label="Gate rotation trail">
+                        <label for="show-gate-trail"><input id="show-gate-trail" type="checkbox" aria-describedby="gate-trail-help">Show trail</label>
+                        <button type="button" id="clear-gate-trail" disabled>Clear trail</button>
+                    </div>
+                    <p id="gate-trail-help">The trail follows each gate's rotation. Backstep removes the last gate's path; Reset clears the circuit and trail.</p>
                 </div>
             </div>
 
@@ -458,7 +471,7 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
             onWindowResize();
             window.addEventListener('resize', onWindowResize);
 
-            return { scene, camera, renderer, controls, vectorGeom, onWindowResize };
+            return { scene, camera, renderer, controls, vectorGeom, stateGroup: group, onWindowResize };
         }
 
         function updateVectorPosition(vector, coords) {
@@ -481,15 +494,16 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
             const GATE_WIDTH = 44;
             const GATE_HEIGHT = 36;
             const GATE_SPACING = 15;
-            // Updated start position for gates
-            const START_X = 60;
+            const START_X = 72;
 
             const totalWidth = START_X + sequence.length * (GATE_WIDTH + GATE_SPACING) + 40;
-            svg.setAttribute('width', String(Math.max(svgContainer.clientWidth, totalWidth)));
+            const padding = getComputedStyle(svgContainer);
+            const availableWidth = Math.max(0, svgContainer.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight));
+            svg.setAttribute('width', String(Math.max(availableWidth, totalWidth)));
 
             const line = document.createElementNS(svgNS, 'line');
-            // Updated line start position to create space for the |0> label
-            line.setAttribute('x1', '40');
+            // Leave space between the initial-state label and the wire.
+            line.setAttribute('x1', '48');
             line.setAttribute('y1', '30');
             line.setAttribute('x2', String(totalWidth - 10));
             line.setAttribute('y2', '30');
@@ -498,8 +512,7 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
             svg.appendChild(line);
 
             const initialText = document.createElementNS(svgNS, 'text');
-            // Updated text position to be before the line starts
-            initialText.setAttribute('x', '20');
+            initialText.setAttribute('x', '24');
             initialText.setAttribute('y', '35');
             initialText.setAttribute('fill', '#E0E0E0');
             initialText.setAttribute('font-family', 'Inter, sans-serif');
@@ -544,16 +557,101 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
         // --- Main App Logic ---
         let circuitSequence = [];
         const blochSphereViz = createBlochSphere(document.getElementById('bloch-sphere-container'));
+        const showTrail = document.getElementById('show-gate-trail');
+        const clearTrailButton = document.getElementById('clear-gate-trail');
+        const MAX_TRAIL_POINTS = 1200;
+        const TRAIL_ANGLE_STEP = 0.04;
+        const trailPoints = [];
+        let trailStartIndex = 0;
+        const GATE_ROTATIONS = {
+            X: { axis: new THREE.Vector3(1, 0, 0), angle: Math.PI },
+            Y: { axis: new THREE.Vector3(0, 1, 0), angle: Math.PI },
+            Z: { axis: new THREE.Vector3(0, 0, 1), angle: Math.PI },
+            // H is a half-turn about (x + z) / sqrt(2), up to global phase.
+            H: { axis: new THREE.Vector3(1, 0, 1).normalize(), angle: Math.PI },
+            S: { axis: new THREE.Vector3(0, 0, 1), angle: Math.PI / 2 },
+            T: { axis: new THREE.Vector3(0, 0, 1), angle: Math.PI / 4 }
+        };
+        const trailGeometry = new THREE.CylinderGeometry(0.009, 0.009, 1, 6);
+        const trailLine = new THREE.InstancedMesh(trailGeometry, new THREE.MeshBasicMaterial({ color: 0xb388ff }), MAX_TRAIL_POINTS - 1);
+        trailLine.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        trailLine.count = 0;
+        trailLine.frustumCulled = false;
+        trailLine.scale.setScalar(1.006);
+        trailLine.visible = false;
+        blochSphereViz.stateGroup.add(trailLine);
+        const segmentDirection = new THREE.Vector3();
+        const segmentMidpoint = new THREE.Vector3();
+        const segmentScale = new THREE.Vector3();
+        const segmentRotation = new THREE.Quaternion();
+        const segmentMatrix = new THREE.Matrix4();
+        const cylinderAxis = new THREE.Vector3(0, 1, 0);
+
+        function stateDirection(state) {
+            const { theta, phi } = stateToBloch(state);
+            return new THREE.Vector3(Math.sin(theta) * Math.cos(phi), Math.sin(theta) * Math.sin(phi), Math.cos(theta));
+        }
+
+        function appendTrailPoint(point) {
+            const last = trailPoints[trailPoints.length - 1];
+            if (last && point.distanceToSquared(last) < 1e-16) return;
+            trailPoints.push(point.clone());
+            if (trailPoints.length > MAX_TRAIL_POINTS) trailPoints.shift();
+        }
+
+        function traceGate(gateName, before, after) {
+            const { axis, angle } = GATE_ROTATIONS[gateName];
+            const start = stateDirection(before);
+            appendTrailPoint(start);
+            const steps = Math.ceil(angle / TRAIL_ANGLE_STEP);
+            for (let i = 1; i <= steps; i++) {
+                const point = i === steps ? stateDirection(after) : start.clone().applyAxisAngle(axis, angle * i / steps);
+                appendTrailPoint(point);
+            }
+        }
+
+        function refreshTrail() {
+            for (let i = 1; i < trailPoints.length; i++) {
+                const start = trailPoints[i - 1], end = trailPoints[i];
+                segmentDirection.subVectors(end, start);
+                const length = segmentDirection.length();
+                segmentRotation.setFromUnitVectors(cylinderAxis, segmentDirection.normalize());
+                segmentMidpoint.addVectors(start, end).multiplyScalar(0.5);
+                segmentScale.set(1, length, 1);
+                segmentMatrix.compose(segmentMidpoint, segmentRotation, segmentScale);
+                trailLine.setMatrixAt(i - 1, segmentMatrix);
+            }
+            trailLine.count = Math.max(0, trailPoints.length - 1);
+            trailLine.instanceMatrix.needsUpdate = true;
+            trailLine.visible = showTrail.checked && trailPoints.length > 1;
+        }
+
+        function clearTrail() {
+            trailPoints.length = 0;
+            trailStartIndex = circuitSequence.length;
+            if (showTrail.checked) appendTrailPoint(new THREE.Vector3(0, 0, 1).applyQuaternion(blochSphereViz.vectorGeom.quaternion));
+            refreshTrail();
+        }
 
         function updateAllVisuals() {
             const initialState = { alpha: complex(1, 0), beta: complex(0, 0) }; // Start at |0>
+            if (showTrail.checked) {
+                trailPoints.length = 0;
+                trailStartIndex = Math.min(trailStartIndex, circuitSequence.length);
+            }
 
             let currentState = initialState;
-            for (const gateName of circuitSequence) {
+            for (const [index, gateName] of circuitSequence.entries()) {
                 const gateFunction = GATE_OPERATIONS[gateName];
                 if (gateFunction) {
+                    const previousState = currentState;
                     currentState = gateFunction(currentState);
+                    if (showTrail.checked && index >= trailStartIndex) traceGate(gateName, previousState, currentState);
                 }
+            }
+            if (showTrail.checked) {
+                if (!trailPoints.length) appendTrailPoint(stateDirection(currentState));
+                refreshTrail();
             }
 
             const blochCoords = stateToBloch(currentState);
@@ -568,6 +666,14 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
         }
 
         // --- Event Listeners ---
+        showTrail.addEventListener('change', () => {
+            clearTrailButton.disabled = !showTrail.checked;
+            clearTrail();
+        });
+        clearTrailButton.addEventListener('click', () => {
+            clearTrail();
+            document.getElementById('status-announce').textContent = 'Trail cleared. The circuit and state are unchanged.';
+        });
         document.getElementById('gate-x').addEventListener('click', () => { circuitSequence.push('X'); updateAllVisuals(); });
         document.getElementById('gate-y').addEventListener('click', () => { circuitSequence.push('Y'); updateAllVisuals(); });
         document.getElementById('gate-z').addEventListener('click', () => { circuitSequence.push('Z'); updateAllVisuals(); });

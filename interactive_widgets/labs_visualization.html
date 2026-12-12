@@ -273,10 +273,13 @@
             color: #E5E5E5; /* Lightened from #D1D5DB */
             text-transform: uppercase;
             display: flex;
-            align-items: center;
-            justify-content: flex-end;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
             line-height: 1.2;
         }
+        #shift-window { padding-inline: 16px; overflow-x: auto; scroll-padding-inline: 16px; }
+        #shift-window .label-col { min-width: 5.5rem; white-space: nowrap; }
         @media (min-width: 768px) {
             .label-col { width: 6rem; font-size: 11px; }
         }
@@ -339,6 +342,12 @@
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
     </style>
+    <style id="widget-reset-styles">
+        .widget-reset-controls { margin: 0 0 16px; }
+        button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
+        button.widget-reset:hover { background: #3a3a3a; }
+        button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
+    </style>
 </head>
 <body class="p-4 md:p-8">
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -356,6 +365,7 @@
             </ol>
             <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> to move between sections. In the Sequence box, <span class="kbd">Left</span>/<span class="kbd">Right</span> move between the 7 bits; <span class="kbd">Enter</span>/<span class="kbd">Space</span> toggle the focused bit. <span class="kbd">ESC</span> to reset if applicable.</p>
         </details>
+<div class="widget-reset-controls"><button type="button" class="widget-reset" id="widget-reset">Reset</button></div>
         <div id="status-announce" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
         <div id="a11y-status" class="sr-only" role="status" aria-live="polite"></div>
 
@@ -381,7 +391,7 @@
                     <span class="text-[11px] text-gray-200 uppercase font-black tracking-widest" aria-hidden="true">Use the scroll bar to view different shifts</span>
                 </div>
 
-                <div class="relative py-8 md:py-12 px-1 md:px-6 bg-black/40 rounded-2xl overflow-x-hidden" aria-hidden="true">
+                <div id="shift-window" class="relative py-8 md:py-12 px-1 md:px-6 bg-black/40 rounded-2xl overflow-x-hidden" aria-hidden="true">
                     <div class="flex mb-4 relative z-10 items-center">
                         <div class="label-col">Original<br><span class="font-serif lowercase italic">s<sub>i+k</sub></span></div>
                         <div id="static-row" class="flex"></div>
@@ -541,7 +551,17 @@ histogram = Counter()
                 status: document.getElementById('a11y-status')
             };
 
+            function resetSequence() {
+                sequence = Array(N).fill(1);
+                currentShift = 1;
+                els.slider.value = 1;
+                renderInputButtons();
+                updateUI(false);
+            }
+
             function init() {
+                document.getElementById('widget-reset').addEventListener('click', resetSequence);
+                document.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); resetSequence(); } });
                 renderInputButtons();
 
                 // Arrow Left/Right: navigate between sequence bit buttons in first box

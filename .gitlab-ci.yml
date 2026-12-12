@@ -84,6 +84,12 @@ widgets:examples-run:
   script:
     - python3 -m pip install --upgrade pip
     - python3 -m pip install --no-cache-dir $(python3 ci/widgets/run_examples.py --requirements "$EXAMPLE_ENV")
+    - |
+      if [ "$EXAMPLE_ENV" = "qec" ]; then
+        # QEC links to the pip-installed CUDA runtime even on the CPU simulator.
+        qec_cuda_lib="$(python3 -c 'from importlib.metadata import distribution; wheel = distribution("nvidia-cuda-runtime"); print(next(str(wheel.locate_file(path).parent) for path in wheel.files if path.name.startswith("libcudart.so.")))')"
+        export LD_LIBRARY_PATH="${qec_cuda_lib}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+      fi
     - python3 ci/widgets/run_examples.py --group "$EXAMPLE_ENV"
   artifacts:
     when: always

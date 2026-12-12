@@ -199,6 +199,14 @@
 
         #bloch-sphere-container { height: clamp(20rem, 40vw, 26.25rem); min-height: 20rem; }
         .bloch-panel-title { font-family: inherit; font-size: 1.1rem; font-weight: 600; line-height: 1.4; text-align: left; margin: 0 0 12px; }
+        .trail-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; padding: 8px 16px; width: 100%; }
+        .trail-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+        .trail-toggle input { width: 20px; height: 20px; accent-color: var(--nvidia-green); }
+        .trail-controls button { min-width: 44px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--nvidia-accent); border-radius: 6px; background: var(--nvidia-dark); color: var(--nvidia-light); font: inherit; cursor: pointer; }
+        .trail-controls :is(button, input):focus-visible { outline: 3px solid var(--nvidia-green); outline-offset: 2px; }
+        .trail-controls button:disabled { opacity: 0.5; cursor: default; }
+        .trail-hint { margin: 0; padding: 0 16px 12px; color: var(--nvidia-gray); font-size: 0.85rem; line-height: 1.5; }
+        .bloch-state-legend { position: static; align-self: flex-end; max-width: calc(100% - 16px); margin: 8px; }
 
 
 
@@ -272,6 +280,7 @@
                 <li>Adjust <b>Theta (θ)</b> and <b>Phi (φ)</b> sliders to set the qubit state on the Bloch sphere. Use <b>Radians / Degrees</b> to switch how the angles are shown. <strong>Tab</strong> to move between sliders; the focused slider shows a green focus ring.</li>
                 <li>Toggle <b>Measure</b> to switch between state view and sampling: click the measure buttons to see outcomes and the histogram.</li>
                 <li><strong>Bloch sphere:</strong> Click or <strong>Tab</strong> to focus the sphere; then drag to rotate, or use <strong>Arrow keys</strong> to rotate the view. A green outline shows when the sphere has keyboard focus.</li>
+                <li>Turn on <strong>Show trail</strong> to trace the state as you change θ and φ. <strong>Clear trail</strong> starts a fresh path from the current state. Rotating the view does not add to the trail.</li>
             </ol>
             <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> to move between sliders and the Bloch sphere. <span class="kbd">Arrow</span> keys rotate the sphere when it is focused; <span class="kbd">Enter</span>/<span class="kbd">Space</span> activate buttons.</p>
         </details>
@@ -361,9 +370,17 @@
 
                     <div id="bloch-sphere-container" class="w-full" tabindex="0" role="img" aria-label="Bloch sphere: 3D view of the qubit state. Use arrow keys to rotate when focused."></div>
 
-                    <div class="absolute bottom-4 right-4 bg-gray-900/80 p-2 rounded backdrop-blur-sm border border-gray-700 text-xs text-gray-300 pointer-events-none">
+                    <div class="bloch-state-legend bg-gray-900/80 p-2 rounded backdrop-blur-sm border border-gray-700 text-xs text-gray-300 pointer-events-none">
                         <div class="flex items-center gap-2"><div class="w-2 h-2 bg-[#76B900] rounded-full"></div> State Vector \(|\psi\rangle\)</div>
                     </div>
+
+                    <div class="trail-controls" role="group" aria-label="State trail">
+                        <label class="trail-toggle" for="show-state-trail"><input type="checkbox" id="show-state-trail" aria-describedby="trail-hint">Show trail</label>
+                        <button type="button" id="clear-state-trail" disabled>Clear trail</button>
+                    </div>
+                    <p id="trail-hint" class="trail-hint">Trace the state as you change the angle sliders.</p>
+                    <span id="trail-status" class="sr-only" role="status" aria-live="polite"></span>
+
                 </div>
 
                 <div id="histogram-box" class="info-box h-64 flex-col transition-all duration-300" style="display: none;">
@@ -624,7 +641,7 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
             onWindowResize();
             window.addEventListener('resize', onWindowResize);
 
-            return { scene, camera, renderer, controls, vectorGeom, onWindowResize };
+            return { scene, camera, renderer, controls, vectorGeom, stateGroup: group, onWindowResize };
         }
 
         function updateVectorPosition(vector, theta, phi) {
@@ -650,6 +667,89 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
         const histVal0 = document.getElementById('hist-val-0');
         const histVal1 = document.getElementById('hist-val-1');
         const outputDiv = document.getElementById('simulation-output');
+
+        // Record slider changes on the sphere, independently of camera and measurement.
+        const trailToggle = document.getElementById('show-state-trail');
+        const clearTrailButton = document.getElementById('clear-state-trail');
+        const trailStatus = document.getElementById('trail-status');
+        const MAX_TRAIL_POINTS = 1200;
+        const TRAIL_ANGLE_STEP = 0.04;
+        const trailPoints = [];
+        let previousTrailAngles = null;
+        // Match the rotation widget's path color and thickness on phone and desktop screens.
+        const trailGeometry = new THREE.CylinderGeometry(0.009, 0.009, 1, 6);
+        const trailLine = new THREE.InstancedMesh(trailGeometry, new THREE.MeshBasicMaterial({ color: 0xb388ff }), MAX_TRAIL_POINTS - 1);
+        trailLine.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        trailLine.count = 0;
+        trailLine.frustumCulled = false;
+        // Lift the path slightly above the wireframe without changing its state coordinates.
+        trailLine.scale.setScalar(1.006);
+        trailLine.visible = false;
+        blochSphereViz.stateGroup.add(trailLine);
+        const segmentDirection = new THREE.Vector3();
+        const segmentMidpoint = new THREE.Vector3();
+        const segmentScale = new THREE.Vector3();
+        const segmentRotation = new THREE.Quaternion();
+        const segmentMatrix = new THREE.Matrix4();
+        const cylinderAxis = new THREE.Vector3(0, 1, 0);
+
+        function refreshTrail() {
+            for (let i = 1; i < trailPoints.length; i++) {
+                const start = trailPoints[i - 1], end = trailPoints[i];
+                segmentDirection.set(end[0] - start[0], end[1] - start[1], end[2] - start[2]);
+                const length = segmentDirection.length();
+                segmentRotation.setFromUnitVectors(cylinderAxis, segmentDirection.normalize());
+                segmentMidpoint.set((start[0] + end[0]) / 2, (start[1] + end[1]) / 2, (start[2] + end[2]) / 2);
+                segmentScale.set(1, length, 1);
+                segmentMatrix.compose(segmentMidpoint, segmentRotation, segmentScale);
+                trailLine.setMatrixAt(i - 1, segmentMatrix);
+            }
+            trailLine.count = Math.max(0, trailPoints.length - 1);
+            trailLine.instanceMatrix.needsUpdate = true;
+            trailLine.visible = trailToggle.checked && trailPoints.length > 1;
+        }
+
+        function addTrailPoint(theta, phi) {
+            const point = [Math.sin(theta) * Math.cos(phi), Math.sin(theta) * Math.sin(phi), Math.cos(theta)];
+            const last = trailPoints[trailPoints.length - 1];
+            if (last && Math.hypot(...point.map((value, i) => value - last[i])) < 1e-6) return;
+            trailPoints.push(point);
+        }
+
+        function recordTrail() {
+            if (!trailToggle.checked) return;
+            const theta = Number(sliderTheta.value), phi = Number(sliderPhi.value);
+            if (previousTrailAngles) {
+                const [oldTheta, oldPhi] = previousTrailAngles;
+                // Follow angle changes around the surface, including a large slider jump.
+                const steps = Math.ceil(Math.max(Math.abs(theta - oldTheta), Math.abs(phi - oldPhi)) / TRAIL_ANGLE_STEP);
+                for (let i = 1; i <= steps; i++) {
+                    addTrailPoint(oldTheta + (theta - oldTheta) * i / steps, oldPhi + (phi - oldPhi) * i / steps);
+                }
+            } else {
+                addTrailPoint(theta, phi);
+            }
+            if (trailPoints.length > MAX_TRAIL_POINTS) trailPoints.splice(0, trailPoints.length - MAX_TRAIL_POINTS);
+            previousTrailAngles = [theta, phi];
+            refreshTrail();
+        }
+
+        function clearTrail() {
+            trailPoints.length = 0;
+            previousTrailAngles = null;
+            if (trailToggle.checked) recordTrail();
+            else refreshTrail();
+        }
+
+        trailToggle.addEventListener('change', () => {
+            clearTrailButton.disabled = !trailToggle.checked;
+            clearTrail();
+            trailStatus.textContent = trailToggle.checked ? 'Trail on. Move the angle sliders to draw a path.' : 'Trail off and cleared.';
+        });
+        clearTrailButton.addEventListener('click', () => {
+            clearTrail();
+            trailStatus.textContent = 'Trail cleared. The current state is unchanged.';
+        });
 
         // Toggle Logic
         const toggleHist = document.getElementById('toggle-hist');
@@ -796,7 +896,10 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
         document.getElementById('unit-deg').addEventListener('click', () => setUnit('deg'));
 
         [sliderTheta, sliderPhi].forEach(slider => {
-            slider.addEventListener('input', updateAll);
+            slider.addEventListener('input', () => {
+                updateAll();
+                recordTrail();
+            });
         });
 
         // Bloch sphere: arrow-key rotation when container is focused
@@ -834,7 +937,7 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
         function restrictTabOrder() {
             const main = document.getElementById('main-content');
             if (!main) return;
-            const allowedIds = new Set(['theta-slider', 'phi-slider', 'toggle-hist', 'toggle-exp', 'bloch-sphere-container']);
+            const allowedIds = new Set(['theta-slider', 'phi-slider', 'toggle-hist', 'toggle-exp', 'show-state-trail', 'clear-state-trail', 'bloch-sphere-container']);
             const focusable = main.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])');
             focusable.forEach(el => {
                 if (allowedIds.has(el.id)) return;

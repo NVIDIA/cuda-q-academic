@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive Bloch Sphere Widget</title>
+    <title>Bloch Sphere Visualization — Local Draft</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -126,9 +126,14 @@
             margin-top: 4px;
         }
         .rotation-playback { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-        .rotation-playback button { min-width: 44px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--nvidia-accent); border-radius: 6px; background: var(--nvidia-dark); color: var(--nvidia-light); font: inherit; cursor: pointer; }
+        .rotation-playback button, .rotation-trail-controls button { min-width: 44px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--nvidia-accent); border-radius: 6px; background: var(--nvidia-dark); color: var(--nvidia-light); font: inherit; cursor: pointer; }
         .rotation-playback #rotation-play { background: var(--nvidia-green); color: #000; font-weight: 600; }
-        .rotation-playback button:focus-visible { outline: 3px solid var(--nvidia-green); outline-offset: 2px; }
+        .rotation-playback button:focus-visible, .rotation-trail-controls :is(button, input):focus-visible { outline: 3px solid var(--nvidia-green); outline-offset: 2px; }
+        .rotation-trail-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; width: 100%; }
+        .rotation-trail-controls label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+        .rotation-trail-controls input { width: 20px; height: 20px; accent-color: var(--nvidia-green); }
+        .rotation-trail-controls button:disabled { opacity: 0.5; cursor: default; }
+        #rotation-trail-help { color: var(--nvidia-gray); font-size: 0.85rem; line-height: 1.5; }
         #rotation-status { margin: 12px 0 0; line-height: 1.5; color: var(--nvidia-light); }
         .circuit-gate-box.circuit-gate-active { stroke: #FFFFFF; stroke-width: 3; }
         .widget-footer { margin-top: 32px; border-top: 1px solid var(--nvidia-accent); padding-top: 16px; text-align: center; }
@@ -215,111 +220,390 @@
         .code-hint { color: var(--nvidia-gray, #AAAAAA) !important; font-size: 0.85rem !important; margin-top: 8px; }
         /* End CUDA-Q snippet styles */
     </style>
+
+    <style id="widget-mobile-styles">
+        /* Phone layout: keep content readable and controls easy to tap. */
+        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+            body { padding: 8px; }
+            .widget-container { width: 100%; max-width: 100%; padding: 16px; box-sizing: border-box; }
+            .widget-container h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
+            .widget-container :is(.instructions-section, .info-box) { padding: 12px; }
+            .widget-container :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
+            .widget-container :is(div, span)[role="button"] {
+                min-height: 44px;
+                min-width: 44px;
+                box-sizing: border-box;
+            }
+            .widget-container :is(button, select) { touch-action: manipulation; }
+            .widget-container :is(select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])) {
+                max-width: 100%;
+                font-size: 16px;
+            }
+            .widget-container input[type="range"] {
+                height: 44px;
+                padding: 0;
+                background: transparent;
+                -webkit-appearance: none;
+                appearance: none;
+            }
+            .widget-container input[type="range"]::-webkit-slider-runnable-track {
+                height: 6px;
+                border-radius: 3px;
+                background: var(--nvidia-accent, #444444);
+            }
+            .widget-container input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                width: 24px;
+                height: 24px;
+                margin-top: -9px;
+                border: 2px solid var(--nvidia-dark, #1a1a1a);
+                border-radius: 50%;
+                background: var(--nvidia-green, #76b900);
+            }
+            .widget-container input[type="range"]::-moz-range-track {
+                height: 6px;
+                border-radius: 3px;
+                background: var(--nvidia-accent, #444444);
+            }
+            .widget-container input[type="range"]::-moz-range-thumb {
+                width: 24px;
+                height: 24px;
+                border: 2px solid var(--nvidia-dark, #1a1a1a);
+                border-radius: 50%;
+                background: var(--nvidia-green, #76b900);
+            }
+            .widget-container :is(.grid, .two-col, .layout-wrapper, .matrix-grid) > * { min-width: 0; }
+            .widget-container :is(.code-block, .code-block pre, .snippet-host) { min-width: 0; max-width: 100%; }
+            .widget-container .code-toolbar { flex-wrap: wrap; gap: 8px; }
+            .widget-container .widget-footer-links a { padding: 12px 8px; }
+        }
+        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+            #bloch-sphere-container { height: clamp(240px, 85vw, 380px); }
+            .widget-container .grid { gap: 20px; }
+        }
+    </style>
+
+    <style id="widget-device-help">
+        .touch-input-help { display: none !important; }
+        .widget-reset-controls { margin: 0 0 16px; }
+        button.widget-reset { min-height: 44px; padding: 10px 16px; border: 1px solid #76b900; border-radius: 6px; background: #2a2a2a; color: #e0e0e0; font: inherit; cursor: pointer; }
+        button.widget-reset:hover { background: #3a3a3a; }
+        button.widget-reset:focus-visible { outline: 3px solid #76b900; outline-offset: 3px; }
+        @media (hover: none) and (pointer: coarse) {
+            .desktop-input-help { display: none !important; }
+            p.touch-input-help, div.touch-input-help { display: block !important; }
+            li.touch-input-help { display: list-item !important; }
+            span.touch-input-help { display: inline !important; }
+        }
+    </style>
+    <style id="bloch-toolkit-styles">
+        :root { --accent: #76b900; --accent-dark: #5e9400; --bg: #1a1a1a; --surface: #2a2a2a; --border: #444; --fg: #e0e0e0; --muted: #aaa; }
+        .toolkit-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+        .toolkit-controls, .toolkit-visuals { display: grid; gap: 16px; min-width: 0; }
+        .toolkit-layout .info-box { min-width: 0; padding: 16px 20px; }
+        .toolkit-layout h2 { margin: 0 0 16px; font-size: 1.1rem; font-weight: 700; }
+        .toolkit-layout .circuit-workbench h2 { margin-bottom: 8px; }
+        .toolkit-layout label { display: block; font-weight: 600; margin-bottom: 8px; }
+        .toolkit-layout p { font-size: 0.9rem; line-height: 1.55; margin: 12px 0 0; }
+        .toolkit-layout .input-hint { color: var(--muted); font-size: 0.85rem; }
+        .toolkit-layout select {
+            width: 100%; background-color: var(--bg); color: var(--fg);
+            border: 1px solid var(--border); border-radius: 6px;
+            min-height: 44px; padding: 8px 42px 8px 12px; font: inherit;
+            -webkit-appearance: none; appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e0e0e0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-size: 12px 8px;
+            background-position: right 14px center;
+        }
+        @media (forced-colors: active) {
+            .toolkit-layout select { -webkit-appearance: auto; appearance: auto; background-image: none; }
+        }
+        .toolkit-layout select option { color: var(--fg); background: var(--bg); }
+        .toolkit-field + .toolkit-field { margin-top: 16px; }
+        .toolkit-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .btn-primary, .btn-secondary { min-width: 44px; min-height: 44px; border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; font: inherit; font-size: 0.9rem; cursor: pointer; }
+        .btn-primary { background: var(--surface); color: white; border-bottom: 3px solid var(--accent); }
+        .btn-primary:hover { background: var(--accent); color: black; }
+        .btn-secondary { background: transparent; color: var(--fg); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.05); color: white; }
+        .toolkit-angles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+        .toolkit-angles .angle-input { min-width: 0; padding: 8px; }
+        .toolkit-angles label { font-size: 0.9rem; }
+        .gate-palette { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 0; }
+        .gate-palette button { width: 44px; padding: 6px; font-weight: 700; font-size: 1rem; cursor: grab; user-select: none; -webkit-user-select: none; }
+        .gate-palette button:active { cursor: grabbing; }
+        .gate-palette #paste-gate { width: auto; min-width: 64px; }
+        .gate-flyout { position: fixed; z-index: 1000; width: max-content; max-width: min(320px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; box-sizing: border-box; padding: 12px; border: 1px solid var(--accent); border-radius: 6px; background: var(--surface); color: var(--fg); box-shadow: 0 6px 24px #0009; font-family: inherit; }
+        #gate-tooltip { pointer-events: none; }
+        .gate-flyout strong { display: block; font-size: 1rem; }
+        .gate-flyout p { font-size: 0.85rem; line-height: 1.5; margin: 8px 0 0; }
+        .gate-flyout .input-hint { color: var(--muted); }
+        .gate-flyout-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .gate-flyout-heading #close-gate-actions { padding: 4px; width: 44px; }
+        .gate-action-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .toolkit-circuit-scroll { overflow-x: auto; max-width: 100%; min-height: 110px; margin-top: 10px; padding: 12px 4px; border: 1px dashed var(--border); border-radius: 6px; background: #1a1a1a; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+        .toolkit-circuit-scroll.drop-active { border-color: var(--accent); }
+        #circuit-stage { position: relative; height: 84px; }
+        #circuit-drag-layer { position: absolute; inset: 0; pointer-events: none; }
+        .circuit-gate-hit { position: absolute; margin: 0; padding: 0; border: 0; background: transparent; color: transparent; cursor: grab; pointer-events: auto; touch-action: manipulation; }
+        .circuit-gate-hit:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+        .circuit-gate-selected { stroke: white; stroke-dasharray: 4 3; }
+        #circuit-drop-indicator { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 4 3; pointer-events: none; }
+        .toolkit-layout #rotation-status { margin-top: 8px; font-size: 0.85rem; }
+        .widget-container .widget-instructions { padding: 10px 16px; margin-bottom: 16px; }
+        .widget-instructions ol { margin-top: 8px; }
+        .rotation-settings { display: grid; grid-template-columns: minmax(155px, 1.05fr) repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px 12px; padding: 12px 16px; margin-bottom: 16px; }
+        .rotation-settings h2 { margin: 0 0 6px; font-size: 1.1rem; font-weight: 700; }
+        .rotation-settings label { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 600; }
+        .rotation-settings .rotation-field { min-width: 0; }
+        .rotation-settings .rotation-field.is-muted { opacity: 0.45; }
+        .rotation-settings .rotation-field.is-selected .angle-input { border-color: var(--accent); }
+        #finish-rotation-edit { margin-left: 6px; padding: 8px 10px; }
+        .rotation-settings .unit-toggle button { padding: 8px 10px; }
+        .rotation-settings .angle-input { min-width: 0; padding: 8px; }
+        #rotation-angle-help { grid-column: 1 / -1; margin: 0; font-size: 0.8rem; line-height: 1.4; color: var(--muted); }
+        @media (max-width: 900px) {
+            .rotation-settings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .rotation-settings-title { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+            .rotation-settings h2 { margin: 0; }
+        }
+        .widget-instructions p { font-size: 0.85rem; }
+        .toolkit-circuit-scroll svg { max-width: none; display: block; margin: 0 auto; }
+        .rotation-playback button:disabled { opacity: 0.5; cursor: default; }
+        .toolkit-visuals .toolkit-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #mixed-state-panel { margin: 16px 0 0; }
+        #mixed-state-panel label { display: block; font-weight: 600; margin-top: 16px; margin-bottom: 8px; }
+        #mixed-state-panel .toolkit-field { max-width: 600px; }
+        #mixed-state-panel #density-panel { margin-top: 20px; }
+        #mixed-state-panel .toolkit-matrix { margin-bottom: 12px; }
+        #rotation-angle-controls .unit-toggle { margin-top: 16px; }
+        .slider-wrap:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+        input[type=range] { -webkit-appearance: none; width: 100%; height: 44px; background: transparent; cursor: pointer; }
+        input[type=range]:focus { outline: none; }
+        input[type=range]::-webkit-slider-runnable-track { height: 4px; background: #444; border-radius: 5px; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 18px; width: 18px; border-radius: 50%; background: #76b900; margin-top: -7px; border: 2px solid #1a1a1a; }
+        input[type=range]::-moz-range-track { height: 4px; background: #444; border-radius: 5px; }
+        input[type=range]::-moz-range-thumb { height: 14px; width: 14px; border-radius: 50%; background: #76b900; border: 2px solid #1a1a1a; }
+        input[type=range]:focus::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--accent); }
+        input[type=range]:focus::-moz-range-thumb { box-shadow: 0 0 0 3px var(--accent); }
+        #bloch-sphere-container { width: 100%; height: 320px; border-radius: 6px; touch-action: none; }
+        .toolkit-visuals .rotation-trail-controls { justify-content: flex-start; margin-top: 12px; }
+        .toolkit-visuals .rotation-trail-controls label { display: inline-flex; margin-bottom: 0; }
+        .toolkit-visuals #rotation-trail-help { margin-top: 8px; }
+        .toolkit-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; color: var(--muted); font-size: 0.85rem; }
+        .toolkit-legend span { display: inline-flex; align-items: center; gap: 6px; }
+        .toolkit-legend i { display: inline-block; width: 18px; height: 3px; background: #76b900; }
+        .toolkit-legend .trail-key { background: #b388ff; }
+        #state-summary { min-height: 0; }
+        #vector-coordinates { font-variant-numeric: tabular-nums; color: var(--muted); }
+        .toolkit-readouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+        .toolkit-readouts dt { font-size: 0.8rem; color: var(--muted); }
+        .toolkit-readouts dd { margin: 4px 0 0; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+        .toolkit-matrix { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 20px 0; font-family: ui-monospace, monospace; }
+        .toolkit-matrix table { border-collapse: separate; border-spacing: 12px 10px; border-left: 2px solid var(--muted); border-right: 2px solid var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; text-align: center; }
+        .toolkit-matrix td { white-space: nowrap; }
+        #density-panel { margin: 0; }
+        #density-panel .toolkit-formula { overflow-wrap: anywhere; }
+        [hidden] { display: none !important; }
+        @media (max-width: 767px), (max-height: 500px) and (hover: none) and (pointer: coarse) {
+            .toolkit-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+            .toolkit-layout .info-box { padding: 12px; }
+            #bloch-sphere-container { height: clamp(250px, 85vw, 380px); }
+            .toolkit-matrix { gap: 6px; }
+            .toolkit-matrix table { border-spacing: 6px 10px; font-size: 0.8rem; }
+            .toolkit-angles { gap: 6px; }
+            .toolkit-actions .btn-secondary { flex: 1 1 100px; }
+        }
+        @media (max-width: 330px) {
+            .rotation-settings { grid-template-columns: minmax(0, 1fr); }
+            .toolkit-matrix { display: block; }
+            .toolkit-matrix table { margin: 8px auto 0; width: 100%; table-layout: fixed; }
+            .toolkit-matrix td { white-space: normal; }
+        }
+        @media (min-width: 768px) and (max-height: 760px) {
+            #bloch-sphere-container { height: 240px; }
+        }
+    </style>
 </head>
 <body class="antialiased">
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <div class="widget-container" id="main-content">
         <header>
             <h1>Bloch Sphere Visualization</h1>
-            <p class="summary-text">Visualize the circuit's output on the Bloch Sphere by entering rotation angles for each gate.</p>
+            <p class="summary-text">Animate common gates and explore pure and mixed single-qubit states on the Bloch sphere.</p>
         </header>
 
-        <details class="instructions-section code-section widget-instructions" aria-labelledby="instructions-heading" open>
+        <details class="instructions-section code-section widget-instructions" aria-labelledby="instructions-heading">
             <summary><h2 id="instructions-heading">Instructions</h2></summary>
             <ol>
-                <li>Choose <strong>Radians</strong> or <strong>Degrees</strong>, then type rotation angles for R<sub>x</sub>, R<sub>y</sub>, and R<sub>z</sub> into the input fields (0 &ndash; 2&pi; radians, or 0 &ndash; 360&deg;). Use <strong>Tab</strong> to move between fields.</li>
-                <li>Watch the circuit diagram and the Bloch sphere update in real time as you type.</li>
-                <li>Choose <strong>Play</strong> to start at |0⟩ and watch R<sub>x</sub>, R<sub>y</sub>, then R<sub>z</sub> in order. Choose <strong>Pause</strong> to stop at an intermediate point, or <strong>Step</strong> to apply one complete rotation at a time. The current gate has a white outline.</li>
-                <li><strong>Reset to |0⟩</strong> clears all three angles. Changing an angle shows the complete circuit's output again. Rotation order matters: try swapping the <code>ry</code> and <code>rz</code> lines in the CUDA-Q example below.</li>
-                <li><strong>Bloch sphere:</strong> Click or <strong>Tab</strong> to focus the sphere window; then drag to rotate the view, or use <strong>Arrow keys</strong> to rotate. A green outline shows when the sphere has keyboard focus.</li>
+                <li>Enter rotation angles to add Rx, Ry or Rz automatically. Drag other gates onto the wire, then choose <strong>Play</strong> or <strong>Step</strong>. Drag a placed gate to change its position; select it for <strong>Copy</strong>, <strong>Edit angle</strong> or <strong>Delete</strong>. <strong>Clear circuit</strong> removes all gates.</li>
+                <li>Use <strong>Undo</strong>/<strong>Redo</strong> to reverse circuit edits. Turn on <strong>Show trail</strong> to follow the rotations. <strong>Explore mixed states</strong> opens the optional controls and density matrix.</li>
             </ol>
-            <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> to move between inputs and the Bloch sphere. <span class="kbd">Arrow</span> keys rotate the sphere when it is focused; <span class="kbd">Enter</span>/<span class="kbd">Space</span> activate buttons.</p>
-        </details>
+            <p class="desktop-input-help"><strong>Keyboard:</strong> <span class="kbd">Tab</span> moves between controls; <span class="kbd">Enter</span>/<span class="kbd">Space</span> add a focused gate. On a circuit gate, <span class="kbd">Alt</span> + <span class="kbd">Arrow Left</span>/<span class="kbd">Right</span> moves it; <span class="kbd">Delete</span> removes it. Use <span class="kbd">Ctrl</span>/<span class="kbd">Cmd</span> + <span class="kbd">C</span>/<span class="kbd">V</span> to copy/paste circuit gates. <span class="kbd">Arrow keys</span> rotate the focused sphere.</p>
+            <p class="touch-input-help">Tap a gate to add it to the end of the circuit. Tap a placed gate to see its description and actions. Drag the sphere with one finger to rotate the view.</p>
+</details>
         <div id="status-announce" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+        <section class="info-box rotation-settings" aria-labelledby="rotation-settings-heading">
+            <div class="rotation-settings-title">
+                <h2 id="rotation-settings-heading">Rotation angles</h2>
+                <div class="unit-toggle" role="group" aria-label="Angle units">
+                    <button type="button" id="unit-rad" aria-pressed="true">Radians</button>
+                    <button type="button" id="unit-deg" aria-pressed="false">Degrees</button>
+                </div>
+                <button type="button" id="finish-rotation-edit" class="btn-secondary" hidden>Done</button>
+            </div>
+            <div class="rotation-field">
+                <label for="theta-x-input">R<sub>x</sub>(θ<sub>x</sub>)</label>
+                <input id="theta-x-input" type="number" class="angle-input" min="0" max="6.283185307179586" step="0.01" value="" placeholder="0" aria-label="R x rotation angle in radians" aria-describedby="rotation-angle-help">
+            </div>
+            <div class="rotation-field">
+                <label for="theta-y-input">R<sub>y</sub>(θ<sub>y</sub>)</label>
+                <input id="theta-y-input" type="number" class="angle-input" min="0" max="6.283185307179586" step="0.01" value="" placeholder="0" aria-label="R y rotation angle in radians" aria-describedby="rotation-angle-help">
+            </div>
+            <div class="rotation-field">
+                <label for="theta-z-input">R<sub>z</sub>(θ<sub>z</sub>)</label>
+                <input id="theta-z-input" type="number" class="angle-input" min="0" max="6.283185307179586" step="0.01" value="" placeholder="0" aria-label="R z rotation angle in radians" aria-describedby="rotation-angle-help">
+            </div>
+            <p id="rotation-angle-help">Enter an angle to add its rotation. Select a placed rotation to edit that gate.</p>
+        </section>
 
-            <div class="lg:col-span-2">
-                <div class="info-box space-y-6">
-                    <h2 class="text-2xl font-semibold text-center">Rotation Angles (<span id="unit-label">Radians</span>)</h2>
-                    <div class="flex justify-center">
-                        <div class="unit-toggle" role="group" aria-label="Angle units">
-                            <button type="button" id="unit-rad" aria-pressed="true">Radians</button>
-                            <button type="button" id="unit-deg" aria-pressed="false">Degrees</button>
+        <div class="toolkit-layout">
+            <div class="toolkit-controls">
+                <section class="info-box circuit-workbench" aria-labelledby="circuit-heading">
+                    <h2 id="circuit-heading">Quantum circuit</h2>
+                    <div class="gate-palette" role="group" aria-label="Drag a gate onto the circuit, or activate it to add at the end">
+                        <button class="btn-primary" type="button" draggable="true" data-add-gate="H">H</button>
+                        <button class="btn-primary" type="button" draggable="true" data-add-gate="X">X</button>
+                        <button class="btn-primary" type="button" draggable="true" data-add-gate="Y">Y</button>
+                        <button class="btn-primary" type="button" draggable="true" data-add-gate="Z">Z</button>
+                        <button class="btn-primary" type="button" draggable="true" data-add-gate="S">S</button>
+                        <button class="btn-primary" type="button" draggable="true" data-add-gate="T">T</button>
+                        <button class="btn-primary" type="button" draggable="true" data-add-gate="Rx">Rx</button>
+                        <button class="btn-primary" type="button" draggable="true" data-add-gate="Ry">Ry</button>
+                        <button class="btn-primary" type="button" draggable="true" data-add-gate="Rz">Rz</button>
+                        <button class="btn-secondary" type="button" id="paste-gate" draggable="true" hidden>Paste</button>
+                    </div>
+                    <p id="circuit-drop-help" class="input-hint">Drag gates onto the wire. Try H → T → H.</p>
+                    <div id="circuit-container" class="toolkit-circuit-scroll" tabindex="0" role="region" aria-label="Quantum circuit. Scroll horizontally to view all gates." aria-describedby="circuit-drop-help">
+                        <div id="circuit-stage">
+                            <svg id="circuit-svg" width="360" height="84" viewBox="0 0 360 84" role="img" aria-label="Selected single-qubit circuit"></svg>
+                            <div id="circuit-drag-layer" aria-label="Circuit gates"></div>
                         </div>
                     </div>
-
-                    <div>
-                        <label for="theta-x-input" class="font-bold text-xl block mb-2">R<sub>x</sub>(&theta;<sub>x</sub>)</label>
-                        <input id="theta-x-input" type="number" class="angle-input" min="0" max="6.283" step="0.01" value="0" placeholder="0.00" tabindex="0" aria-label="R x rotation angle in radians">
-                        <p class="input-hint" data-range-hint>Range: 0 &ndash; 6.28 radians (0 &ndash; 2&pi;)</p>
+                    <div class="rotation-playback" role="group" aria-label="Rotation playback">
+                        <button type="button" class="btn-primary" id="rotation-play">Play</button>
+                        <button type="button" class="btn-secondary" id="rotation-step">Step</button>
+                        <button type="button" class="btn-secondary" id="circuit-undo" disabled>Undo</button>
+                        <button type="button" class="btn-secondary" id="circuit-redo" disabled>Redo</button>
+                        <button type="button" class="btn-secondary" id="rotation-reset">Clear circuit</button>
                     </div>
-
-                    <div>
-                        <label for="theta-y-input" class="font-bold text-xl block mb-2">R<sub>y</sub>(&theta;<sub>y</sub>)</label>
-                        <input id="theta-y-input" type="number" class="angle-input" min="0" max="6.283" step="0.01" value="0" placeholder="0.00" tabindex="0" aria-label="R y rotation angle in radians">
-                        <p class="input-hint" data-range-hint>Range: 0 &ndash; 6.28 radians (0 &ndash; 2&pi;)</p>
-                    </div>
-
-                    <div>
-                        <label for="theta-z-input" class="font-bold text-xl block mb-2">R<sub>z</sub>(&theta;<sub>z</sub>)</label>
-                        <input id="theta-z-input" type="number" class="angle-input" min="0" max="6.283" step="0.01" value="0" placeholder="0.00" tabindex="0" aria-label="R z rotation angle in radians">
-                        <p class="input-hint" data-range-hint>Range: 0 &ndash; 6.28 radians (0 &ndash; 2&pi;)</p>
-                    </div>
-                </div>
-
-                <div class="info-box mt-8">
-                     <h2 class="text-2xl font-semibold text-center mb-4">Quantum Circuit</h2>
-                     <div id="circuit-container" class="bg-gray-900 p-4 rounded-md">
-                        <svg id="circuit-svg" width="100%" height="70" viewBox="0 0 400 70"></svg>
-                     </div>
-                     <div class="rotation-playback" role="group" aria-label="Rotation playback">
-                        <button type="button" id="rotation-play">Play</button>
-                        <button type="button" id="rotation-step">Step</button>
-                        <button type="button" id="rotation-reset">Reset to |0⟩</button>
-                     </div>
-                     <p id="rotation-status" role="status" aria-live="polite" aria-atomic="true">Start in |0⟩. Set angles, then play or step through the circuit.</p>
-                </div>
+                    <p id="rotation-status" role="status" aria-live="polite" aria-atomic="true">Drag a gate onto the wire to start.</p>
+                </section>
             </div>
+            <div class="toolkit-visuals">
+                <section class="info-box" aria-labelledby="sphere-heading">
+                    <h2 id="sphere-heading">Bloch sphere</h2>
+                    <div id="bloch-sphere-container" tabindex="0" role="img" aria-label="Bloch sphere: drag to rotate the view, or use arrow keys when focused." data-touch-aria-label="Bloch sphere: drag with one finger to rotate the view." aria-describedby="state-summary"></div>
+                    <div class="toolkit-legend"><span><i aria-hidden="true"></i>State vector</span><span><i class="trail-key" aria-hidden="true"></i>Rotation trail</span></div>
+                    <div class="rotation-trail-controls" role="group" aria-label="Rotation trail">
+                        <label for="show-rotation-trail"><input id="show-rotation-trail" type="checkbox" aria-describedby="rotation-trail-help">Show trail</label>
+                        <button type="button" id="clear-rotation-trail" class="btn-secondary" disabled>Clear trail</button>
+                    </div>
+                    <p id="rotation-trail-help">The trail shows the current circuit’s rotation path. Angle edits redraw it; Clear trail removes it without changing the state.</p>
+                    <p id="state-summary">Pure state · on the sphere’s surface.</p>
+                    <dl class="toolkit-readouts">
+                        <div><dt>P(0)</dt><dd><output id="probability-zero">100.0%</output></dd></div>
+                        <div><dt>P(1)</dt><dd><output id="probability-one">0.0%</output></dd></div>
+                    </dl>
+                </section>
 
-            <div class="lg:col-span-3">
-                 <div class="flex flex-col items-center space-y-2">
-                    <h2 class="bloch-panel-title">Bloch sphere</h2>
-                    <div id="bloch-sphere-container" class="w-full h-[32rem] rounded-lg overflow-hidden p-0" tabindex="0" role="img" aria-label="Bloch sphere: 3D view of the qubit state. Use arrow keys to rotate when focused."></div>
-                </div>
             </div>
+        </div>
 
+                <details id="mixed-state-panel" class="code-section instructions-section">
+                    <summary><h2 id="mixed-heading">Explore mixed states</h2><span class="summary-hint">Show the controls and matrix</span></summary>
+                    <div class="toolkit-field">
+                        <label for="state-radius">Bloch vector length r: <output id="radius-value" for="state-radius">1.00</output></label>
+                        <div class="slider-wrap"><input type="range" id="state-radius" min="0" max="1" value="1" step="0.01" aria-label="Bloch vector length" aria-describedby="radius-help"></div>
+                        <div class="toolkit-actions" role="group" aria-label="State examples">
+                            <button type="button" class="btn-secondary" data-radius="1">Pure</button>
+                            <button type="button" class="btn-secondary" data-radius="0.5">Partially mixed</button>
+                            <button type="button" class="btn-secondary" data-radius="0">Maximally mixed</button>
+                        </div>
+                        <p id="radius-help" class="input-hint">Move the slider to explore states on the surface, inside the sphere and at the center. Gates can rotate the arrow without changing its length.</p>
+                    </div>
+                    <p id="vector-coordinates">(x, y, z) = (0.000, 0.000, 1.000)</p>
+                    <p>Purity: <output id="purity-value">1.000</output></p>
+                <div id="density-panel">
+                    <h3 id="density-heading">Density matrix</h3>
+                    <div class="toolkit-matrix"><span aria-hidden="true">ρ =</span><table aria-label="Current density matrix in the computational basis"><tbody><tr><td id="rho-00">1.000</td><td id="rho-01">0.000</td></tr><tr><td id="rho-10">0.000</td><td id="rho-11">0.000</td></tr></tbody></table></div>
+                    <p class="toolkit-formula">ρ = (I + xX + yY + zZ)/2, where (x, y, z) is the Bloch vector. The diagonal entries give P(0) and P(1) for measurement in the computational basis.</p>
+                    <p>Purity Tr(ρ²) = (1 + r²)/2. It is 1 for a pure state and 1/2 for the maximally mixed state. A pure superposition and a mixed state can have the same measurement probabilities.</p>
+                </div>
+                </details>
+
+        <div id="gate-tooltip" class="gate-flyout" role="tooltip" hidden>
+            <strong id="gate-tooltip-title"></strong>
+            <p id="gate-description"></p>
+            <p id="gate-rotation-description" class="input-hint"></p>
+        </div>
+        <div id="gate-actions" class="gate-flyout" role="dialog" aria-modal="false" aria-labelledby="gate-actions-title" hidden>
+            <div class="gate-flyout-heading"><strong id="gate-actions-title"></strong><button type="button" id="close-gate-actions" class="btn-secondary" aria-label="Close gate actions">×</button></div>
+            <p id="gate-actions-description"></p>
+            <div class="gate-action-buttons">
+                <button type="button" id="copy-gate" class="btn-secondary">Copy</button>
+                <button type="button" id="edit-gate-angle" class="btn-secondary">Edit angle</button>
+                <button type="button" id="circuit-remove" class="btn-secondary">Delete</button>
+            </div>
         </div>
 
         <details class="code-section instructions-section">
             <summary><h2 id="code-heading">Try it in CUDA-Q</h2><span class="summary-hint">Show the code</span></summary>
-            <p>Try the same idea in CUDA-Q: start in |0⟩, rotate with <code>rx</code>, <code>ry</code>, and <code>rz</code>, then plot the result. Change the angles to move the state anywhere on the sphere.</p>
+            <p>Use CUDA-Q to start in |0⟩ and apply your circuit. For mixed states, Python forms the density matrix and plots it. The code updates with your settings and shows the <strong>complete circuit output</strong>; Play and Pause let you inspect intermediate states above.</p>
             <div class="code-block">
                 <div class="code-toolbar"><span>Python</span><button type="button" class="btn-secondary copy-btn">Copy code</button></div>
                 <pre><code class="snippet-code">%pip install cudaq qutip matplotlib
-<span class="tok-keyword">import</span> cudaq
-<span class="tok-keyword">import</span> numpy <span class="tok-keyword">as</span> np
+import cudaq
+import numpy as np
+import qutip
 
 
-<span class="tok-decorator">@</span><span class="tok-decorator">cudaq</span><span class="tok-decorator">.</span><span class="tok-decorator">kernel</span>
-<span class="tok-keyword">def</span> <span class="tok-func">rotations</span>(theta_x: <span class="tok-builtin">float</span>, theta_y: <span class="tok-builtin">float</span>, theta_z: <span class="tok-builtin">float</span>):
-    qubit = cudaq.qubit()  <span class="tok-comment"># starts in |0&gt;</span>
-    <span class="tok-gate">rx</span>(theta_x, qubit)
-    <span class="tok-gate">ry</span>(theta_y, qubit)
-    <span class="tok-gate">rz</span>(theta_z, qubit)
+cudaq.set_target(&quot;qpp-cpu&quot;)  # One qubit can run on the CPU.
 
 
-<span class="tok-comment"># Rotation angles in radians (π/2 = 90°); try any values</span>
-theta_x, theta_y, theta_z = np.pi / <span class="tok-number">2</span>, np.pi / <span class="tok-number">4</span>, np.pi / <span class="tok-number">3</span>
+# Match the widget’s radius; rotation angles in the circuit use radians.
+radius = 1.0  # 1: pure; 0: maximally mixed; between: partially mixed
 
-<span class="tok-builtin">print</span>(cudaq.draw(rotations, theta_x, theta_y, theta_z))
-state = cudaq.get_state(rotations, theta_x, theta_y, theta_z)
-cudaq.show(cudaq.add_to_bloch_sphere(state))
+
+@cudaq.kernel
+def circuit():
+    qubit = cudaq.qubit()
+    # Add gates here, or build a circuit in the widget.
+
+
+state = cudaq.get_state(circuit)
+psi = np.array(state)
+
+# Mix the circuit output with I/2 using ordinary matrix arithmetic.
+# The same matrix results from rotating a mixed input with this radius.
+rho = radius * np.outer(psi, psi.conj()) + (1 - radius) * np.eye(2) / 2
+print(&quot;Density matrix:\n&quot;, np.round(rho, 3))
+print(&quot;Purity:&quot;, np.trace(rho @ rho).real)
+
+sphere = qutip.Bloch()
+sphere.vector_color = [&quot;#76b900&quot;]
+if radius == 0:
+    sphere.point_color = [&quot;#76b900&quot;]
+    sphere.add_points([0, 0, 0])
+else:
+    sphere.add_states(qutip.Qobj(rho))
+cudaq.show(sphere)
 </code></pre>
             </div>
             <span class="snippet-status" role="status" aria-live="polite"></span>
-            <p class="code-hint">Copy into a Jupyter or Colab code cell and run it. The first line installs the required packages.</p>
-            <p class="code-tip">Things to try: Start with all angles zero, then set <code>theta_y = np.pi / 2</code> and vary <code>theta_z</code>. How does the arrow move? Swap the <code>ry</code> and <code>rz</code> lines in the kernel: does applying the same rotations in a different order change the final state?</p>
+            <p class="code-hint">Copy into a Jupyter notebook code cell. The first line installs the required packages.</p>
+            <p class="code-tip">Things to try: Build H → T → H from |0⟩ and play the circuit. What changes if you swap the first two gates? Open Explore mixed states and repeat with r = 0.5 and r = 0. What changes in the path, probabilities and density matrix?</p>
         </details>
         <details class="code-section instructions-section">
             <summary><h2 id="notebooks-heading">Related lessons</h2><span class="summary-hint">Where this shows up in CUDA-Q Academic</span></summary>
@@ -341,7 +625,7 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
 
 <footer class="widget-footer" aria-label="Widget and CUDA-Q navigation">
             <div class="widget-footer-links">
-                <a href="https://nvidia.github.io/cuda-q-academic/visualization-gallery.html" target="_blank" rel="noopener noreferrer">Back to Visualization Gallery</a>
+                <a href="../../visualization-gallery.html" rel="noopener noreferrer">Back to Visualization Gallery</a>
                 <a href="https://github.com/NVIDIA/cuda-q-academic" target="_blank" rel="noopener noreferrer">CUDA-Q Academic</a>
             </div>
         </footer>
@@ -404,7 +688,7 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
             const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
 
             // ### Camera position for the default view ###
-            camera.position.set(3.0, 2.2, 3.0);
+            camera.position.set(3.0, 2.2, 3.0).setLength(4.0);
 
             const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
             renderer.setPixelRatio(Math.max(2, window.devicePixelRatio));
@@ -530,7 +814,7 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
             onWindowResize();
             window.addEventListener('resize', onWindowResize);
 
-            return { scene, camera, renderer, controls, vectorGeom, onWindowResize };
+            return { scene, camera, renderer, controls, vectorGeom, stateGroup: group, onWindowResize };
         }
 
         function updateVectorPosition(vector, coords) {
@@ -543,213 +827,713 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
             vector.quaternion.copy(q);
         }
 
-        // --- Circuit Diagram SVG (canonical construction: same classes as Pauli prop & CNOT vis) ---
-        function updateCircuitDiagram(thetaX, thetaY, thetaZ, activeGate = -1) {
-            const svg = document.getElementById('circuit-svg');
-            const svgNS = "http://www.w3.org/2000/svg";
-            const w = 56, h = 48;
-            const wireY = 35;
-            const gates = [
-                { x: 60, name: 'Rx', val: thetaX },
-                { x: 170, name: 'Ry', val: thetaY },
-                { x: 280, name: 'Rz', val: thetaZ }
-            ];
-            let html = `<line x1="40" y1="${wireY}" x2="380" y2="${wireY}" class="circuit-wire" />`;
-            html += `<text x="4" y="${wireY + 5}" class="circuit-qubit-label">|0⟩</text>`;
-            gates.forEach((g, index) => {
-                const cx = g.x + w / 2;
-                html += `<rect x="${g.x}" y="8" width="${w}" height="${h}" class="circuit-gate-box${index === activeGate ? ' circuit-gate-active' : ''}" rx="4" />`;
-                html += `<text x="${cx}" y="26" class="circuit-gate-text" style="font-size:14px">${g.name}</text>`;
-                html += `<text x="${cx}" y="42" class="circuit-gate-param">(${formatAngle(g.val)})</text>`;
-            });
-            svg.innerHTML = html;
+        // Presets share the same playback and mixed-state model.
+        const DIRECTIONS = {
+            zero: { label: '|0⟩', alpha: complex(1), beta: complex(0) },
+            one: { label: '|1⟩', alpha: complex(0), beta: complex(1) },
+            plus: { label: '|+⟩', alpha: complex(Math.SQRT1_2), beta: complex(Math.SQRT1_2) },
+            minus: { label: '|−⟩', alpha: complex(Math.SQRT1_2), beta: complex(-Math.SQRT1_2) },
+            plus_i: { label: '|i⟩', alpha: complex(Math.SQRT1_2), beta: complex(0, Math.SQRT1_2) },
+            minus_i: { label: '|−i⟩', alpha: complex(Math.SQRT1_2), beta: complex(0, -Math.SQRT1_2) }
+        };
+        const PRESETS = {
+            X: { axis: [1, 0, 0], angle: Math.PI, direction: 'zero', description: "Flips the bit: swaps |0⟩ and |1⟩.", rotationDescription: "A 180° rotation about the x-axis." },
+            Y: { axis: [0, 1, 0], angle: Math.PI, direction: 'zero', description: "Combines a bit flip and a phase flip.", rotationDescription: "A 180° rotation about the y-axis." },
+            Z: { axis: [0, 0, 1], angle: Math.PI, direction: 'plus', description: "Changes the sign of the |1⟩ part, leaving |0⟩ unchanged.", rotationDescription: "A 180° rotation about the z-axis." },
+            H: { axis: [Math.SQRT1_2, 0, Math.SQRT1_2], angle: Math.PI, direction: 'zero', description: "Creates an equal superposition from |0⟩ or |1⟩.", rotationDescription: "A 180° rotation about the axis halfway between x and z." },
+            S: { axis: [0, 0, 1], angle: Math.PI / 2, direction: 'plus', description: "Adds a 90° phase shift to the |1⟩ part of the state.", rotationDescription: "A 90° rotation about the z-axis." },
+            T: { axis: [0, 0, 1], angle: Math.PI / 4, direction: 'plus', description: "Adds a 45° phase shift to the |1⟩ part of the state.", rotationDescription: "A 45° rotation about the z-axis." }
+        };
+
+        const ROTATIONS = {
+            Rx: { axis: [1, 0, 0], description: "Rotates the state around the Bloch sphere’s x-axis by the chosen angle." },
+            Ry: { axis: [0, 1, 0], description: "Rotates the state around the Bloch sphere’s y-axis by the chosen angle." },
+            Rz: { axis: [0, 0, 1], description: "Rotates the state around the Bloch sphere’s z-axis by the chosen angle." }
+        };
+
+        // A continuous rotation gives the same final Bloch vector as each
+        // named gate. Its unobservable global phase can differ from the gate.
+        function applyAxisRotation(angle, state, axis) {
+            const [nx, ny, nz] = axis;
+            const a = state.alpha, b = state.beta;
+            const sigmaA = cadd(cmul(complex(nz), a), cmul(complex(nx, -ny), b));
+            const sigmaB = cadd(cmul(complex(nx, ny), a), cmul(complex(-nz), b));
+            const c = complex(Math.cos(angle / 2));
+            const s = complex(0, -Math.sin(angle / 2));
+            return { alpha: cadd(cmul(c, a), cmul(s, sigmaA)), beta: cadd(cmul(c, b), cmul(s, sigmaB)) };
         }
 
-        // --- Main Setup & Update Functions ---
-        const blochSphereViz = createBlochSphere(document.getElementById('bloch-sphere-container'));
+        function blochVector(state, radius) {
+            const a = state.alpha, b = state.beta;
+            return [2 * radius * (a.re * b.re + a.im * b.im),
+                    2 * radius * (a.re * b.im - a.im * b.re),
+                    radius * (cabs_sq(a) - cabs_sq(b))];
+        }
 
-        const inputX = document.getElementById('theta-x-input');
-        const inputY = document.getElementById('theta-y-input');
-        const inputZ = document.getElementById('theta-z-input');
+        function densityFromVector([x, y, z]) {
+            return [complex((1 + z) / 2), complex(x / 2, -y / 2),
+                    complex(x / 2, y / 2), complex((1 - z) / 2)];
+        }
+
+        const blochSphereViz = createBlochSphere(document.getElementById('bloch-sphere-container'));
+        const stateTip = new THREE.Mesh(new THREE.SphereGeometry(0.032, 16, 12), new THREE.MeshBasicMaterial({ color: 0x76b900 }));
+        blochSphereViz.stateGroup.add(stateTip);
+        const angleInputs = ['x', 'y', 'z'].map(axis => document.getElementById(`theta-${axis}-input`));
+        const radiusInput = document.getElementById('state-radius');
         const playButton = document.getElementById('rotation-play');
+        const stepButton = document.getElementById('rotation-step');
+        const undoButton = document.getElementById('circuit-undo');
+        const redoButton = document.getElementById('circuit-redo');
+        const undoHistory = [], redoHistory = [];
         const rotationStatus = document.getElementById('rotation-status');
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        let playing = false;
-        let progress = 3;
-        let lastFrame = null;
-        let announcedGate = -1;
-        let stageElapsed = 0;
-        const gateNames = ['Rx', 'Ry', 'Rz'];
-
-        // --- Angle units (radians / degrees) ---
-        const UNITS = {
-            rad: { label: 'Radians', max: 6.283, step: 0.01, decimals: 2,
-                   hint: 'Range: 0 &ndash; 6.28 radians (0 &ndash; 2&pi;)', aria: 'radians' },
-            deg: { label: 'Degrees', max: 360, step: 1, decimals: 1,
-                   hint: 'Range: 0 &ndash; 360&deg;', aria: 'degrees' },
-        };
+        const pythonTemplate = document.querySelector('.snippet-code').textContent;
+        let playing = false, progress = 0, lastFrame = null, announcedGate = -1, stageElapsed = 0;
+        let circuitSequence = [];
+        let selectedGate = -1;
+        let rotationEditIndex = -1;
+        let draggedGate = null;
+        const circuitContainer = document.getElementById('circuit-container');
+        const circuitStage = document.getElementById('circuit-stage');
+        const dragLayer = document.getElementById('circuit-drag-layer');
+        const removeButton = document.getElementById('circuit-remove');
+        const pasteButton = document.getElementById('paste-gate');
+        const gateTooltip = document.getElementById('gate-tooltip');
+        const gateActions = document.getElementById('gate-actions');
+        let clipboardGate = null;
+        let rotationAngles = { Rx: 0, Ry: 0, Rz: 0 };
         let unit = 'rad';
-
-        function clampAngle(val) {
-            const num = parseFloat(val);
-            if (isNaN(num)) return 0;
-            return Math.max(0, Math.min(UNITS[unit].max, num));
+        const UNITS = {
+            rad: { label: 'Radians', max: 2 * Math.PI, step: 0.01, decimals: 4, aria: 'radians', hint: 'Range: 0 – 6.28 radians (0 – 2π)' },
+            deg: { label: 'Degrees', max: 360, step: 1, decimals: 2, aria: 'degrees', hint: 'Range: 0 – 360°' }
+        };
+        const getRadius = () => Math.max(0, Math.min(1, Number(radiusInput.value) || 0));
+        const displayAngle = angle => unit === 'deg' ? angle * 180 / Math.PI : angle;
+        const toRadians = angle => unit === 'deg' ? angle * Math.PI / 180 : angle;
+        function clampAngle(value) { return Math.max(0, Math.min(UNITS[unit].max, parseFloat(value) || 0)); }
+        function formatAngle(value) { return unit === 'deg' ? `${+value.toFixed(1)}°` : value.toFixed(2); }
+        function getGates() {
+            return circuitSequence.map(gate => ({ ...(PRESETS[gate.name] || ROTATIONS[gate.name]), ...gate }));
+        }
+        const totalStages = () => circuitSequence.length;
+        const sequenceLabel = () => circuitSequence.length ? circuitSequence.map(g => g.name).join(' → ') : 'empty circuit';
+        function showGateDescription(name, angle = rotationAngles[name]) {
+            const gate = PRESETS[name] || ROTATIONS[name];
+            document.getElementById('gate-tooltip-title').textContent = name || '';
+            document.getElementById('gate-description').textContent = gate ? gate.description : '';
+            document.getElementById('gate-rotation-description').textContent = ROTATIONS[name] && Number.isFinite(angle)
+                ? `Angle: ${formatAngle(displayAngle(angle))}${unit === 'rad' ? ' radians' : ''}` : gate?.rotationDescription || '';
         }
 
-        // Value typed by the user (current unit) -> radians for the gates
-        const toRadians = (v) => unit === 'deg' ? v * Math.PI / 180 : v;
-
-        function formatAngle(v) {
-            return unit === 'deg' ? `${+v.toFixed(1)}\u00B0` : v.toFixed(2);
+        function stateAtProgress(value) {
+            let state = DIRECTIONS.zero;
+            getGates().forEach((gate, index) => {
+                const fraction = Math.max(0, Math.min(1, value - index));
+                state = applyAxisRotation(gate.angle * fraction, state, gate.axis);
+            });
+            return state;
         }
 
-        function setUnit(next) {
-            if (next === unit) return;
-            [inputX, inputY, inputZ].forEach(el => {
-                if (el.value === '') return;
-                const v = parseFloat(el.value);
-                if (isNaN(v)) return;
-                const converted = next === 'deg' ? v * 180 / Math.PI : v * Math.PI / 180;
-                el.value = +converted.toFixed(UNITS[next].decimals);
+        function gateMotionNote(index) {
+            const gate = getGates()[index];
+            if (!gate) return '';
+            if (getRadius() === 0) return 'The maximally mixed state stays at the center under every gate.';
+            if (Math.abs(gate.angle) < 1e-10) return 'The angle is 0°, so the arrow stays still.';
+            const [x, y, z] = blochVector(stateAtProgress(index), 1);
+            const [nx, ny, nz] = gate.axis;
+            if (Math.hypot(y * nz - z * ny, z * nx - x * nz, x * ny - y * nx) < 1e-10) {
+                const axis = nx === 1 ? 'x-axis' : ny === 1 ? 'y-axis' : nz === 1 ? 'z-axis' : 'gate’s rotation axis';
+                return `The arrow stays still because it is aligned with the ${axis}.`;
+            }
+            return '';
+        }
+
+        function updateCircuitDiagram(activeGate = -1) {
+            const svg = document.getElementById('circuit-svg');
+            const gates = getGates();
+            const label = getRadius() === 1 ? DIRECTIONS.zero.label : 'ρin';
+            const width = Math.max(300, gates.length * 80 + 64, circuitContainer.clientWidth - 8);
+            circuitStage.style.width = `${width}px`;
+            svg.setAttribute('viewBox', `0 0 ${width} 84`);
+            svg.setAttribute('width', String(width));
+            svg.style.width = `${width}px`;
+            let markup = `<line x1="52" y1="35" x2="${width - 12}" y2="35" class="circuit-wire" />`;
+            const inputLabel = getRadius() === 1 ? label : 'ρ<tspan baseline-shift="sub" font-size="10">in</tspan>';
+            markup += `<text x="4" y="40" class="circuit-qubit-label">${inputLabel}</text>`;
+            gates.forEach((gate, index) => {
+                const x = 68 + index * 80;
+                const parameterized = !!ROTATIONS[gate.name];
+                const w = parameterized ? 56 : 44, h = parameterized ? 48 : 36, y = parameterized ? 8 : 17;
+                const selected = index === selectedGate ? ' circuit-gate-selected' : '';
+                markup += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" class="circuit-gate-box${selected}${index === activeGate ? ' circuit-gate-active' : ''}" />`;
+                markup += `<text x="${x + w / 2}" y="${parameterized ? 26 : 35}" class="circuit-gate-text">${gate.name}</text>`;
+                if (parameterized) markup += `<text x="${x + w / 2}" y="42" class="circuit-gate-param">(${formatAngle(displayAngle(gate.angle))})</text>`;
             });
-            unit = next;
-            const u = UNITS[unit];
-            [inputX, inputY, inputZ].forEach((el, i) => {
-                el.max = u.max;
-                el.step = u.step;
-                el.setAttribute('aria-label', `R ${'xyz'[i]} rotation angle in ${u.aria}`);
+            if (!gates.length) markup += `<text x="${Math.max(160, width / 2)}" y="65" text-anchor="middle" fill="#aaaaaa" font-size="13">Drop a gate here</text>`;
+            markup += '<line id="circuit-drop-indicator" x1="56" y1="6" x2="56" y2="70" style="display:none" />';
+            svg.innerHTML = markup;
+            svg.setAttribute('aria-label', `Input ${label}; gates ${sequenceLabel()}`);
+            const signature = JSON.stringify(circuitSequence);
+            if (dragLayer.dataset.sequence !== signature) {
+                dragLayer.replaceChildren();
+                gates.forEach((gate, index) => {
+                    // Native HTML drag targets avoid inconsistent SVG dragging across browsers.
+                    const hit = document.createElement('button');
+                    hit.type = 'button'; hit.className = 'circuit-gate-hit'; hit.draggable = true;
+                    hit.dataset.circuitIndex = String(index);
+                    hit.setAttribute('aria-label', `Gate ${index + 1}: ${gate.name}. Drag to move; Delete to remove.`);
+                    hit.setAttribute('aria-haspopup', 'dialog');
+                    Object.assign(hit.style, { left: `${68 + index * 80}px`, top: ROTATIONS[gate.name] ? '8px' : '13px', width: ROTATIONS[gate.name] ? '56px' : '44px', height: ROTATIONS[gate.name] ? '48px' : '44px' });
+                    dragLayer.appendChild(hit);
+                });
+                dragLayer.dataset.sequence = signature;
+            }
+            dragLayer.querySelectorAll('[data-circuit-index]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.circuitIndex) === selectedGate)));
+            removeButton.hidden = selectedGate < 0 || selectedGate >= gates.length;
+            if (activeGate >= 0 && svg.dataset.activeGate !== String(activeGate)) {
+                const center = 90 + activeGate * 80;
+                if (center < circuitContainer.scrollLeft + 40 || center > circuitContainer.scrollLeft + circuitContainer.clientWidth - 40) circuitContainer.scrollLeft = Math.max(0, center - circuitContainer.clientWidth / 2);
+            }
+            svg.dataset.activeGate = String(activeGate);
+        }
+
+        const round = value => (Math.abs(value) < 0.0005 ? 0 : value).toFixed(3);
+        function formatComplex(value) {
+            if (Math.abs(value.im) < 0.0005) return round(value.re);
+            return `${round(value.re)} ${value.im < 0 ? '−' : '+'} ${round(Math.abs(value.im))}i`;
+        }
+        function renderProgress(value) {
+            const radius = getRadius();
+            const vector = blochVector(stateAtProgress(value), radius);
+            const direction = new THREE.Vector3(...vector);
+            const arrow = blochSphereViz.vectorGeom;
+            arrow.visible = radius > 0;
+            arrow.scale.setScalar(radius);
+            if (radius > 0) arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), direction.clone().normalize());
+            stateTip.position.copy(direction);
+            const matrix = densityFromVector(vector);
+            ['rho-00', 'rho-01', 'rho-10', 'rho-11'].forEach((id, i) => { document.getElementById(id).textContent = formatComplex(matrix[i]); });
+            document.getElementById('probability-zero').textContent = `${(Math.max(0, Math.min(1, matrix[0].re)) * 100).toFixed(1)}%`;
+            document.getElementById('probability-one').textContent = `${(Math.max(0, Math.min(1, matrix[3].re)) * 100).toFixed(1)}%`;
+            document.getElementById('purity-value').textContent = ((1 + radius * radius) / 2).toFixed(3);
+            document.getElementById('radius-value').textContent = radius.toFixed(2);
+            document.getElementById('vector-coordinates').textContent = `(x, y, z) = (${vector.map(round).join(', ')})`;
+            const kind = radius === 1 ? 'Pure state' : radius === 0 ? 'Maximally mixed state' : 'Partially mixed state';
+            document.getElementById('state-summary').textContent = radius === 0
+                ? 'Maximally mixed state · the green point is at the center. Every gate leaves I/2 unchanged.'
+                : `${kind} · ${radius === 1 ? 'on the sphere’s surface' : 'inside the sphere'}. Rotations preserve the vector length.`;
+            radiusInput.setAttribute('aria-valuetext', `${radius.toFixed(2)}, ${kind.toLowerCase()}`);
+            playButton.disabled = totalStages() === 0;
+            stepButton.disabled = totalStages() === 0;
+            undoButton.disabled = undoHistory.length === 0;
+            redoButton.disabled = redoHistory.length === 0;
+            updateCircuitDiagram(value >= totalStages() ? (playing ? totalStages() - 1 : -1) : Math.floor(value));
+        }
+
+        const showTrail = document.getElementById('show-rotation-trail');
+        const clearTrailButton = document.getElementById('clear-rotation-trail');
+        const MAX_TRAIL_POINTS = 1200, TRAIL_ANGLE_STEP = 0.04;
+        const trailPoints = [];
+        const trailGeometry = new THREE.CylinderGeometry(0.009, 0.009, 1, 6);
+        const trailLine = new THREE.InstancedMesh(trailGeometry, new THREE.MeshBasicMaterial({ color: 0xb388ff }), MAX_TRAIL_POINTS - 1);
+        trailLine.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        trailLine.count = 0;
+        trailLine.frustumCulled = false;
+        trailLine.visible = false;
+        blochSphereViz.stateGroup.add(trailLine);
+        const segmentDirection = new THREE.Vector3(), segmentMidpoint = new THREE.Vector3(), segmentScale = new THREE.Vector3();
+        const segmentRotation = new THREE.Quaternion(), segmentMatrix = new THREE.Matrix4(), cylinderAxis = new THREE.Vector3(0, 1, 0);
+        function appendTrailPoint(value) {
+            const point = blochVector(stateAtProgress(value), getRadius());
+            const last = trailPoints[trailPoints.length - 1];
+            if (!last || Math.hypot(...point.map((v, i) => v - last[i])) > 1e-8) trailPoints.push(point);
+        }
+        function updateTrailGeometry() {
+            if (trailPoints.length > MAX_TRAIL_POINTS) trailPoints.splice(0, trailPoints.length - MAX_TRAIL_POINTS);
+            for (let i = 1; i < trailPoints.length; i++) {
+                const start = trailPoints[i - 1], end = trailPoints[i];
+                segmentDirection.set(end[0] - start[0], end[1] - start[1], end[2] - start[2]);
+                const length = segmentDirection.length();
+                segmentRotation.setFromUnitVectors(cylinderAxis, segmentDirection.normalize());
+                segmentMidpoint.set((start[0] + end[0]) / 2, (start[1] + end[1]) / 2, (start[2] + end[2]) / 2);
+                segmentScale.set(1, length, 1);
+                segmentMatrix.compose(segmentMidpoint, segmentRotation, segmentScale);
+                trailLine.setMatrixAt(i - 1, segmentMatrix);
+            }
+            trailLine.count = Math.max(0, trailPoints.length - 1);
+            trailLine.instanceMatrix.needsUpdate = true;
+            trailLine.visible = showTrail.checked && trailPoints.length > 1;
+        }
+        function clearTrail() {
+            trailPoints.length = 0;
+            if (showTrail.checked) appendTrailPoint(progress);
+            updateTrailGeometry();
+        }
+        function refreshConfiguredTrail() {
+            trailPoints.length = 0;
+            if (showTrail.checked) { appendTrailPoint(0); traceProgress(0, progress); }
+            updateTrailGeometry();
+        }
+        function traceProgress(from, to) {
+            if (!showTrail.checked || to <= from) return;
+            const gates = getGates();
+            for (let start = from; start < to;) {
+                const gate = Math.floor(start), end = Math.min(to, gate + 1);
+                const steps = Math.max(1, Math.ceil(gates[gate].angle * (end - start) / TRAIL_ANGLE_STEP));
+                for (let i = 1; i <= steps; i++) appendTrailPoint(start + (end - start) * i / steps);
+                start = end;
+            }
+            updateTrailGeometry();
+        }
+
+        function highlightPython(source) {
+            const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const tokens = /#[^\n]*|"(?:[^"\\]|\\.)*"|\b(?:import|from|as|def|if|elif|else|return)\b|\b(?:float|int|print)\b|\b(?:rx|ry|rz|x|y|z|h|s|t)\b(?=\()|@cudaq\.kernel|\b\d+(?:\.\d+)?\b/g;
+            let result = '', offset = 0;
+            for (const match of source.matchAll(tokens)) {
+                const token = match[0];
+                const kind = token.startsWith('#') ? 'comment' : token.startsWith('"') ? 'string' : token.startsWith('@') ? 'decorator' : /^\d/.test(token) ? 'number' : /^(float|int|print)$/.test(token) ? 'builtin' : /^(rx|ry|rz|x|y|z|h|s|t)$/.test(token) ? 'gate' : 'keyword';
+                result += escape(source.slice(offset, match.index)) + `<span class="tok-${kind}">${escape(token)}</span>`;
+                offset = match.index + token.length;
+            }
+            return result + escape(source.slice(offset));
+        }
+        function updateCode() {
+            const lines = ['@cudaq.kernel', 'def circuit():', '    qubit = cudaq.qubit()'];
+            for (const gate of getGates()) {
+                const angle = ROTATIONS[gate.name] ? `${Number(gate.angle.toPrecision(15))}, ` : '';
+                lines.push(`    ${gate.name.toLowerCase()}(${angle}qubit)`);
+            }
+            if (!circuitSequence.length) lines.push('    # Add gates here, or build a circuit in the widget.');
+            const source = pythonTemplate
+                .replace(/^radius = .*$/m, `radius = ${getRadius().toFixed(2)}  # 1: pure; 0: maximally mixed; between: partially mixed`)
+                .replace(/@cudaq\.kernel[\s\S]*?\n{2,}(?=state = cudaq.get_state)/, lines.join('\n') + '\n\n\n');
+            document.querySelector('.snippet-code').innerHTML = highlightPython(source);
+        }
+        function stopPlayback() {
+            playing = false; lastFrame = null; announcedGate = -1; stageElapsed = 0;
+            playButton.textContent = 'Play';
+        }
+        function syncAngleInputs() {
+            const config = UNITS[unit];
+            angleInputs.forEach((input, index) => {
+                const name = ['Rx', 'Ry', 'Rz'][index];
+                input.value = circuitSequence.some(gate => gate.name === name) ? +displayAngle(rotationAngles[name]).toFixed(config.decimals) : '';
+                input.max = config.max; input.step = config.step;
+                input.setAttribute('aria-label', `R ${'xyz'[index]} rotation angle in ${config.aria}`);
             });
-            document.querySelectorAll('[data-range-hint]').forEach(p => { p.innerHTML = u.hint; });
-            document.getElementById('unit-label').textContent = u.label;
             document.getElementById('unit-rad').setAttribute('aria-pressed', String(unit === 'rad'));
             document.getElementById('unit-deg').setAttribute('aria-pressed', String(unit === 'deg'));
-            const status = document.getElementById('status-announce');
-            if (status) status.textContent = `Angles now in ${u.aria}`;
-            // Changing units must not change the partially applied circuit.
-            renderProgress(progress);
+            updateRotationEditor();
+        }
+        function updateRotationEditor() {
+            const gate = circuitSequence[rotationEditIndex];
+            const editing = !!gate && !!ROTATIONS[gate.name];
+            if (!editing) rotationEditIndex = -1;
+            document.getElementById('rotation-settings-heading').textContent = editing ? `Editing ${gate.name} — gate ${rotationEditIndex + 1}` : 'Rotation angles';
+            document.getElementById('finish-rotation-edit').hidden = !editing;
+            angleInputs.forEach((input, index) => {
+                const name = ['Rx', 'Ry', 'Rz'][index];
+                input.disabled = editing && name !== gate.name;
+                input.closest('.rotation-field').classList.toggle('is-muted', input.disabled);
+                input.closest('.rotation-field').classList.toggle('is-selected', editing && name === gate.name);
+            });
+        }
+        function finishRotationEdit() {
+            rotationEditIndex = -1; selectedGate = -1;
+            for (const name of ['Rx', 'Ry', 'Rz']) rotationAngles[name] = circuitSequence.filter(gate => gate.name === name).at(-1)?.angle ?? 0;
+            syncAngleInputs(); updateAngleHelp(); hideGateActions(); hideGateTooltip(); renderProgress(progress);
+        }
+        function setUnit(next) {
+            unit = next; syncAngleInputs(); renderProgress(progress);
+            document.getElementById('status-announce').textContent = `Angles now in ${UNITS[unit].aria}. State unchanged.`;
+        }
+        function captureCircuit() {
+            return { sequence: circuitSequence.map(gate => ({ ...gate })), angles: { ...rotationAngles }, radius: getRadius() };
+        }
+        function rememberCircuit() {
+            const state = captureCircuit();
+            if (JSON.stringify(state) !== JSON.stringify(undoHistory.at(-1))) undoHistory.push(state);
+            if (undoHistory.length > 100) undoHistory.shift();
+            redoHistory.length = 0;
+        }
+        function restoreCircuit(state) {
+            circuitSequence = state.sequence.map(gate => ({ ...gate })); rotationAngles = { ...state.angles };
+            radiusInput.value = String(state.radius); selectedGate = -1; rotationEditIndex = -1; updateAll();
+        }
+        function updateAll(syncFields = true) {
+            stopPlayback(); progress = totalStages();
+            for (const name of ['Rx', 'Ry', 'Rz']) rotationAngles[name] = circuitSequence.filter(gate => gate.name === name).at(-1)?.angle ?? 0;
+            const editedRotation = circuitSequence[rotationEditIndex];
+            if (editedRotation && ROTATIONS[editedRotation.name]) rotationAngles[editedRotation.name] = editedRotation.angle;
+            if (syncFields) syncAngleInputs();
+            else updateRotationEditor();
+            updateAngleHelp();
+            hideGateActions(); hideGateTooltip();
+            renderProgress(progress); refreshConfiguredTrail(); updateCode();
+            rotationStatus.textContent = circuitSequence.length
+                ? `Circuit output shown. Choose Play or Step to start ${sequenceLabel()} from the input state.`
+                : 'Add a gate to start building your circuit.';
+        }
+        function updateAngleHelp() {
+            const gate = circuitSequence[rotationEditIndex];
+            document.getElementById('rotation-angle-help').textContent = gate && ROTATIONS[gate.name]
+                ? `Changes affect only this ${gate.name} gate. Choose Done to return to angle entry.`
+                : 'Enter an angle to add its rotation, or update the latest rotation of that type. Select a placed gate to edit it.';
+        }
+        function editRotationAngle(name, value) {
+            // A temporarily empty field can be part of typing a replacement number.
+            if (value.trim() === '') return;
+            const angle = toRadians(clampAngle(value));
+            const matches = circuitSequence.map((gate, index) => gate.name === name ? index : -1).filter(index => index >= 0);
+            const target = circuitSequence[rotationEditIndex]?.name === name ? rotationEditIndex : matches.at(-1) ?? -1;
+            if (target < 0) {
+                addGate(name, circuitSequence.length, angle, false);
+                const note = gateMotionNote(circuitSequence.length - 1);
+                if (note) rotationStatus.textContent += ` ${name}: ${note}`;
+                return;
+            }
+            if (circuitSequence[target].angle === angle) return;
+            rememberCircuit();
+            rotationAngles[name] = angle; circuitSequence[target].angle = angle;
+            selectedGate = rotationEditIndex >= 0 ? target : -1;
+            showGateDescription(name); updateAll(false);
+            const note = gateMotionNote(target);
+            if (note) rotationStatus.textContent += ` ${name}: ${note}`;
+        }
+        function commitRotationField(name, input) {
+            const matches = circuitSequence.map((gate, index) => gate.name === name ? index : -1).filter(index => index >= 0);
+            const target = circuitSequence[rotationEditIndex]?.name === name ? rotationEditIndex : matches.at(-1) ?? -1;
+            if (input.value.trim() === '') {
+                if (target >= 0) removeCircuitGate(target);
+            } else {
+                // Committing a displayed, rounded angle must not alter the circuit.
+                const current = circuitSequence[target]?.angle;
+                const displayed = current === undefined ? undefined : +displayAngle(current).toFixed(UNITS[unit].decimals);
+                if (target < 0 || (Number(input.value) !== displayed && toRadians(clampAngle(input.value)) !== current)) editRotationAngle(name, input.value);
+            }
+            if (rotationEditIndex < 0) selectedGate = -1;
+            syncAngleInputs(); updateAngleHelp(); renderProgress(progress);
         }
 
-        function updateAll() {
-            playing = false;
-            playButton.textContent = 'Play';
-            lastFrame = null;
-            progress = 3;
-            stageElapsed = 0;
-            renderProgress(progress);
-            rotationStatus.textContent = 'Complete circuit: Rx → Ry → Rz. Play or Step starts again from |0⟩.';
+
+        function addGate(name, index = circuitSequence.length, angle = rotationAngles[name] ?? 0, syncFields = true) {
+            if (!PRESETS[name] && !ROTATIONS[name]) return;
+            if (ROTATIONS[name] && (!Number.isFinite(angle) || angle < 0 || angle > 2 * Math.PI)) return;
+            const target = Math.max(0, Math.min(circuitSequence.length, Math.trunc(index)));
+            rememberCircuit();
+            circuitSequence.splice(target, 0, ROTATIONS[name] ? { name, angle } : { name });
+            selectedGate = -1; rotationEditIndex = -1; showGateDescription(name); updateAll(syncFields);
         }
-
-        function renderProgress(value) {
-            const shown_x = clampAngle(inputX.value);
-            const shown_y = clampAngle(inputY.value);
-            const shown_z = clampAngle(inputZ.value);
-            const theta_x = toRadians(shown_x);
-            const theta_y = toRadians(shown_y);
-            const theta_z = toRadians(shown_z);
-
-            const initialState = { alpha: complex(1, 0), beta: complex(0, 0) };
-            const fraction = index => Math.max(0, Math.min(1, value - index));
-            const stateAfterRx = applyRx(theta_x * fraction(0), initialState);
-            const stateAfterRy = applyRy(theta_y * fraction(1), stateAfterRx);
-            const finalState = applyRz(theta_z * fraction(2), stateAfterRy);
-
-            const blochCoords = stateToBloch(finalState);
-            updateVectorPosition(blochSphereViz.vectorGeom, blochCoords);
-            const activeGate = value >= 3 ? (playing ? 2 : -1) : Math.floor(value);
-            updateCircuitDiagram(shown_x, shown_y, shown_z, activeGate);
+        function undoGate() {
+            if (!undoHistory.length) return;
+            redoHistory.push(captureCircuit()); restoreCircuit(undoHistory.pop());
         }
-
+        function redoGate() {
+            if (!redoHistory.length) return;
+            undoHistory.push(captureCircuit()); restoreCircuit(redoHistory.pop());
+        }
+        function selectCircuitGate(index) {
+            if (!circuitSequence[index]) return;
+            stopPlayback(); selectedGate = index;
+            rotationEditIndex = ROTATIONS[circuitSequence[index].name] ? index : -1;
+            const gate = circuitSequence[index];
+            if (ROTATIONS[gate.name]) rotationAngles[gate.name] = gate.angle;
+            syncAngleInputs();
+            updateAngleHelp(); showGateDescription(gate.name); renderProgress(progress);
+        }
+        function removeCircuitGate(index) {
+            if (!circuitSequence[index]) return;
+            rememberCircuit(); circuitSequence.splice(index, 1); selectedGate = -1; rotationEditIndex = -1;
+            showGateDescription(''); updateAll();
+        }
+        function moveCircuitGate(from, insertionIndex, focusAfter = false) {
+            if (!circuitSequence[from]) return;
+            rememberCircuit();
+            const gate = circuitSequence.splice(from, 1)[0];
+            const target = Math.max(0, Math.min(circuitSequence.length, insertionIndex > from ? insertionIndex - 1 : insertionIndex));
+            circuitSequence.splice(target, 0, gate); selectedGate = target; rotationEditIndex = -1;
+            showGateDescription(gate.name); updateAll();
+            if (focusAfter) dragLayer.querySelector(`[data-circuit-index="${target}"]`)?.focus();
+        }
+        function dropIndex(clientX) {
+            const svg = document.getElementById('circuit-svg');
+            const rect = svg.getBoundingClientRect();
+            const x = (clientX - rect.left) * svg.viewBox.baseVal.width / rect.width;
+            return Math.max(0, Math.min(circuitSequence.length, Math.round((x - 68) / 80)));
+        }
+        function clearDropIndicator() {
+            circuitContainer.classList.remove('drop-active');
+            const indicator = document.getElementById('circuit-drop-indicator');
+            if (indicator) indicator.style.display = 'none';
+        }
+        function beginGateDrag(event, payload) {
+            if (!event.dataTransfer) return;
+            stopPlayback(); hideGateTooltip(); hideGateActions(); draggedGate = payload;
+            const serialized = JSON.stringify(payload);
+            event.dataTransfer.setData('application/x-cudaq-bloch-gate', serialized);
+            event.dataTransfer.setData('text/plain', serialized);
+            event.dataTransfer.effectAllowed = payload.kind === 'move' ? 'move' : 'copy';
+        }
+        function positionFlyout(element, anchor) {
+            const rect = anchor.getBoundingClientRect();
+            const popup = element.getBoundingClientRect();
+            element.style.left = `${Math.max(8, Math.min(innerWidth - popup.width - 8, rect.left + rect.width / 2 - popup.width / 2))}px`;
+            const below = rect.bottom + 8;
+            element.style.top = `${Math.max(8, below + popup.height <= innerHeight - 8 ? below : rect.top - popup.height - 8)}px`;
+        }
+        function hideGateTooltip() { gateTooltip.hidden = true; }
+        function hideGateActions() { gateActions.hidden = true; }
+        function showGateTooltip(name, anchor, angle) {
+            if (!gateActions.hidden) return;
+            showGateDescription(name, angle);
+            if (anchor.hasAttribute('data-circuit-index')) {
+                const note = gateMotionNote(Number(anchor.dataset.circuitIndex));
+                if (note) document.getElementById('gate-rotation-description').textContent += ` ${note}`;
+            }
+            gateTooltip.hidden = false; positionFlyout(gateTooltip, anchor);
+        }
+        function openGateActions() {
+            const gate = circuitSequence[selectedGate];
+            const anchor = dragLayer.querySelector(`[data-circuit-index="${selectedGate}"]`);
+            if (!gate || !anchor) return;
+            hideGateTooltip();
+            const definition = PRESETS[gate.name] || ROTATIONS[gate.name];
+            document.getElementById('gate-actions-title').textContent = ROTATIONS[gate.name]
+                ? `${gate.name} (${formatAngle(displayAngle(gate.angle))}${unit === 'rad' ? ' rad' : ''})` : gate.name;
+            document.getElementById('gate-actions-description').textContent = [definition.description, gateMotionNote(selectedGate)].filter(Boolean).join(' ');
+            document.getElementById('edit-gate-angle').hidden = !ROTATIONS[gate.name];
+            gateActions.hidden = false; positionFlyout(gateActions, anchor);
+            document.getElementById('copy-gate').focus({ preventScroll: true });
+        }
+        function copySelectedGate() {
+            const gate = circuitSequence[selectedGate];
+            if (!gate) return;
+            clipboardGate = { ...gate }; pasteButton.hidden = false;
+            hideGateActions(); hideGateTooltip();
+            document.getElementById('status-announce').textContent = `${gate.name} copied. Drag Paste to choose a position, or activate it to add at the end.`;
+            pasteButton.focus({ preventScroll: true }); hideGateTooltip();
+        }
+        function pasteCopiedGate(index = circuitSequence.length) {
+            if (clipboardGate) addGate(clipboardGate.name, index, clipboardGate.angle);
+        }
+        function changeInput(startFresh) {
+            stopPlayback();
+            if (startFresh) progress = 0;
+            hideGateActions(); hideGateTooltip();
+            renderProgress(progress); refreshConfiguredTrail(); updateCode();
+            rotationStatus.textContent = 'Vector length changed. The state and rotation path now use the new length.';
+        }
         function announceProgress() {
-            const gate = Math.min(2, Math.floor(progress));
+            if (!totalStages()) return;
+            const gate = Math.min(totalStages() - 1, Math.floor(progress));
             if (gate !== announcedGate) {
-                rotationStatus.textContent = `Applying ${gateNames[gate]} (${gate + 1} of 3), starting from the previous gate's output.`;
+                rotationStatus.textContent = `Applying ${getGates()[gate].name} (${gate + 1} of ${totalStages()}). ${gateMotionNote(gate)}`.trim();
                 announcedGate = gate;
             }
         }
-
         function playRotations() {
+            if (!totalStages()) return;
             if (playing) {
-                playing = false;
+                playing = false; lastFrame = null;
                 playButton.textContent = 'Resume';
-                rotationStatus.textContent = 'Paused. Resume playback or choose Step to finish the current rotation.';
+                rotationStatus.textContent = 'Paused. Choose Resume to continue, or Step to finish this gate.';
                 return;
             }
-            if (progress >= 3) {
-                progress = 0;
-                stageElapsed = 0;
-                announcedGate = -1;
-            }
-            playing = true;
-            lastFrame = null;
-            announcedGate = -1;
-            playButton.textContent = 'Pause';
-            renderProgress(progress);
-            announceProgress();
+            if (progress >= totalStages()) { progress = 0; stageElapsed = 0; clearTrail(); }
+            playing = true; lastFrame = null; announcedGate = -1;
+            playButton.textContent = 'Pause'; renderProgress(progress); announceProgress();
         }
-
         function stepRotation() {
-            playing = false;
-            playButton.textContent = 'Play';
-            lastFrame = null;
-            stageElapsed = 0;
-            progress = progress >= 3 ? 1 : Math.min(3, Math.floor(progress) + 1);
-            playButton.textContent = progress < 3 ? 'Resume' : 'Play';
-            renderProgress(progress);
-            rotationStatus.textContent = `After ${gateNames[progress - 1]} (${progress} of 3). ${progress === 3 ? 'Circuit complete.' : 'Choose Step for the next rotation.'}`;
-            // Keep the gate that just completed visibly marked while stepping.
-            const angles = [inputX, inputY, inputZ].map(el => clampAngle(el.value));
-            updateCircuitDiagram(...angles, progress - 1);
+            if (!totalStages()) return;
+            stopPlayback();
+            if (progress >= totalStages()) { progress = 0; clearTrail(); }
+            const previous = progress;
+            progress = Math.min(totalStages(), Math.floor(progress) + 1);
+            traceProgress(previous, progress); renderProgress(progress);
+            playButton.textContent = progress < totalStages() ? 'Resume' : 'Play';
+            rotationStatus.textContent = `After ${getGates()[progress - 1].name} (${progress} of ${totalStages()}). ${gateMotionNote(progress - 1)} ${progress === totalStages() ? 'Circuit complete.' : 'Choose Step for the next gate.'}`;
+            updateCircuitDiagram(progress - 1);
         }
-
         function resetRotations() {
-            playing = false;
-            playButton.textContent = 'Play';
-            lastFrame = null;
-            stageElapsed = 0;
-            progress = 0;
-            [inputX, inputY, inputZ].forEach(el => { el.value = '0'; });
-            renderProgress(0);
-            updateCircuitDiagram(0, 0, 0);
-            rotationStatus.textContent = 'Reset to |0⟩. All rotation angles are zero.';
+            if (circuitSequence.length || getRadius() !== 1 || Object.values(rotationAngles).some(angle => angle !== 0)) rememberCircuit();
+            stopPlayback(); progress = 0; selectedGate = -1; rotationEditIndex = -1; circuitSequence = []; rotationAngles = { Rx: 0, Ry: 0, Rz: 0 };
+            radiusInput.value = '1';
+            syncAngleInputs(); updateAngleHelp(); hideGateActions(); hideGateTooltip();
+            renderProgress(0); clearTrail(); updateCode();
+            rotationStatus.textContent = 'Circuit cleared. The qubit is in pure |0⟩.';
+            circuitContainer.scrollLeft = 0;
         }
-
         function animate(timestamp) {
             requestAnimationFrame(animate);
             if (playing && !document.hidden) {
                 const elapsed = lastFrame === null ? 0 : Math.min(timestamp - lastFrame, 100);
+                const previous = progress;
                 if (reducedMotion.matches) {
-                    // Show discrete gate outputs, without sweeping the sphere.
                     stageElapsed += elapsed;
-                    if (stageElapsed >= 900) {
-                        progress = Math.min(3, Math.floor(progress) + 1);
-                        stageElapsed = 0;
-                    }
-                } else {
-                    progress = Math.min(3, progress + elapsed / 1200);
-                }
-                renderProgress(progress);
-                announceProgress();
-                if (progress >= 3) {
-                    playing = false;
-                    playButton.textContent = 'Play';
-                    rotationStatus.textContent = 'Circuit complete: Rx → Ry → Rz. Play or Step starts again from |0⟩.';
-                    renderProgress(3);
+                    if (stageElapsed >= 900) { progress = Math.min(totalStages(), Math.floor(progress) + 1); stageElapsed = 0; }
+                } else progress = Math.min(totalStages(), progress + elapsed / 1200);
+                traceProgress(previous, progress); renderProgress(progress); announceProgress();
+                if (progress >= totalStages()) {
+                    stopPlayback(); renderProgress(progress);
+                    rotationStatus.textContent = `Circuit complete: ${sequenceLabel()}. ${gateMotionNote(totalStages() - 1)} Play or Step starts again from the input state.`;
                 }
             }
             lastFrame = document.hidden ? null : timestamp;
             blochSphereViz.controls.update();
             blochSphereViz.renderer.render(blochSphereViz.scene, blochSphereViz.camera);
         }
-
-        // --- Event Listeners ---
-        [inputX, inputY, inputZ].forEach(el => {
-            el.addEventListener('input', updateAll);
+        angleInputs.forEach((input, index) => {
+            const name = ['Rx', 'Ry', 'Rz'][index];
+            input.addEventListener('input', () => editRotationAngle(name, input.value));
+            input.addEventListener('change', () => commitRotationField(name, input));
+            input.addEventListener('blur', () => commitRotationField(name, input));
+            input.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); input.blur(); } });
         });
+        // Sphere dragging prevents the browser's normal focus change on a click.
+        document.addEventListener('pointerdown', event => {
+            const index = angleInputs.indexOf(document.activeElement);
+            if (index < 0 || event.target === angleInputs[index]) return;
+            const input = angleInputs[index];
+            commitRotationField(['Rx', 'Ry', 'Rz'][index], input);
+            input.blur();
+        }, true);
+        document.getElementById('finish-rotation-edit').addEventListener('click', finishRotationEdit);
+        document.querySelectorAll('[data-add-gate]').forEach(button => {
+            const name = button.dataset.addGate;
+            const description = (PRESETS[name] || ROTATIONS[name]).description;
+            button.removeAttribute('title');
+            button.setAttribute('aria-label', `Add ${name}. ${description}`);
+            button.addEventListener('mouseenter', () => showGateTooltip(name, button));
+            button.addEventListener('mouseleave', hideGateTooltip);
+            button.addEventListener('focus', () => showGateTooltip(name, button));
+            button.addEventListener('blur', hideGateTooltip);
+            button.addEventListener('dragstart', event => beginGateDrag(event, { kind: 'add', name, angle: rotationAngles[name] ?? 0 }));
+            button.addEventListener('click', () => addGate(name));
+        });
+        dragLayer.addEventListener('mouseover', event => {
+            const button = event.target.closest('[data-circuit-index]');
+            const gate = button && circuitSequence[Number(button.dataset.circuitIndex)];
+            if (gate) showGateTooltip(gate.name, button, gate.angle);
+        });
+        dragLayer.addEventListener('mouseout', hideGateTooltip);
+        dragLayer.addEventListener('focusin', event => {
+            const button = event.target.closest('[data-circuit-index]');
+            const gate = button && circuitSequence[Number(button.dataset.circuitIndex)];
+            if (gate) showGateTooltip(gate.name, button, gate.angle);
+        });
+        dragLayer.addEventListener('focusout', hideGateTooltip);
+        dragLayer.addEventListener('dragstart', event => {
+            const button = event.target.closest('[data-circuit-index]');
+            if (button) beginGateDrag(event, { kind: 'move', index: Number(button.dataset.circuitIndex) });
+        });
+        dragLayer.addEventListener('click', event => {
+            const button = event.target.closest('[data-circuit-index]');
+            if (button) { selectCircuitGate(Number(button.dataset.circuitIndex)); openGateActions(); }
+        });
+        dragLayer.addEventListener('keydown', event => {
+            const button = event.target.closest('[data-circuit-index]');
+            if (!button) return;
+            const index = Number(button.dataset.circuitIndex);
+            if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); removeCircuitGate(index); circuitContainer.focus(); }
+            else if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+                event.preventDefault(); moveCircuitGate(index, index + (event.key === 'ArrowRight' ? 2 : -1), true);
+            }
+        });
+        circuitContainer.addEventListener('dragover', event => {
+            if (!draggedGate) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = draggedGate.kind === 'move' ? 'move' : 'copy';
+            circuitContainer.classList.add('drop-active');
+            const indicator = document.getElementById('circuit-drop-indicator');
+            const x = 56 + dropIndex(event.clientX) * 80;
+            indicator.setAttribute('x1', x); indicator.setAttribute('x2', x); indicator.style.display = 'block';
+            const rect = circuitContainer.getBoundingClientRect();
+            if (event.clientX > rect.right - 28) circuitContainer.scrollLeft += 12;
+            else if (event.clientX < rect.left + 28) circuitContainer.scrollLeft -= 12;
+        });
+        circuitContainer.addEventListener('dragleave', event => {
+            if (!circuitContainer.contains(event.relatedTarget)) clearDropIndicator();
+        });
+        circuitContainer.addEventListener('drop', event => {
+            event.preventDefault();
+            let payload = draggedGate;
+            try {
+                const serialized = event.dataTransfer.getData('application/x-cudaq-bloch-gate') || event.dataTransfer.getData('text/plain');
+                if (serialized) payload = JSON.parse(serialized);
+            } catch { payload = null; }
+            const index = dropIndex(event.clientX);
+            if (payload?.kind === 'add') addGate(payload.name, index, payload.angle);
+            else if (payload?.kind === 'move' && Number.isInteger(payload.index)) moveCircuitGate(payload.index, index);
+            draggedGate = null; clearDropIndicator();
+        });
+        document.addEventListener('dragend', () => { draggedGate = null; clearDropIndicator(); });
+        document.getElementById('copy-gate').addEventListener('click', copySelectedGate);
+        document.getElementById('edit-gate-angle').addEventListener('click', () => {
+            const gate = circuitSequence[selectedGate];
+            if (!gate || !ROTATIONS[gate.name]) return;
+            hideGateActions(); hideGateTooltip();
+            const input = angleInputs[['Rx', 'Ry', 'Rz'].indexOf(gate.name)];
+            input.focus(); input.select();
+        });
+        document.getElementById('close-gate-actions').addEventListener('click', () => { hideGateActions(); circuitContainer.focus({ preventScroll: true }); });
+        pasteButton.addEventListener('click', () => pasteCopiedGate());
+        pasteButton.addEventListener('dragstart', event => {
+            if (clipboardGate) beginGateDrag(event, { kind: 'add', ...clipboardGate });
+            else event.preventDefault();
+        });
+        pasteButton.addEventListener('mouseenter', () => { if (clipboardGate) showGateTooltip(clipboardGate.name, pasteButton, clipboardGate.angle); });
+        pasteButton.addEventListener('mouseleave', hideGateTooltip);
+        pasteButton.addEventListener('focus', () => { if (clipboardGate) showGateTooltip(clipboardGate.name, pasteButton, clipboardGate.angle); });
+        pasteButton.addEventListener('blur', hideGateTooltip);
+        document.addEventListener('pointerdown', event => {
+            if (!event.target.closest('#gate-actions, [data-circuit-index]')) hideGateActions();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                if (!gateActions.hidden) {
+                    hideGateActions(); dragLayer.querySelector(`[data-circuit-index="${selectedGate}"]`)?.focus({ preventScroll: true }); hideGateTooltip();
+                    event.preventDefault();
+                } else hideGateTooltip();
+                return;
+            }
+            if (!(event.ctrlKey || event.metaKey) || event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+            const inCircuit = event.target.closest('#circuit-container, #gate-actions, .gate-palette');
+            if (!inCircuit) return;
+            if (event.key.toLowerCase() === 'z') { event.preventDefault(); event.shiftKey ? redoGate() : undoGate(); }
+            if (event.key.toLowerCase() === 'c' && circuitSequence[selectedGate]) { event.preventDefault(); copySelectedGate(); }
+            if (event.key.toLowerCase() === 'v' && clipboardGate) { event.preventDefault(); pasteCopiedGate(); }
+        });
+        function repositionGateActions() {
+            hideGateTooltip();
+            if (gateActions.hidden) return;
+            const anchor = dragLayer.querySelector(`[data-circuit-index="${selectedGate}"]`);
+            if (!anchor) { hideGateActions(); return; }
+            const rect = anchor.getBoundingClientRect();
+            if (rect.bottom < 0 || rect.top > innerHeight) hideGateActions();
+            else positionFlyout(gateActions, anchor);
+        }
+        window.addEventListener('scroll', repositionGateActions, true);
+        window.addEventListener('resize', repositionGateActions);
+        removeButton.addEventListener('click', () => removeCircuitGate(selectedGate));
+        window.addEventListener('resize', () => updateCircuitDiagram(progress < totalStages() ? Math.floor(progress) : -1));
+        undoButton.addEventListener('click', undoGate);
+        redoButton.addEventListener('click', redoGate);
         document.getElementById('unit-rad').addEventListener('click', () => setUnit('rad'));
         document.getElementById('unit-deg').addEventListener('click', () => setUnit('deg'));
+        radiusInput.addEventListener('input', () => changeInput(false));
+        document.querySelectorAll('[data-radius]').forEach(button => button.addEventListener('click', () => {
+            radiusInput.value = button.dataset.radius; changeInput(false);
+        }));
         playButton.addEventListener('click', playRotations);
         document.getElementById('rotation-step').addEventListener('click', stepRotation);
         document.getElementById('rotation-reset').addEventListener('click', resetRotations);
+        showTrail.addEventListener('change', () => { clearTrailButton.disabled = !showTrail.checked; refreshConfiguredTrail(); });
+        clearTrailButton.addEventListener('click', () => {
+            clearTrail(); document.getElementById('status-announce').textContent = 'Trail cleared. The qubit state is unchanged.';
+        });
+        document.addEventListener('visibilitychange', () => { lastFrame = null; });
+
 
         // Bloch sphere: arrow-key rotation when container is focused
         const blochContainer = document.getElementById('bloch-sphere-container');
@@ -779,6 +1563,7 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
         });
 
         // --- Initial Call ---
+        syncAngleInputs();
         updateAll();
         animate();
 
@@ -826,5 +1611,24 @@ cudaq.show(cudaq.add_to_bloch_sphere(state))
                 new MutationObserver(keep).observe(sec, { subtree: true, attributes: true, attributeFilter: ['tabindex'] }));
         })();
     </script>
+
+<script id="widget-input-labels">
+(() => {
+    const touchInput = window.matchMedia('(hover: none) and (pointer: coarse)');
+    function updateInputLabels() {
+        document.querySelectorAll('[data-touch-aria-label]').forEach(element => {
+            if (!element.hasAttribute('data-desktop-aria-label')) {
+                element.dataset.desktopAriaLabel = element.getAttribute('aria-label') || '';
+            }
+            element.setAttribute('aria-label', touchInput.matches
+                ? element.dataset.touchAriaLabel : element.dataset.desktopAriaLabel);
+        });
+    }
+    window.applyWidgetInputLabels = updateInputLabels;
+    touchInput.addEventListener('change', updateInputLabels);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', updateInputLabels);
+    else updateInputLabels();
+})();
+</script>
 </body>
 </html>

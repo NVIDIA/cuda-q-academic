@@ -22,7 +22,7 @@ def varying_rotations(theta0: float, theta1: float):  # Ex 2
     rx(theta1, q[1])
     x.ctrl(q[1], q[2])
 
-# The widget's initial observable on Q0 Q1 Q2: change the Paulis (spin.x, spin.y,
+# The widget's initial observable on q0 q1 q2: change the Paulis (spin.x, spin.y,
 # spin.z) and re-run.
 observable = spin.x(0) * spin.x(1) * spin.y(2)
 

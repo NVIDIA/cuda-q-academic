@@ -826,10 +826,10 @@ document.addEventListener('DOMContentLoaded', () => {
             options: {
                 responsive: true, maintainAspectRatio: false,
                 scales: {
-                    y: { beginAtZero: false, ticks: { color: 'var(--nvidia-light-gray)' }, grid: { color: 'rgba(255, 255, 255, 0.1)' } },
+                    y: { beginAtZero: false, ticks: { color: '#E0E0E0' }, grid: { color: 'rgba(255, 255, 255, 0.1)' } },
                     x: { ticks: { display: false }, grid: { display: false } }
                 },
-                plugins: { legend: { labels: { color: 'var(--nvidia-light-gray)', font: { size: 14 } } } }
+                plugins: { legend: { align: 'start', labels: { color: '#E0E0E0', font: { size: 14 } } } }
             }
         };
         if (energyChart) {
