@@ -80,7 +80,8 @@ print("P(00) for system input |0> =", np.linalg.norm(block[:, 0]) ** 2)
 i, x_weight, y_weight, z_weight = coefficients
 expected = [[i + z_weight, x_weight - 1j*y_weight],
             [x_weight + 1j*y_weight, i - z_weight]]
-np.testing.assert_allclose(block * normalization, expected, atol=1e-10)
+# The simulator may run in single precision, so allow float32 rounding.
+np.testing.assert_allclose(block * normalization, expected, rtol=1e-5, atol=1e-6)
 
 # CUDA-Q Algorithms can construct the encoding from the same signed terms.
 terms = dict(zip("IXYZ", coefficients))
@@ -90,4 +91,4 @@ for bit in (0, 1):
     psi = sim_utils.state_from(np.eye(2, dtype=complex)[:, bit].copy())
     output = np.asarray(cudaq.get_state(kernel, psi))
     good = sim_utils.good_subspace(encoding, output)
-    np.testing.assert_allclose(good, block[:, bit], atol=1e-10)
+    np.testing.assert_allclose(good, block[:, bit], rtol=1e-5, atol=1e-6)
