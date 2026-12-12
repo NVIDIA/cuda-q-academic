@@ -591,7 +591,8 @@ print(<span class="tok-string">"P(00) for system input |0&gt; ="</span>, np.lina
 i, x_weight, y_weight, z_weight = coefficients
 expected = [[i + z_weight, x_weight - <span class="tok-number">1j</span>*y_weight],
             [x_weight + <span class="tok-number">1j</span>*y_weight, i - z_weight]]
-np.testing.assert_allclose(block * normalization, expected, atol=<span class="tok-number">1e-10</span>)
+<span class="tok-comment"># The simulator may run in single precision, so allow float32 rounding.</span>
+np.testing.assert_allclose(block * normalization, expected, rtol=<span class="tok-number">1e-5</span>, atol=<span class="tok-number">1e-6</span>)
 
 <span class="tok-comment"># CUDA-Q Algorithms can construct the encoding from the same signed terms.</span>
 terms = dict(zip(<span class="tok-string">"IXYZ"</span>, coefficients))
@@ -601,7 +602,7 @@ kernel = encoding.encode_kernel()
     psi = sim_utils.state_from(np.eye(<span class="tok-number">2</span>, dtype=complex)[:, bit].copy())
     output = np.asarray(cudaq.get_state(kernel, psi))
     good = sim_utils.good_subspace(encoding, output)
-    np.testing.assert_allclose(good, block[:, bit], atol=<span class="tok-number">1e-10</span>)</code></pre>
+    np.testing.assert_allclose(good, block[:, bit], rtol=<span class="tok-number">1e-5</span>, atol=<span class="tok-number">1e-6</span>)</code></pre>
   </details>
 
   <footer class="widget-footer">
