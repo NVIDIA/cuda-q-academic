@@ -1,4 +1,19 @@
 <!DOCTYPE html>
+<!--
+SPDX-License-Identifier: Apache-2.0 AND CC-BY-NC-4.0
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -775,9 +790,9 @@ a:focus-visible,
       <li>Read the short prior-context note: Amplitude Rabi set how hard you push; DRAG sets pulse shape. Note the two-sentence I/Q primer before the waveform panel.</li>
       <li>Drag β and watch both panels update.</li>
       <li>Find the β region where the nrep curves meet; the crossing is a region, not a point — pick the center.</li>
-      <li>After gates agree at least once, diagnose the lab β-sweep inset (same vocabulary), then continue in the Ising Calibration playground.</li>
+      <li>After gates agree at least once, diagnose the lab β-sweep inset (same vocabulary), then ask Ising Calibration about your plot in the Calibration Resources Guide notebook.</li>
     </ol>
-    <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> to reach the β slider and buttons; arrow keys adjust β; <span class="kbd">Enter</span>/<span class="kbd">Space</span> activates Reset and playground actions; <span class="kbd">Esc</span> resets to the off-optimal start (lab unlock persists once earned).</p>
+    <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> to reach the β slider and buttons; arrow keys adjust β; <span class="kbd">Enter</span>/<span class="kbd">Space</span> activates Reset and the notebook and Copy prompt actions; <span class="kbd">Esc</span> resets to the off-optimal start (lab unlock persists once earned).</p>
   </details>
 
   <!-- Prior context -->
@@ -910,23 +925,24 @@ a:focus-visible,
     </div>
   </section>
 
-  <!-- Ising Calibration playground (gated) -->
+  <!-- Ask Ising Calibration (gated) -->
   <section class="info-box next-panel" id="next-panel" aria-labelledby="next-heading" hidden>
-    <h2 id="next-heading">Ising Calibration playground</h2>
+    <h2 id="next-heading">Ask Ising Calibration about your plot</h2>
     <p>You’ve found where gates agree and diagnosed the lab β-sweep. Continue in the
-      <a href="https://build.nvidia.com/nvidia/ising-calibration-1.5-31b/playground" target="_blank" rel="noopener noreferrer">Ising Calibration playground</a>:
-      paste the prompt below (or rewrite it in your own words), optionally attach <code>drag-calibration-plot.png</code>, and
+      <a href="https://github.com/NVIDIA/cuda-q-academic/blob/main/calibration/Calibration_Resources_Guide.ipynb" target="_blank" rel="noopener noreferrer">Calibration Resources Guide</a> notebook:
+      run the upload-and-run cell, upload <code>drag-calibration-plot.png</code>,
+      paste the prompt below (or rewrite it in your own words), and
       <strong>ask about anything you still don’t understand</strong> — or <strong>state what you think is going on and ask the agent to confirm or correct you</strong>.</p>
-    <div class="prompt-box" role="region" aria-label="Suggested playground prompt">
+    <div class="prompt-box" role="region" aria-label="Suggested prompt">
       <div class="prompt-box-header">
         <strong>Suggested prompt</strong>
         <button type="button" class="btn-secondary" id="copy-prompt-btn">Copy prompt</button>
       </div>
       <p id="playground-prompt">I just finished a DRAG pulse calibration intro. Before this step I already knew the π-pulse amplitude from Rabi. In the widget I saw that DRAG adds a Q-channel derivative to the I Gaussian, and I calibrate β by finding where repeated X-gate curves (nrep = 3, 5, 7) agree. I also looked at a simulated Qiskit β-sweep (drag-calibration-plot.png) whose curves share a minimum near β ≈ −1.52, although the source flags the fit quality as poor. Please confirm or correct that understanding. Also explain briefly: how phase error / AC Stark during the pulse differs from leakage to |2⟩, and why the analytical β ≈ −1/(2α) is only a starting point.</p>
     </div>
-    <p>Open the playground, paste the prompt, then add your own follow-up: a confusion (“I don’t get why…”), or a check (“Here’s what I think happens — am I right?”).</p>
+    <p>This step is optional. It needs a free NVIDIA API key and a notebook environment such as Google Colab or Jupyter. In the notebook, run the upload-and-run cell, paste this prompt into the prompt field, upload your plot, and select <strong>Run Ising</strong>. Then add your own follow-up: a confusion (“I don’t get why…”), or a check (“Here’s what I think happens — am I right?”).</p>
     <div class="controls-row">
-      <a class="btn-primary" href="https://build.nvidia.com/nvidia/ising-calibration-1.5-31b/playground" target="_blank" rel="noopener noreferrer">Open Ising Calibration playground</a>
+      <a class="btn-primary" href="https://github.com/NVIDIA/cuda-q-academic/blob/main/calibration/Calibration_Resources_Guide.ipynb" target="_blank" rel="noopener noreferrer">Open the Calibration Resources Guide notebook</a>
     </div>
   </section>
 
@@ -1313,7 +1329,7 @@ a:focus-visible,
       D.state.labUnlocked = true;
       if (D.els.labPanel) D.els.labPanel.hidden = false;
       if (D.els.nextPanel) D.els.nextPanel.hidden = false;
-      announce('Lab diagnose and Ising Calibration playground unlocked.');
+      announce('Lab diagnose and Ising Calibration section unlocked.');
     }
   }
 
@@ -1413,7 +1429,7 @@ a:focus-visible,
     const text = (D.els.playgroundPrompt && D.els.playgroundPrompt.textContent || '').trim();
     if (!text) return;
     function done() {
-      D.announce('Playground prompt copied to clipboard.');
+      D.announce('Prompt copied to clipboard.');
       if (D.els.copyPromptBtn) {
         const prev = D.els.copyPromptBtn.textContent;
         D.els.copyPromptBtn.textContent = 'Copied';
