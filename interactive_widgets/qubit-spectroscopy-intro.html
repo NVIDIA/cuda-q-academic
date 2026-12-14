@@ -1,4 +1,19 @@
 <!DOCTYPE html>
+<!--
+SPDX-License-Identifier: Apache-2.0 AND CC-BY-NC-4.0
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -670,7 +685,7 @@ input[type=range]::-moz-range-thumb {
       <li>Sweep <strong>Drive frequency</strong> across the <em>full</em> range at low power (you are sweeping the qubit drive — resonator readout <span aria-label="omega r">ω<sub>r</sub></span> is already calibrated).</li>
       <li>Press <strong>Raise drive power</strong>, then sweep the same range again. Use the same button to lower or raise the power afterward and compare the traces.</li>
       <li>Watch for a clean peak near <span aria-label="omega zero one">ω<sub>01</sub></span>. On the level diagram, population moves to |1⟩ only while the drive is on resonance — it returns to |0⟩ when the drive moves away or is weak.</li>
-      <li>After the peak appears, diagnose the <strong>Ambiguous lab trace</strong> (not the clean reference). Then use <strong>What’s next</strong> to continue in the Ising Calibration playground.</li>
+      <li>After the peak appears, diagnose the <strong>Ambiguous lab trace</strong> (not the clean reference). Then use <strong>What’s next</strong> to ask Ising Calibration about a spectroscopy plot in the Calibration Resources Guide notebook.</li>
       <li>Use <strong>Reset</strong> (or <span class="kbd">Esc</span>) anytime to start over from low power.</li>
     </ol>
     <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> moves through sliders, buttons, and radios; arrow keys adjust the focused slider or radio group; <span class="kbd">Enter</span>/<span class="kbd">Space</span> activates buttons and radios; <span class="kbd">Esc</span> resets.</p>
@@ -794,19 +809,18 @@ input[type=range]::-moz-range-thumb {
 
   <section class="info-box next-panel" id="next-panel" aria-labelledby="next-heading" hidden>
     <h2 id="next-heading">What’s next</h2>
-    <p>You’ve found a clean peak at the qubit drive frequency. Take the ambiguous lab-trace question further with the
-      <a href="https://build.nvidia.com/nvidia/ising-calibration-1.5-31b/playground" target="_blank" rel="noopener noreferrer">Ising Calibration playground</a>
-      — upload a spectroscopy plot (or describe this experiment) and ask the agent what under-driving looks like and what else can produce a weak, noisy, ambiguous trace.</p>
-    <div class="prompt-box" role="region" aria-label="Suggested playground prompt">
+    <p>You’ve found a clean peak at the qubit drive frequency. Take the ambiguous lab-trace question further by asking Ising Calibration to read a spectroscopy plot. Open the
+      <a href="https://github.com/NVIDIA/cuda-q-academic/blob/main/calibration/Calibration_Resources_Guide.ipynb" target="_blank" rel="noopener noreferrer">Calibration Resources Guide</a> notebook, upload a spectroscopy plot, and ask the agent what under-driving looks like and what else can produce a weak, noisy, ambiguous trace.</p>
+    <div class="prompt-box" role="region" aria-label="Suggested prompt">
       <div class="prompt-box-header">
         <strong>Suggested prompt</strong>
         <button type="button" class="btn-secondary" id="copy-prompt-btn">Copy prompt</button>
       </div>
       <p id="playground-prompt">I just ran a qubit spectroscopy intro: sweep drive frequency at low power (flat spectrum), raise drive power, then re-sweep to find ω₀₁. I also compared a clean Lorentzian lab reference to an ambiguous under-driven / low-signal lab trace. Explain this calibration experiment briefly. If a spectroscopy calibration is under-driven, what should I change next? What other problems besides weak drive power could produce an ambiguous, noisy, no-clear-peak lab trace that looks similar?</p>
     </div>
-    <p>Open the playground, paste the prompt, and optionally attach a spectroscopy plot for a second opinion.</p>
+    <p>This step is optional. It needs a free NVIDIA API key and a notebook environment such as Google Colab or Jupyter. In the notebook, run the upload-and-run cell, paste this prompt into the prompt field, upload your plot, and select <strong>Run Ising</strong>.</p>
     <div class="controls-row">
-      <a class="btn-primary" href="https://build.nvidia.com/nvidia/ising-calibration-1.5-31b/playground" target="_blank" rel="noopener noreferrer">Open Ising Calibration playground</a>
+      <a class="btn-primary" href="https://github.com/NVIDIA/cuda-q-academic/blob/main/calibration/Calibration_Resources_Guide.ipynb" target="_blank" rel="noopener noreferrer">Open the Calibration Resources Guide notebook</a>
     </div>
   </section>
 
@@ -822,7 +836,7 @@ input[type=range]::-moz-range-thumb {
             <h3>Going further:</h3>
             <ul>
                 <li class="lesson-item"><div class="lesson-title"><a href="https://github.com/NVIDIA/cuda-q-academic/blob/main/dynamics101/02_Time_Dependent.ipynb" target="_blank" rel="noopener noreferrer">Time-Dependent Hamiltonians</a><span class="level-badge" aria-label="Lesson level: Intermediate">Intermediate</span></div><p class="lesson-description"><strong>Section 1 - Implementing time dependent terms</strong> introduces control waveforms.</p></li>
-                <li class="lesson-item"><div class="lesson-title"><a href="https://github.com/NVIDIA/cuda-q-academic/blob/main/calibration/ising_calibration_intro.ipynb" target="_blank" rel="noopener noreferrer">NVIDIA Ising Calibration Introductory Demo</a><span class="level-badge" aria-label="Lesson level: Intermediate">Intermediate</span></div><p class="lesson-description"><strong>7. Analyze related plots together</strong> and <strong>8. Reuse the zero-shot workflow</strong> extend calibration-plot interpretation.</p></li>
+                <li class="lesson-item"><div class="lesson-title"><a href="https://github.com/NVIDIA/cuda-q-academic/blob/main/calibration/ising_calibration_intro.ipynb" target="_blank" rel="noopener noreferrer">Ising Calibration: AI-Assisted Superconducting Qubit Bring-Up</a><span class="level-badge" aria-label="Lesson level: Intermediate">Intermediate</span></div><p class="lesson-description"><strong>A.1 Qubit Spectroscopy</strong> simulates the qubit’s readout-contrast dip with CUDA-Q Dynamics, then asks the Ising Calibration agent to read the plot.</p></li>
             </ul>
             <p><strong>Related widgets:</strong> <a href="https://nvidia.github.io/cuda-q-academic/interactive_widgets/rabi-oscillations.html" target="_blank" rel="noopener noreferrer">Amplitude Rabi</a> · <a href="https://nvidia.github.io/cuda-q-academic/interactive_widgets/resonator-spectroscopy.html" target="_blank" rel="noopener noreferrer">Resonator Spectroscopy</a></p>
         </details>
