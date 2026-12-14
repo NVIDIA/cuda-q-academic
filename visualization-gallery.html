@@ -286,7 +286,7 @@
           <span class="coming-soon-badge">More coming soon</span>
       </h2>
       <p class="summary-text" style="margin: -4px 0 16px 0; font-size: 0.9rem;">
-          Interactive tools for building conceptual understanding of calibration experiments, plus guided exercises with the Ising Calibration NIM playground.
+          Interactive tools for building conceptual understanding of calibration experiments, plus a notebook for simulating calibration plots and analyzing them with Ising Calibration.
       </p>
       <div class="pathway-grid" id="calibration-grid"></div>
   </main>
@@ -770,16 +770,16 @@
             source: "https://github.com/NVIDIA/cuda-q-academic/blob/widgets-as-html/interactive_widgets/drag-pulse-calibration.html"
         },
         {
-            title: "Ising Calibration Playground Exercises",
+            title: "Ising Calibration Exercises",
             isCore: false,
             section: "calibration",
-            comingSoon: true,
-            desc: "Guided exercises that pair calibration experiment concepts with NVIDIA's Ising Calibration NIM playground — structured plot analysis practice using the QCalEval sample dataset.",
+            noPreview: true,
+            desc: "Guided exercises that pair calibration experiment concepts with Ising Calibration: simulate each plot with CUDA-Q Dynamics, predict what the agent will say, query it, and verify its answer.",
             notebooks: [
                 { name: "Calibration", link: "https://nvidia.github.io/cuda-q-academic/learningpath.html?track=track-calibration" }
             ],
-            link: "",
-            source: ""
+            link: "https://github.com/NVIDIA/cuda-q-academic/blob/main/calibration/ising_calibration_intro.ipynb",
+            source: "https://github.com/NVIDIA/cuda-q-academic/blob/main/calibration/ising_calibration_intro.ipynb"
         }
     ];
 
@@ -824,9 +824,9 @@
                         <a href="${w.link}" target="_blank" class="btn-nvidia-primary" title="Open in New Tab">
                             <i class="fas fa-external-link-alt"></i> Open
                         </a>
-                        <button class="btn-nvidia-secondary" onclick="openPreview('${w.link}', '${w.title.replace(/'/g, "\\'")}')">
+                        ${w.noPreview ? '' : `<button class="btn-nvidia-secondary" onclick="openPreview('${w.link}', '${w.title.replace(/'/g, "\\'")}')">
                             <i class="fas fa-play-circle"></i> Preview
-                        </button>
+                        </button>`}
                         <a href="${w.source}" target="_blank" class="icon-btn" title="View Source Code">
                             <i class="fab fa-github"></i>
                         </a>
