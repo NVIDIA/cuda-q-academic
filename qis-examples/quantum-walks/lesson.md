@@ -1,3 +1,4 @@
+<!--
 ---
 jupyter:
   jupytext:
@@ -9,6 +10,7 @@ jupyter:
     language: python
     name: python3
 ---
+-->
 
 ```python
 # SPDX-License-Identifier: Apache-2.0 AND CC-BY-NC-4.0
@@ -63,7 +65,11 @@ Measuring the energy of a prepared quantum state can give different results on d
 - [`Walk` and `walk.kernel(power=k)`](https://nvidia.github.io/cudaq-algorithms/guide/qubitization_qsvt.html#the-qubitization-walk) turn the encoding into a walk and build a circuit for $k$ steps.
 - [`walk.moments`](https://nvidia.github.io/cudaq-algorithms/guide/qubitization_qsvt.html#chebyshev-moments) computes the moments you’ll use to recover the mean, variance, and skewness of the prepared state’s energy distribution.
 
-If you’re running this notebook in Google Colab, select a GPU runtime, then uncomment and run the setup cell below to install the required packages and download the lesson files.
+### Optional Google Colab setup
+
+Using local Jupyter or NVIDIA Brev? Skip both cells in this section and continue at **All environments — initialize the exercises**.
+
+**In Colab:** Select a GPU runtime. Uncomment and run the first cell to install packages and download this lesson, then restart the session.
 
 ```python
 ## In a local Jupyter or Brev lesson folder, skip this cell.
@@ -78,20 +84,24 @@ If you’re running this notebook in Google Colab, select a GPU runtime, then un
 #     repo.extractall('/content', [name for name in repo.namelist() if name.startswith(folder)])
 ```
 
-After running the Colab setup, restart the session and continue with the next cell. You can explore the downloaded lesson in Colab’s Files panel.
+**After each Colab restart:** Uncomment and run these two lines to select the downloaded lesson folder. Then continue to the shared initialization cell.
+
+```python
+# import os
+# os.chdir('/content/cuda-q-academic-main/qis-examples/quantum-walks')
+```
+
+### All environments — initialize the exercises
+
+Run the cell below once per kernel session, including after a restart. Run it from the lesson folder to define `run_script`, which the exercise cells use.
 
 ```python
 from pathlib import Path
-import os
 import subprocess
 import sys
 
-# In Colab, run the examples from the downloaded lesson folder.
-colab_lesson = Path('/content/cuda-q-academic-main/qis-examples/quantum-walks')
-if Path.cwd().is_relative_to('/content') and colab_lesson.is_dir():
-    os.chdir(colab_lesson)
 if not Path('scripts').is_dir():
-    raise FileNotFoundError('Run the Colab setup above, or open the notebook in its lesson folder.')
+    raise FileNotFoundError('Start the kernel in the lesson folder containing scripts/.')
 
 def run_script(path):
     """Show the script's output in this cell and raise if the exercise fails."""
@@ -215,12 +225,15 @@ $$
 
 The first matrix column describes the output from $|g_E\rangle$; the second describes the output from $|b_E\rangle$, fixed by the same encoding and its identity $U_H^2=I$. The primes mark the new amplitudes. This is a compact description within our two-state basis, not the full circuit matrix. For now, use it to connect the displayed coordinates to the moving arrow.
 
-> [!TIP]
-> ### Exercise 1 — watch the encoding repeat
->
-> Open the [Qubitization Walk widget](https://nvidia.github.io/cuda-q-academic/interactive_widgets/qubitization-walk.html).
->
-> Pick an eigenstate, choose **Encoding U_H**, and select **Restart**. Click **Apply U_H** several times. Watch the arrow alternate between $(1,0)$ and $(x,s)$, returning to the starting state every second call. Blue shows the zero-label amplitude; purple shows the remainder amplitude. Keep the widget open for the next section.
+<table><tbody><tr><td align="left" bgcolor="#edf7e5" style="background-color: #edf7e5; color: #172016; border-left: 5px solid #589326; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 1 — watch the encoding repeat
+
+Open the [Qubitization Walk widget](https://nvidia.github.io/cuda-q-academic/interactive_widgets/qubitization-walk.html).
+
+Pick an eigenstate, choose **Encoding U_H**, and select **Restart**. Click **Apply U_H** several times. Watch the arrow alternate between $(1,0)$ and $(x,s)$, returning to the starting state every second call. Blue shows the zero-label amplitude; purple shows the remainder amplitude. Keep the widget open for the next section.
+
+</td></tr></tbody></table>
 
 ---
 
@@ -293,41 +306,44 @@ $$
 
 Our walk rotates by an angle $\theta$ with $\cos\theta=-x$, so after $k$ steps its zero-label amplitude is $\cos(k\theta)=T_k(-x)$. Thus the first walk responses are $1$, $-x$, $2x^2-1$, and $-4x^3+3x$: the minus sign in the argument follows CUDA-Q's walk convention.
 
-> [!TIP]
-> ### Exercise 2 — alternate the encoding and the sign flip
->
-> Return to the widget you opened in Exercise 1, choose **Higher energy** and **Walk U_H → R**, and select **Restart**. One walk step applies two operations: $U_H$, then $R$.
->
-> 1. Apply **two walk steps**: $U_H$, $R$, $U_H$, $R$. Where do you end up on the unit circle? Record the final coordinates $(c,d)$.
-> 2. What polynomial in $x$ describes the blue return amplitude after those two walk steps? Which Chebyshev polynomial is it? Compare its highest power of $x$ with the one-step response, $-x$.
-> 3. From a restart, apply **three walk steps** for each eigenstate. What changes between the higher- and lower-energy selections: $E$, $x=E/\alpha$, the polynomial expression, or the final amplitude $c$? Compare the signed amplitude with the zero-label probability shown below it.
->
-> <details class="exercise-answer">
-> <summary>Show Exercise 2 answers and observations</summary>
-> <p>Begin with <strong>Higher energy</strong> and <strong>Walk U_H → R</strong>. The starting coordinates are (c, d) = (1, 0), with fixed coefficients x ≈ 0.709902 and s ≈ 0.704301. Each click applies one operation; two clicks complete one walk step.</p>
-> <p><strong>1. Where do two walk steps end on the unit circle?</strong> For the higher-energy selection, the final coordinates are approximately (0.007922, −0.999969). Four clicks take you through the following coordinates:</p>
-> <table>
-> <thead><tr><th>After applying</th><th>Coordinates (c, d)</th><th>Higher-energy example</th></tr></thead>
-> <tbody>
-> <tr><td>First U<sub>H</sub></td><td>(x, s)</td><td>(0.709902, 0.704301)</td></tr>
-> <tr><td>First R</td><td>(−x, s)</td><td>(−0.709902, 0.704301)</td></tr>
-> <tr><td>Second U<sub>H</sub></td><td>(s<sup>2</sup> − x<sup>2</sup>, −2xs)</td><td>(−0.007922, −0.999969)</td></tr>
-> <tr><td>Second R</td><td>(x<sup>2</sup> − s<sup>2</sup>, −2xs)</td><td>(0.007922, −0.999969)</td></tr>
-> </tbody>
-> </table>
-> <p>You end near the bottom of the circle, slightly to the right of the vertical axis. The vertical coordinate is close to −1 but is not exactly −1. R flips the horizontal coordinate and leaves the vertical coordinate unchanged. The gold arc summarizes the net rotation of a completed walk step.</p>
-> <p><strong>2. What polynomial describes the blue amplitude?</strong> The amplitude is c = x<sup>2</sup> − s<sup>2</sup> = 2x<sup>2</sup> − 1 = T<sub>2</sub>(−x). This also equals T<sub>2</sub>(x), because T<sub>2</sub> is even. Its highest power is x<sup>2</sup> (degree 2), compared with x<sup>1</sup> (degree 1) in the one-step response −x. Higher degree does not necessarily mean a larger amplitude: the value still depends on the selected energy through x = E/α.</p>
-> <p><strong>Keep the two sets of symbols separate.</strong> x and s are fixed coefficients of the encoding for the selected energy. c and d are the current state coordinates. The equation c<sup>2</sup> + d<sup>2</sup> = 1 expresses normalization at every point. After two bare encoding applications, c = x<sup>2</sup> + s<sup>2</sup> = 1 and d = 0. That computes one coordinate for that particular output; it does not replace the normalization equation. After two walk steps, c = x<sup>2</sup> − s<sup>2</sup> and d = −2xs, and their squared values still sum to 1.</p>
-> <p><strong>3. What changes between the two eigenstates?</strong> Three walk steps require six clicks from a restart. Both selections produce the same polynomial: c = T<sub>3</sub>(−x) = −4x<sup>3</sup> + 3x.</p>
-> <table>
-> <thead><tr><th>Eigenstate followed</th><th>Energy E</th><th>x = E/α</th><th>Amplitude c</th><th>Probability c<sup>2</sup></th></tr></thead>
-> <tbody>
-> <tr><td>Higher energy</td><td>1.774755</td><td>0.709902</td><td>0.698655</td><td>0.488119</td></tr>
-> <tr><td>Lower energy</td><td>−0.774755</td><td>−0.309902</td><td>−0.810655</td><td>0.657161</td></tr>
-> </tbody>
-> </table>
-> <p>Selecting a different eigenstate changes which fixed energy E and value x we follow, so the same polynomial evaluates to a different amplitude. The selected energy E labels the same two-dimensional plane throughout the walk; the changing quantities are c and d. The widget is not measuring a new energy. Changing the selection restarts the widget. The polynomial value is a <strong>signed amplitude</strong>; squaring it gives the zero-label probability. The encoding already determines the energy-dependent response without needing E as an input to the circuit.</p>
-> </details>
+<table><tbody><tr><td align="left" bgcolor="#edf7e5" style="background-color: #edf7e5; color: #172016; border-left: 5px solid #589326; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 2 — alternate the encoding and the sign flip
+
+Return to the widget you opened in Exercise 1, choose **Higher energy** and **Walk U_H → R**, and select **Restart**. One walk step applies two operations: $U_H$, then $R$.
+
+1. Apply **two walk steps**: $U_H$, $R$, $U_H$, $R$. Where do you end up on the unit circle? Record the final coordinates $(c,d)$.
+2. What polynomial in $x$ describes the blue return amplitude after those two walk steps? Which Chebyshev polynomial is it? Compare its highest power of $x$ with the one-step response, $-x$.
+3. From a restart, apply **three walk steps** for each eigenstate. What changes between the higher- and lower-energy selections: $E$, $x=E/\alpha$, the polynomial expression, or the final amplitude $c$? Compare the signed amplitude with the zero-label probability shown below it.
+
+<details class="exercise-answer">
+<summary>Show Exercise 2 answers and observations</summary>
+<p>Begin with <strong>Higher energy</strong> and <strong>Walk U_H → R</strong>. The starting coordinates are (c, d) = (1, 0), with fixed coefficients x ≈ 0.709902 and s ≈ 0.704301. Each click applies one operation; two clicks complete one walk step.</p>
+<p><strong>1. Where do two walk steps end on the unit circle?</strong> For the higher-energy selection, the final coordinates are approximately (0.007922, −0.999969). Four clicks take you through the following coordinates:</p>
+<table>
+<thead><tr><th>After applying</th><th>Coordinates (c, d)</th><th>Higher-energy example</th></tr></thead>
+<tbody>
+<tr><td>First U<sub>H</sub></td><td>(x, s)</td><td>(0.709902, 0.704301)</td></tr>
+<tr><td>First R</td><td>(−x, s)</td><td>(−0.709902, 0.704301)</td></tr>
+<tr><td>Second U<sub>H</sub></td><td>(s<sup>2</sup> − x<sup>2</sup>, −2xs)</td><td>(−0.007922, −0.999969)</td></tr>
+<tr><td>Second R</td><td>(x<sup>2</sup> − s<sup>2</sup>, −2xs)</td><td>(0.007922, −0.999969)</td></tr>
+</tbody>
+</table>
+<p>You end near the bottom of the circle, slightly to the right of the vertical axis. The vertical coordinate is close to −1 but is not exactly −1. R flips the horizontal coordinate and leaves the vertical coordinate unchanged. The gold arc summarizes the net rotation of a completed walk step.</p>
+<p><strong>2. What polynomial describes the blue amplitude?</strong> The amplitude is c = x<sup>2</sup> − s<sup>2</sup> = 2x<sup>2</sup> − 1 = T<sub>2</sub>(−x). This also equals T<sub>2</sub>(x), because T<sub>2</sub> is even. Its highest power is x<sup>2</sup> (degree 2), compared with x<sup>1</sup> (degree 1) in the one-step response −x. Higher degree does not necessarily mean a larger amplitude: the value still depends on the selected energy through x = E/α.</p>
+<p><strong>Keep the two sets of symbols separate.</strong> x and s are fixed coefficients of the encoding for the selected energy. c and d are the current state coordinates. The equation c<sup>2</sup> + d<sup>2</sup> = 1 expresses normalization at every point. After two bare encoding applications, c = x<sup>2</sup> + s<sup>2</sup> = 1 and d = 0. That computes one coordinate for that particular output; it does not replace the normalization equation. After two walk steps, c = x<sup>2</sup> − s<sup>2</sup> and d = −2xs, and their squared values still sum to 1.</p>
+<p><strong>3. What changes between the two eigenstates?</strong> Three walk steps require six clicks from a restart. Both selections produce the same polynomial: c = T<sub>3</sub>(−x) = −4x<sup>3</sup> + 3x.</p>
+<table>
+<thead><tr><th>Eigenstate followed</th><th>Energy E</th><th>x = E/α</th><th>Amplitude c</th><th>Probability c<sup>2</sup></th></tr></thead>
+<tbody>
+<tr><td>Higher energy</td><td>1.774755</td><td>0.709902</td><td>0.698655</td><td>0.488119</td></tr>
+<tr><td>Lower energy</td><td>−0.774755</td><td>−0.309902</td><td>−0.810655</td><td>0.657161</td></tr>
+</tbody>
+</table>
+<p>Selecting a different eigenstate changes which fixed energy E and value x we follow, so the same polynomial evaluates to a different amplitude. The selected energy E labels the same two-dimensional plane throughout the walk; the changing quantities are c and d. The widget is not measuring a new energy. Changing the selection restarts the widget. The polynomial value is a <strong>signed amplitude</strong>; squaring it gives the zero-label probability. The encoding already determines the energy-dependent response without needing E as an input to the circuit.</p>
+</details>
+
+</td></tr></tbody></table>
 
 ---
 
@@ -343,25 +359,26 @@ $$
 
 The remainder has nonzero labels. The zero-label part is generally unnormalized: after two steps it contains $(2H^2/\alpha^2-I)|\psi\rangle$, not simply $H^2|\psi\rangle$. No eigenstate preparation is required. We have produced a polynomial state component; extracting measured properties comes later.
 
-> [!TIP]
-> ### Exercise 3 — compare NumPy polynomials with a CUDA-Q walk
->
-> Run the annotated script from this lesson directory:
->
-> ```bash
-> python scripts/01_walk_blocks.py
-> ```
->
-> The script constructs the Hamiltonian from NumPy Pauli matrices, then sets `A = H / encoding.alpha`. The two-step prediction is `2 * (A @ A) - I`, where `@` multiplies matrices. The same script checks one, two, and three steps.
->
-> Independently, `PauliLCU` builds the quantum encoding. `Walk.kernel(power=k, uncompute=True, state_prep=...)` constructs a circuit for the chosen input and number of steps. CUDA-Q implements the same walk using one initial PREPARE, repeated SELECT operations and reflections about the prepared label state, and one final UNPREPARE. With `uncompute=True`, this complete circuit implements the $W^k$ described above. The final UNPREPARE returns to the label basis used in our figures; it does not measure or reset the label. `cudaq.get_state` runs that circuit, and `sim_utils.good_subspace` extracts its zero-label system amplitudes. The outputs for $|0\rangle$ and $|1\rangle$ form the two columns of the selected matrix. In the API terminology, **ancilla** refers to our label register, and **good subspace** refers to its all-zero sector.
->
-> 1. **Check the polynomial.** Compare the printed NumPy and CUDA-Q matrices for two steps. Do all complex entries match? How does this differ from the printed $A^2$ matrix?
-> 2. **Check the convention.** One and three steps produce $T_k(-A)$, with the odd-order minus sign. Why would testing only two steps fail to detect the opposite sign convention? Would comparing only probabilities detect that overall sign?
->
-> API reference: [PauliLCU](https://nvidia.github.io/cudaq-algorithms/api/python_api.html#cudaq_algorithms.pauli_lcu.PauliLCU), [Walk.kernel](https://nvidia.github.io/cudaq-algorithms/api/python_api.html#cudaq_algorithms.qubitization.Walk.kernel), and [walk sign conventions](https://nvidia.github.io/cudaq-algorithms/conventions.html#qubitization-walk).
->
-> Full complex amplitudes are simulator diagnostics, not direct hardware measurements. Keep the extracted columns unnormalized for this comparison.
+<table><tbody><tr><td align="left" bgcolor="#edf7e5" style="background-color: #edf7e5; color: #172016; border-left: 5px solid #589326; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 3 — compare NumPy polynomials with a CUDA-Q walk
+
+Run the annotated script from this lesson directory:
+
+<pre><code>python scripts/01_walk_blocks.py</code></pre>
+
+The script constructs the Hamiltonian from NumPy Pauli matrices, then sets `A = H / encoding.alpha`. The two-step prediction is `2 * (A @ A) - I`, where `@` multiplies matrices. The same script checks one, two, and three steps.
+
+Independently, `PauliLCU` builds the quantum encoding. `Walk.kernel(power=k, uncompute=True, state_prep=...)` constructs a circuit for the chosen input and number of steps. CUDA-Q implements the same walk using one initial PREPARE, repeated SELECT operations and reflections about the prepared label state, and one final UNPREPARE. With `uncompute=True`, this complete circuit implements the $W^k$ described above. The final UNPREPARE returns to the label basis used in our figures; it does not measure or reset the label. `cudaq.get_state` runs that circuit, and `sim_utils.good_subspace` extracts its zero-label system amplitudes. The outputs for $|0\rangle$ and $|1\rangle$ form the two columns of the selected matrix. In the API terminology, **ancilla** refers to our label register, and **good subspace** refers to its all-zero sector.
+
+1. **Check the polynomial.** Compare the printed NumPy and CUDA-Q matrices for two steps. Do all complex entries match? How does this differ from the printed $A^2$ matrix?
+2. **Check the convention.** One and three steps produce $T_k(-A)$, with the odd-order minus sign. Why would testing only two steps fail to detect the opposite sign convention? Would comparing only probabilities detect that overall sign?
+
+API reference: [PauliLCU](https://nvidia.github.io/cudaq-algorithms/api/python_api.html#cudaq_algorithms.pauli_lcu.PauliLCU), [Walk.kernel](https://nvidia.github.io/cudaq-algorithms/api/python_api.html#cudaq_algorithms.qubitization.Walk.kernel), and [walk sign conventions](https://nvidia.github.io/cudaq-algorithms/conventions.html#qubitization-walk).
+
+Full complex amplitudes are simulator diagnostics, not direct hardware measurements. Keep the extracted columns unnormalized for this comparison.
+
+</td></tr></tbody></table>
 
 [Exercise script](scripts/01_walk_blocks.py)
 
@@ -438,20 +455,23 @@ Cubing the deviations preserves their signs and emphasizes distant energies. Pos
 
 The energy spread describes the input state, not measurement error from taking finitely many circuit runs.
 
-> [!TIP]
-> ### Exercise 4 — can moments distinguish these distributions?
->
-> Compare the two three-qubit Hamiltonians supplied in [the exercise script](scripts/02_walk_moments.py). Both use the same input $|+++\rangle=|+\rangle^{\otimes3}$, prepared with one Hadamard per qubit. Both Hamiltonians contain only products of Pauli $Z$, so the eight computational-basis states are energy eigenstates. The input $|+++\rangle$ gives each probability $1/8$.
->
-> ![Energy distributions for the same plus-plus-plus input. Hamiltonian A has energies −2.7, −0.9, −0.5, −0.1, 0.1, 0.5, 0.9, 2.7. Hamiltonian B has energies −1.5, −1.1, −0.9, −0.7, −0.5, −0.1, 2.1, 2.7. Each listed energy has probability one eighth. A is symmetric about zero; B has six negative energies and two more distant positive energies.](images/nvidia-branded/05-energy-distributions.png)
->
-> *These are exact classical reference distributions. Stem positions are energies; heights are probabilities. Both panels use the same axes.*
->
-> Predict the skewness signs, then run `python scripts/02_walk_moments.py`. The script measures moments 0–3, converts them to mean, variance, and skewness, and compares them with the figure's values. It uses exact simulator expectations.
->
-> 1. **Read the shapes, then check.** Predict the sign of each distribution's skewness from the figure. Do the measured mean, variance, and skewness agree with the reference values?
-> 2. **Identify the new information.** Compare $\mu_1$ and $\mu_2$ between A and B, then compare $\mu_3$. What difference between these distributions would we miss if we stopped at the first two moments?
-> 3. **Separate Hamiltonian from input.** Without running another circuit, predict what would happen to the figure if we prepared $|000\rangle$ instead. It has energy $2.7$ for both Hamiltonians. Which energy weights, mean, and variance would change? Would skewness still be defined?
+<table><tbody><tr><td align="left" bgcolor="#edf7e5" style="background-color: #edf7e5; color: #172016; border-left: 5px solid #589326; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 4 — can moments distinguish these distributions?
+
+Compare the two three-qubit Hamiltonians supplied in [the exercise script](scripts/02_walk_moments.py). Both use the same input $|+++\rangle=|+\rangle^{\otimes3}$, prepared with one Hadamard per qubit. Both Hamiltonians contain only products of Pauli $Z$, so the eight computational-basis states are energy eigenstates. The input $|+++\rangle$ gives each probability $1/8$.
+
+![Energy distributions for the same plus-plus-plus input. Hamiltonian A has energies −2.7, −0.9, −0.5, −0.1, 0.1, 0.5, 0.9, 2.7. Hamiltonian B has energies −1.5, −1.1, −0.9, −0.7, −0.5, −0.1, 2.1, 2.7. Each listed energy has probability one eighth. A is symmetric about zero; B has six negative energies and two more distant positive energies.](images/nvidia-branded/05-energy-distributions.png)
+
+*These are exact classical reference distributions. Stem positions are energies; heights are probabilities. Both panels use the same axes.*
+
+Predict the skewness signs, then run `python scripts/02_walk_moments.py`. The script measures moments 0–3, converts them to mean, variance, and skewness, and compares them with the figure's values. It uses exact simulator expectations.
+
+1. **Read the shapes, then check.** Predict the sign of each distribution's skewness from the figure. Do the measured mean, variance, and skewness agree with the reference values?
+2. **Identify the new information.** Compare $\mu_1$ and $\mu_2$ between A and B, then compare $\mu_3$. What difference between these distributions would we miss if we stopped at the first two moments?
+3. **Separate Hamiltonian from input.** Without running another circuit, predict what would happen to the figure if we prepared $|000\rangle$ instead. It has energy $2.7$ for both Hamiltonians. Which energy weights, mean, and variance would change? Would skewness still be defined?
+
+</td></tr></tbody></table>
 
 [Exercise script](scripts/02_walk_moments.py)
 
@@ -470,20 +490,22 @@ run_script("scripts/02_walk_moments.py")
 
 This leads to **quantum singular value transformation (QSVT)** and the choice of polynomial applied to an encoded Hamiltonian.
 
-> [!TIP]
-> ### Open-ended AI coding project — estimate a ground energy from quantum-walk moments
->
->
-> <p><strong>Challenge.</strong> Study Kirby, Motta, and Mezzacapo’s <a href="https://arxiv.org/abs/2208.00567"><em>Exact and efficient Lanczos method on a quantum computer</em></a>. Use CUDA-Q to reproduce a clearly identified energy-estimation result or convergence trend from the paper: obtain Chebyshev moments with quantum walks, then use them in a small classical eigenvalue calculation.</p>
->
-> <ul>
-> <li><strong>Study and scope.</strong> Explain how the method turns moments into an energy estimate. Choose a tractable result to reproduce and identify its Hamiltonian, input state, and numerical settings. If you reduce the system size, distinguish the adapted calculation from the published result.</li>
-> <li><strong>Plan verification before implementation.</strong> State what agreement with the paper would look like, which quantities you will compare, and your tolerances and failure conditions. Include independent small-system checks of the moments and energy estimates. Match or explicitly account for differences in normalization, input preparation, and measurement noise.</li>
-> <li><strong>Reproduce, then explore.</strong> Run the comparison and explain any discrepancies. After verifying the baseline, try another system of your choosing or investigate how input overlap or the number of moments affects accuracy. Keep the extension separate from the reproduction.</li>
-> <li><strong>Use AI critically.</strong> Use a coding agent to help implement or test your moment-based energy estimate. Verify its claims and retain a short log of material prompts, tools, proposed changes, and the checks used to accept or reject them.</li>
-> </ul>
->
-> <p><strong>Deliverables.</strong> Submit your verification plan, reproducible code and run settings, a comparison plot or table, and a short account of the results, limitations, and AI contributions. A well-supported discrepancy or lack of improvement is a valid finding.</p>
+<table><tbody><tr><td align="left" bgcolor="#f4edf9" style="background-color: #f4edf9; color: #172016; border-left: 5px solid #8451a6; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟪 </span>Open-ended AI coding project — estimate a ground energy from quantum-walk moments
+
+<p><strong>Challenge.</strong> Study Kirby, Motta, and Mezzacapo’s <a href="https://arxiv.org/abs/2208.00567"><em>Exact and efficient Lanczos method on a quantum computer</em></a>. Use CUDA-Q to reproduce a clearly identified energy-estimation result or convergence trend from the paper: obtain Chebyshev moments with quantum walks, then use them in a small classical eigenvalue calculation.</p>
+
+<ul>
+<li><strong>Study and scope.</strong> Explain how the method turns moments into an energy estimate. Choose a tractable result to reproduce and identify its Hamiltonian, input state, and numerical settings. If you reduce the system size, distinguish the adapted calculation from the published result.</li>
+<li><strong>Plan verification before implementation.</strong> State what agreement with the paper would look like, which quantities you will compare, and your tolerances and failure conditions. Include independent small-system checks of the moments and energy estimates. Match or explicitly account for differences in normalization, input preparation, and measurement noise.</li>
+<li><strong>Reproduce, then explore.</strong> Run the comparison and explain any discrepancies. After verifying the baseline, try another system of your choosing or investigate how input overlap or the number of moments affects accuracy. Keep the extension separate from the reproduction.</li>
+<li><strong>Use AI critically.</strong> Use a coding agent to help implement or test your moment-based energy estimate. Verify its claims and retain a short log of material prompts, tools, proposed changes, and the checks used to accept or reject them.</li>
+</ul>
+
+<p><strong>Deliverables.</strong> Submit your verification plan, reproducible code and run settings, a comparison plot or table, and a short account of the results, limitations, and AI contributions. A well-supported discrepancy or lack of improvement is a valid finding.</p>
+
+</td></tr></tbody></table>
 
 ---
 

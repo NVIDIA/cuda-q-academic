@@ -47,20 +47,31 @@ path relative to the repository root. Point `link` at the Markdown lesson.
 The notebook builder discovers every `local_markdown` entry.
 
 Use a Jupytext Markdown lesson such as [LCU](qis-examples/lcu-block-encoding/lesson.md)
-as the template. Keep its Python kernel header, SPDX cell, Academic intro fields,
+as the template. Keep the Jupytext kernel header inside an HTML comment so Markdown previews open without a metadata table. Preserve the SPDX cell, Academic intro fields,
 commented Colab setup, and `run_script` helper. Update the Colab folder and packages
 for the lesson. List one glossary concept per bullet under **Key Terminology**.
-Put the learner’s Colab setup instruction immediately before the commented cell.
+Keep both commented cells under **Optional Google Colab setup**. The first installs packages
+and downloads files. The second selects the downloaded lesson folder after a
+restart. Local Jupyter and Brev users skip both. Under **All environments**, define
+`run_script` from the current lesson folder.
 Ordinary Markdown contains the prose, equations, and local figures.
-Use a green GitHub alert for each exercise and for the **Open-ended AI coding project**.
+Use a bordered table with a green highlight for exercises. For the open-ended AI
+project, use the purple heading marker 🟪, background `#f4edf9`, and border
+`#8451a6`. The marker and table boundary also distinguish the sections in
+previews that strip inline styles. Leave a blank line around the Markdown inside
+the cell. For shell examples inside boxes use `<pre><code>…</code></pre>` so
+Jupytext keeps the entire exercise together.
 
 ````markdown
-> [!TIP]
-> ### Exercise 1 — predict the reference energy
->
-> ![Reference state circuit](images/reference.svg)
->
-> Predict the energy and compare it with the script output.
+<table><tbody><tr><td align="left" bgcolor="#edf7e5" style="background-color: #edf7e5; color: #172016; border-left: 5px solid #589326; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 1 — predict the reference energy
+
+![Reference state circuit](images/reference.svg)
+
+Predict the energy and compare it with the script output.
+
+</td></tr></tbody></table>
 
 [Exercise script](scripts/reference_energy.py)
 
@@ -78,20 +89,20 @@ run_script("scripts/reference_energy.py")
 - **Exercise code.** Edit the file in `scripts/`. A code-only change is sufficient
   to trigger a fresh build on push. To add or rename an exercise script, use the
   exact label `[Exercise script](scripts/filename.py)` on its own line outside
-  the alert, followed by the fenced Python cell shown above. Both paths are
+  the box, followed by the fenced Python cell shown above. Both paths are
   relative to the lesson folder. CI discovers scripts from these links. A numeric
   filename prefix is optional. Helpers imported by an exercise are tested through
   that exercise.
-- **Submitting and reviewing.** Commit the edited sources. Leave generated
-  notebooks in the Git-ignored `lesson-artifacts/` directory. Push your branch
-  and open the pipeline for that commit to review its generated notebook.
+- **Submitting and reviewing.** Edit the Markdown and scripts, then use the local
+  build commands below to refresh the clean notebook in the lesson folder. Include
+  it in your branch for review. CI independently regenerates and tests the notebook.
 
 ### Opening the generated notebooks
 
-The Chemistry module README’s **Jupyter notebook** link opens an HTML preview with the
-executed cell outputs. Its **Download .ipynb** link retrieves the clean
-notebook for Jupyter or Colab. Previewing HTML artifacts in a private GitLab
-project requires GitLab Pages and Pages access control on the instance.
+Open `lesson.ipynb` next to `lesson.md` in a lesson folder on GitHub or GitLab.
+The QIS Examples and Chemistry module READMEs link to both editions.
+The clean notebook, its scripts and its figures travel together with the repository.
+The private CI artifacts also include an executed copy and an HTML preview.
 
 In GitLab, open **Build → Pipelines**, select the pipeline for your commit,
 and open **test:notebooks:markdown → Job artifacts → Download**. Extract the
@@ -103,7 +114,7 @@ In Colab, open the clean notebook, select a GPU runtime, and uncomment and run
 the setup cell. Like the Academic notebook template, it installs the packages
 and downloads the public CUDA-Q Academic repository archive automatically. It
 extracts this lesson’s scripts, figures, and supporting files. Restart the
-session, then continue with the next cell. For a feature-branch lesson whose
+session, then uncomment and run the folder-selection cell before the shared initialization cell. For a feature-branch lesson whose
 files have yet to reach public `main`, use the extracted CI artifact in Jupyter
 to test that branch’s exact scripts.
 
@@ -117,13 +128,19 @@ downloads that artifact, executes each notebook in its own folder and fresh
 kernel, and saves the outputs. A second job, `test:scripts:markdown`, independently
 runs each linked exercise from the same build. Both checks must pass.
 
-To test a branch manually, use **Build → Pipelines → New pipeline** and select
-the branch. The Markdown jobs require no pipeline variables. To enable the same
-process on `main`, merge the tested CI configuration, converter, tests, catalog
-and lesson sources through the repository's normal merge process. The project
-needs a runner able to run the existing GPU notebook test environment. Verify
-all three Markdown jobs on the resulting main-branch pipeline. A persistent public
-**Open in Colab** link requires separately hosting the generated notebook.
+On a push or manual pipeline for `main`, `publish:notebooks:markdown` takes
+the clean notebooks from the build artifact after the test stage passes. It
+places each one beside its catalogued Markdown source and commits any changes
+to `main`. Publication uses a normal fast-forward push, skips superseded
+pipelines, and makes no commit when the notebooks already match. The public
+GitHub repository receives these files through the project's GitLab-to-GitHub
+main-branch mirror.
+
+For automatic updates, enable **Settings → CI/CD → Job token permissions →
+Allow Git push requests to the repository** on the source GitLab project. The
+pipeline initiator needs push access to protected `main`. Check the project's
+push mirror status after publication. A manual pipeline on `main` can retry a
+failed publication. See [GitLab job-token push permissions](https://docs.gitlab.com/ci/jobs/ci_job_token/#allow-git-push-requests-to-your-project-repository).
 
 To reproduce the jobs locally, use Python 3.11 or later for the tests and a
 Jupyter kernel with CUDA-Q, CUDA-Q Algorithms, NumPy and PySCF for execution.
@@ -135,6 +152,7 @@ python -m unittest discover -s utilities/tests -p 'test_lesson_to_notebook.py'
 python utilities/lesson_to_notebook.py
 python utilities/lesson_to_notebook.py --test-scripts
 python utilities/lesson_to_notebook.py --execute-built
+python ci/place_lesson_notebooks.py
 ```
 
 For an optional local check of one lesson, pass its `lesson.md` path to all three

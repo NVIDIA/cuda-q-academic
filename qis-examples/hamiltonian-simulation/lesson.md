@@ -1,3 +1,4 @@
+<!--
 ---
 jupyter:
   jupytext:
@@ -9,6 +10,7 @@ jupyter:
     language: python
     name: python3
 ---
+-->
 
 ```python
 # SPDX-License-Identifier: Apache-2.0 AND CC-BY-NC-4.0
@@ -69,7 +71,11 @@ First, you’ll use CUDA-Q Dynamics to solve the Schrödinger equation numerical
 
 **GPU Required:** The reference simulations use the CUDA-Q Dynamics target.
 
-If you’re running this notebook in Google Colab, select a GPU runtime, then uncomment and run the setup cell below to install the required packages and download the lesson files.
+### Optional Google Colab setup
+
+Using local Jupyter or NVIDIA Brev? Skip both cells in this section and continue at **All environments — initialize the exercises**.
+
+**In Colab:** Select a GPU runtime. Uncomment and run the first cell to install packages and download this lesson, then restart the session.
 
 ```python
 ## In a local Jupyter or Brev lesson folder, skip this cell.
@@ -84,20 +90,24 @@ If you’re running this notebook in Google Colab, select a GPU runtime, then un
 #     repo.extractall('/content', [name for name in repo.namelist() if name.startswith(folder)])
 ```
 
-After running the Colab setup, restart the session and continue with the next cell. You can explore the downloaded lesson in Colab’s Files panel.
+**After each Colab restart:** Uncomment and run these two lines to select the downloaded lesson folder. Then continue to the shared initialization cell.
+
+```python
+# import os
+# os.chdir('/content/cuda-q-academic-main/qis-examples/hamiltonian-simulation')
+```
+
+### All environments — initialize the exercises
+
+Run the cell below once per kernel session, including after a restart. Run it from the lesson folder to define `run_script`, which the exercise cells use.
 
 ```python
 from pathlib import Path
-import os
 import subprocess
 import sys
 
-# In Colab, run the examples from the downloaded lesson folder.
-colab_lesson = Path('/content/cuda-q-academic-main/qis-examples/hamiltonian-simulation')
-if Path.cwd().is_relative_to('/content') and colab_lesson.is_dir():
-    os.chdir(colab_lesson)
 if not Path('scripts').is_dir():
-    raise FileNotFoundError('Run the Colab setup above, or open the notebook in its lesson folder.')
+    raise FileNotFoundError('Start the kernel in the lesson folder containing scripts/.')
 
 def run_script(path):
     """Show the script's output in this cell and raise if the exercise fails."""
@@ -252,20 +262,23 @@ when an applied pulse, drive, or changing field changes the system. Their
 evolution generally requires time ordering rather than the simple exponential
 $e^{-iHt}$. Here we deliberately hold $H$ fixed after preparation.
 
-> [!TIP]
-> ### Exercise 1 — simulate the shared model classically
->
-> <p>Answers to these questions are printed in the script’s output.</p>
->
-> <p>From <code>scripts/</code>, run <code>python 01_dynamics_observables.py</code> with the defaults first. Then change one marked control at a time and compare with that baseline:</p>
->
-> <ol>
-> <li>Set <code>COUPLING = 0.60</code>. How do the excitation-transfer rate and peak population change? Restore <code>COUPLING = 1.2</code>.</li>
-> <li>Set <code>DETUNING = 0.00</code>. Does removing the energy imbalance make transfer more complete? Restore <code>DETUNING = 0.8</code>.</li>
-> <li>Set <code>PREPARED_INPUT = "10"</code>, placing the initial excitation on qubit 1. Does the new <code>P(q1 = 1)</code> trace equal one minus the original trace?</li>
-> </ol>
->
-> <p>Restore all defaults, including <code>PREPARED_INPUT = "01"</code>, before the later Trotter comparison.</p>
+<table><tbody><tr><td align="left" bgcolor="#edf7e5" style="background-color: #edf7e5; color: #172016; border-left: 5px solid #589326; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 1 — simulate the shared model classically
+
+<p>Answers to these questions are printed in the script’s output.</p>
+
+<p>From <code>scripts/</code>, run <code>python 01_dynamics_observables.py</code> with the defaults first. Then change one marked control at a time and compare with that baseline:</p>
+
+<ol>
+<li>Set <code>COUPLING = 0.60</code>. How do the excitation-transfer rate and peak population change? Restore <code>COUPLING = 1.2</code>.</li>
+<li>Set <code>DETUNING = 0.00</code>. Does removing the energy imbalance make transfer more complete? Restore <code>DETUNING = 0.8</code>.</li>
+<li>Set <code>PREPARED_INPUT = "10"</code>, placing the initial excitation on qubit 1. Does the new <code>P(q1 = 1)</code> trace equal one minus the original trace?</li>
+</ol>
+
+<p>Restore all defaults, including <code>PREPARED_INPUT = "01"</code>, before the later Trotter comparison.</p>
+
+</td></tr></tbody></table>
 
 [Exercise script](scripts/01_dynamics_observables.py)
 
@@ -403,32 +416,35 @@ the separate input-preparation gate. The finite Taylor sum used in the
 exercise is a numerical approximation to the left-side matrix; the circuit is
 exact for this one Pauli word.*
 
-> [!TIP]
-> ### Exercise 2 — build a one-word evolution
->
-> <p>Answers to these questions are printed in the script’s output.</p>
->
-> <p>From <code>scripts/</code>, run <code>python 02_matrix_exponential.py</code>.
-> It holds the three-qubit
-> Hamiltonian <code>H = ALPHA * X0 X1 Z2</code>, the input <code>|001&gt;</code>,
-> and the total time fixed. It then makes two calculations:</p>
->
-> <ol>
-> <li><strong>NumPy Taylor series.</strong> Build the full 8 by 8 matrix and
-> evaluate <code>U_Taylor = I + M + M²/2! + ...</code>, with
-> <code>M = -i H t</code>. Apply that finite Taylor approximation to the input
-> statevector. At a finite truncation, it need not preserve the state's norm.</li>
-> <li><strong>CUDA-Q circuit.</strong> Call
-> <code>exp_pauli(-ALPHA * TOTAL_TIME, qubits, cudaq.pauli_word("XXZ"))</code>.
-> CUDA-Q compiles the exact basis-change, parity, rotation, and uncomputation
-> gates for the same one Pauli word.</li>
-> </ol>
->
-> <p>The script prints both output statevectors, the Taylor state's norm, the
-> fidelity after normalizing the Taylor state, and their phase-aligned difference.
-> That difference removes an unobservable global phase before comparing the two
-> normalized states. First change <code>TAYLOR_TERMS</code> to a small value, then
-> increase it until the norm approaches one and the two methods agree closely.</p>
+<table><tbody><tr><td align="left" bgcolor="#edf7e5" style="background-color: #edf7e5; color: #172016; border-left: 5px solid #589326; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 2 — build a one-word evolution
+
+<p>Answers to these questions are printed in the script’s output.</p>
+
+<p>From <code>scripts/</code>, run <code>python 02_matrix_exponential.py</code>.
+It holds the three-qubit
+Hamiltonian <code>H = ALPHA * X0 X1 Z2</code>, the input <code>|001&gt;</code>,
+and the total time fixed. It then makes two calculations:</p>
+
+<ol>
+<li><strong>NumPy Taylor series.</strong> Build the full 8 by 8 matrix and
+evaluate <code>U_Taylor = I + M + M²/2! + ...</code>, with
+<code>M = -i H t</code>. Apply that finite Taylor approximation to the input
+statevector. At a finite truncation, it need not preserve the state's norm.</li>
+<li><strong>CUDA-Q circuit.</strong> Call
+<code>exp_pauli(-ALPHA * TOTAL_TIME, qubits, cudaq.pauli_word("XXZ"))</code>.
+CUDA-Q compiles the exact basis-change, parity, rotation, and uncomputation
+gates for the same one Pauli word.</li>
+</ol>
+
+<p>The script prints both output statevectors, the Taylor state's norm, the
+fidelity after normalizing the Taylor state, and their phase-aligned difference.
+That difference removes an unobservable global phase before comparing the two
+normalized states. First change <code>TAYLOR_TERMS</code> to a small value, then
+increase it until the norm approaches one and the two methods agree closely.</p>
+
+</td></tr></tbody></table>
 
 [Exercise script](scripts/02_matrix_exponential.py)
 
@@ -465,24 +481,27 @@ $e^{-i(A+B)t}$. The discrepancy is an evolution error, not merely a different
 circuit arrangement. We therefore need a systematic approximation method that
 controls this error while keeping the circuit practical.
 
-> [!TIP]
-> ### Exercise 3 — test when a term split is exact
->
-> <p>Answers to these questions are printed in the script’s output.</p>
->
-> <p>From <code>scripts/</code>, run <code>python 03_commutation_check.py</code>.
-> It prepares <code>|000⟩</code>
-> and uses one final time for two three-qubit cases. Both share
-> <code>A = α Z₀</code>. The second term is <code>B = β X₀ X₁</code> in the
-> noncommuting case and <code>B = β X₁ X₂</code> in the commuting case.</p>
->
-> <p>For each case, the CUDA-Q circuit applies the two exact one-word operations
-> once: <code>exp(-i B t) exp(-i A t)</code>, so <code>A</code> acts first. A
-> separate CUDA-Q Dynamics calculation evolves the complete
-> <code>H = A + B</code> to that same final time. Treat its final state as the
-> full-Hamiltonian reference.</p>
->
-> <p>Compare the final-state fidelities for the commuting and noncommuting cases.</p>
+<table><tbody><tr><td align="left" bgcolor="#edf7e5" style="background-color: #edf7e5; color: #172016; border-left: 5px solid #589326; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 3 — test when a term split is exact
+
+<p>Answers to these questions are printed in the script’s output.</p>
+
+<p>From <code>scripts/</code>, run <code>python 03_commutation_check.py</code>.
+It prepares <code>|000⟩</code>
+and uses one final time for two three-qubit cases. Both share
+<code>A = α Z₀</code>. The second term is <code>B = β X₀ X₁</code> in the
+noncommuting case and <code>B = β X₁ X₂</code> in the commuting case.</p>
+
+<p>For each case, the CUDA-Q circuit applies the two exact one-word operations
+once: <code>exp(-i B t) exp(-i A t)</code>, so <code>A</code> acts first. A
+separate CUDA-Q Dynamics calculation evolves the complete
+<code>H = A + B</code> to that same final time. Treat its final state as the
+full-Hamiltonian reference.</p>
+
+<p>Compare the final-state fidelities for the commuting and noncommuting cases.</p>
+
+</td></tr></tbody></table>
 
 [Exercise script](scripts/03_commutation_check.py)
 
@@ -622,21 +641,24 @@ as well as the maximum population error on the displayed grid and the full
 `resources(...)` report for each value of $r$. These resources are logical
 comparison proxies, not device-runtime estimates.
 
-> [!TIP]
-> ### Exercise 4 — measure final-state error as the number of time slices changes
->
-> <p>Answers to these questions are printed in the script’s output.</p>
->
-> <p>From <code>scripts/</code>, run <code>python 04_trotter_mechanics.py</code>.
-> It holds the original problem
-> fixed, runs CUDA-Q Dynamics as the reference, and compares first-order
-> product-formula trajectories with <code>r = 1, 2, 4, 8</code>. Open both
-> files it creates: <code>trotter_evolution.svg</code> shows the full observable
-> evolution, while <code>trotter_time_slice_error.svg</code> shows final fidelity and
-> final observable error versus the number of time slices. The terminal also reports the maximum
-> observable error on the displayed grid and labelled logical resource estimates.
-> <strong>Question:</strong> What do you gain, and what do you spend, when
-> <code>r</code> increases?</p>
+<table><tbody><tr><td align="left" bgcolor="#edf7e5" style="background-color: #edf7e5; color: #172016; border-left: 5px solid #589326; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 4 — measure final-state error as the number of time slices changes
+
+<p>Answers to these questions are printed in the script’s output.</p>
+
+<p>From <code>scripts/</code>, run <code>python 04_trotter_mechanics.py</code>.
+It holds the original problem
+fixed, runs CUDA-Q Dynamics as the reference, and compares first-order
+product-formula trajectories with <code>r = 1, 2, 4, 8</code>. Open both
+files it creates: <code>trotter_evolution.svg</code> shows the full observable
+evolution, while <code>trotter_time_slice_error.svg</code> shows final fidelity and
+final observable error versus the number of time slices. The terminal also reports the maximum
+observable error on the displayed grid and labelled logical resource estimates.
+<strong>Question:</strong> What do you gain, and what do you spend, when
+<code>r</code> increases?</p>
+
+</td></tr></tbody></table>
 
 [Exercise script](scripts/04_trotter_mechanics.py)
 
@@ -686,32 +708,35 @@ count, and obtain matched resource estimates. The `order` argument selects
 only these built-in formulas; write an explicit `exp_pauli` sequence for a
 custom formula.
 
-> [!TIP]
-> ### Exercise 5 — compare a higher-order formula
->
-> <p>Answers to these questions are printed in the script’s output.</p>
->
-> <p>From <code>scripts/</code>, run
-> <code>python 05_advanced_product_formulas.py</code>. To make an equal-resource
-> comparison visible, it uses a separate small two-qubit transverse-field Ising
-> benchmark:</p>
->
-> $$
-> H=Z_0Z_1+X_0+X_1,
-> \qquad |\psi(0)\rangle=|++\rangle,
-> $$
->
-> <p>It reports the correlation ⟨Z<sub>0</sub>Z<sub>1</sub>⟩. For every time-slice count,
-> the solid first-order and dotted symmetric-second-order CUDA-Q Algorithms
-> trajectories use the same Hamiltonian, input, reporting grid, and CUDA-Q
-> Dynamics reference. The terminal table reports final fidelity, final
-> correlation error, raw Pauli rotations, and estimated CX count.
-> <strong>Question:</strong> Compare equal-resource pairs: symmetric second
-> order at <code>r</code> with first order at <code>2r</code>. Identify two
-> equal-resource pairs (four rows) where second order has higher final fidelity
-> and smaller correlation error without using more reported resources. Keep the
-> conclusion scoped to this Ising benchmark rather than generalizing it to the
-> exchange model.</p>
+<table><tbody><tr><td align="left" bgcolor="#edf7e5" style="background-color: #edf7e5; color: #172016; border-left: 5px solid #589326; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 5 — compare a higher-order formula
+
+<p>Answers to these questions are printed in the script’s output.</p>
+
+<p>From <code>scripts/</code>, run
+<code>python 05_advanced_product_formulas.py</code>. To make an equal-resource
+comparison visible, it uses a separate small two-qubit transverse-field Ising
+benchmark:</p>
+
+$$
+H=Z_0Z_1+X_0+X_1,
+\qquad |\psi(0)\rangle=|++\rangle,
+$$
+
+<p>It reports the correlation ⟨Z<sub>0</sub>Z<sub>1</sub>⟩. For every time-slice count,
+the solid first-order and dotted symmetric-second-order CUDA-Q Algorithms
+trajectories use the same Hamiltonian, input, reporting grid, and CUDA-Q
+Dynamics reference. The terminal table reports final fidelity, final
+correlation error, raw Pauli rotations, and estimated CX count.
+<strong>Question:</strong> Compare equal-resource pairs: symmetric second
+order at <code>r</code> with first order at <code>2r</code>. Identify two
+equal-resource pairs (four rows) where second order has higher final fidelity
+and smaller correlation error without using more reported resources. Keep the
+conclusion scoped to this Ising benchmark rather than generalizing it to the
+exchange model.</p>
+
+</td></tr></tbody></table>
 
 [Exercise script](scripts/05_advanced_product_formulas.py)
 
@@ -751,49 +776,51 @@ different composition or explicit `exp_pauli` sequence in its place.
 - Higher-order formulas, time-slice count, and the exact circuit sequence create an
   accuracy–resource trade-off. There is no universal best setting.
 
-> [!TIP]
-> ### Open-ended AI coding project — reproduce and improve a published Trotter simulation
->
->
-> <p><strong>Challenge.</strong> Select a research paper that uses a Trotter or
-> Suzuki–Trotter product formula to simulate a Hamiltonian. Implement a
-> tractable, clearly scoped instance in CUDA-Q Academic, reproduce one published
-> observable, trend, or benchmark, then search for a lower-error approximation
-> under a declared resource cap.</p>
->
-> <h4>Part 1 — literature reproduction</h4>
-> <ul>
-> <li><strong>Scope the source:</strong> cite the paper, state the Hamiltonian, input, observable, and time range, and identify exactly what published result you will reproduce. If you reduce the system size, explain what remains faithful and what no longer does.</li>
-> <li><strong>Build the benchmark:</strong> use CUDA-Q Dynamics or another independently converged numerical reference. Reproduce at least one qualitative feature and one quantitative value or trend from the source.</li>
-> </ul>
->
-> <h4>Part 2 — resource-capped agentic search</h4>
-> <ul>
-> <li><strong>Pre-register the task:</strong> freeze the Hamiltonian, input, reporting times, reference, error metric, and a cap such as raw Pauli rotations or estimated CX count.</li>
-> <li><strong>Define the objective:</strong> minimize the declared error subject to that cap. Keep a held-out set of times for the final comparison.</li>
-> <li><strong>Build the circuit test suite first:</strong> before searching, write reproducible tests that confirm a candidate uses the declared Hamiltonian, input, time, formula, and resource cap. Check simple limits that should be exact (for example, one term or commuting terms), state normalization and any stated conserved quantity, and agreement with the frozen reference on the validation grid. Include one intentionally incorrect angle, term order, or time-slice count that the tests reject.</li>
-> <li><strong>Run the search with a coding agent:</strong> ask the agent to propose candidates—built-in orders, time-slice counts, permitted term arrangements, or a documented custom formula—but an experiment runner must evaluate every candidate and log its circuit description, resource API output, metrics, and keep/reject decision. The agent may not change the physics, reference, metric, or budget to obtain a better score.</li>
-> </ul>
->
-> <h4>Formula baseline</h4>
-> <p>Begin with the frozen
-> <a href="project/second_order_baseline.py"><code>second_order_baseline.py</code></a>.
-> It is the standalone symmetric-second-order branch taken from the
-> <a href="https://github.com/NVIDIA/cudaq-algorithms/blob/a55da5c191f7b9dcd1e1aa23c5a62e4201c795c8/python/cudaq_algorithms/trotter.py#L114-L119">CUDA-Q Algorithms source</a>
-> under its Apache-2.0 license. Copy it before experimenting: retain the original
-> as the named baseline, then document every term sequence or composition changed
-> in a candidate. The baseline operates on a live register, so a team can add
-> its own state preparation, custom composition, and measurement around it.</p>
->
-> <h4>Deliverables</h4>
-> <ul>
-> <li><strong>Repository:</strong> one command for the reproduction, one for the capped search, the cited source, the unmodified second-order baseline plus named candidate copies, and a complete trial log.</li>
-> <li><strong>Report:</strong> source-to-model mapping, reproduction evidence, search objective and cap, circuit-test results, accuracy–resource frontier, best validation result, one rejected candidate, and limitations.</li>
-> <li><strong>Presentation:</strong> show the reproduced result, the best admissible candidate, and what the team independently verified from the agentic search.</li>
-> </ul>
->
-> <p>A successful project may conclude that no searched variant beats the
-> baseline under the cap. That negative result is valid evidence.</p>
+<table><tbody><tr><td align="left" bgcolor="#f4edf9" style="background-color: #f4edf9; color: #172016; border-left: 5px solid #8451a6; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟪 </span>Open-ended AI coding project — reproduce and improve a published Trotter simulation
+
+<p><strong>Challenge.</strong> Select a research paper that uses a Trotter or
+Suzuki–Trotter product formula to simulate a Hamiltonian. Implement a
+tractable, clearly scoped instance in CUDA-Q Academic, reproduce one published
+observable, trend, or benchmark, then search for a lower-error approximation
+under a declared resource cap.</p>
+
+<h4>Part 1 — literature reproduction</h4>
+<ul>
+<li><strong>Scope the source:</strong> cite the paper, state the Hamiltonian, input, observable, and time range, and identify exactly what published result you will reproduce. If you reduce the system size, explain what remains faithful and what no longer does.</li>
+<li><strong>Build the benchmark:</strong> use CUDA-Q Dynamics or another independently converged numerical reference. Reproduce at least one qualitative feature and one quantitative value or trend from the source.</li>
+</ul>
+
+<h4>Part 2 — resource-capped agentic search</h4>
+<ul>
+<li><strong>Pre-register the task:</strong> freeze the Hamiltonian, input, reporting times, reference, error metric, and a cap such as raw Pauli rotations or estimated CX count.</li>
+<li><strong>Define the objective:</strong> minimize the declared error subject to that cap. Keep a held-out set of times for the final comparison.</li>
+<li><strong>Build the circuit test suite first:</strong> before searching, write reproducible tests that confirm a candidate uses the declared Hamiltonian, input, time, formula, and resource cap. Check simple limits that should be exact (for example, one term or commuting terms), state normalization and any stated conserved quantity, and agreement with the frozen reference on the validation grid. Include one intentionally incorrect angle, term order, or time-slice count that the tests reject.</li>
+<li><strong>Run the search with a coding agent:</strong> ask the agent to propose candidates—built-in orders, time-slice counts, permitted term arrangements, or a documented custom formula—but an experiment runner must evaluate every candidate and log its circuit description, resource API output, metrics, and keep/reject decision. The agent may not change the physics, reference, metric, or budget to obtain a better score.</li>
+</ul>
+
+<h4>Formula baseline</h4>
+<p>Begin with the frozen
+<a href="project/second_order_baseline.py"><code>second_order_baseline.py</code></a>.
+It is the standalone symmetric-second-order branch taken from the
+<a href="https://github.com/NVIDIA/cudaq-algorithms/blob/a55da5c191f7b9dcd1e1aa23c5a62e4201c795c8/python/cudaq_algorithms/trotter.py#L114-L119">CUDA-Q Algorithms source</a>
+under its Apache-2.0 license. Copy it before experimenting: retain the original
+as the named baseline, then document every term sequence or composition changed
+in a candidate. The baseline operates on a live register, so a team can add
+its own state preparation, custom composition, and measurement around it.</p>
+
+<h4>Deliverables</h4>
+<ul>
+<li><strong>Repository:</strong> one command for the reproduction, one for the capped search, the cited source, the unmodified second-order baseline plus named candidate copies, and a complete trial log.</li>
+<li><strong>Report:</strong> source-to-model mapping, reproduction evidence, search objective and cap, circuit-test results, accuracy–resource frontier, best validation result, one rejected candidate, and limitations.</li>
+<li><strong>Presentation:</strong> show the reproduced result, the best admissible candidate, and what the team independently verified from the agentic search.</li>
+</ul>
+
+<p>A successful project may conclude that no searched variant beats the
+baseline under the cap. That negative result is valid evidence.</p>
+
+</td></tr></tbody></table>
 
 ---
 

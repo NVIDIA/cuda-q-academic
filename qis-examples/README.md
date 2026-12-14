@@ -15,5 +15,9 @@ Otherwise, explore our [Learning Pathways page](https://nvidia.github.io/cuda-q-
 > **Note**
 >
 > Some lessons, such as [Linear Combination of Unitaries (LCU)](lcu-block-encoding/lesson.md), use an **agentic-friendly format**. Open the lesson folder in VS Code or another editor to read `lesson.md` and run the Python exercises in `scripts/`. The lesson ends with an open-ended AI coding project that you complete with a coding agent.
->
-> You can also work through these lessons in Jupyter. Each generated lesson folder includes a notebook (`lesson.ipynb`) alongside the exercise scripts. In Google Colab, uncomment and run the setup cell to install CUDA-Q and download the lesson files.
+
+| Lesson | Read the lesson | Open the notebook |
+| --- | --- | --- |
+| Hamiltonian Simulation with Product Formulas | [Markdown](hamiltonian-simulation/lesson.md) | [Jupyter notebook](hamiltonian-simulation/lesson.ipynb) |
+| Block Encoding with a Linear Combination of Unitaries (LCU) | [Markdown](lcu-block-encoding/lesson.md) | [Jupyter notebook](lcu-block-encoding/lesson.ipynb) |
+| Quantum Walks: Reading an Encoded Hamiltonian | [Markdown](quantum-walks/lesson.md) | [Jupyter notebook](quantum-walks/lesson.ipynb) |

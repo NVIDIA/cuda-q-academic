@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import jupytext
 
+from ci.place_lesson_notebooks import place_notebooks
 from utilities import lesson_to_notebook as builder
 
 
@@ -62,7 +63,7 @@ class MarkdownLessonTest(unittest.TestCase):
         capture = StringIO()
         namespace = {}
         # Run the real lesson launcher against an intentionally failing script.
-        launcher = jupytext.read(self.lcu_source).cells[4].source
+        launcher = jupytext.read(self.lcu_source).cells[6].source
         with chdir(self.lesson), redirect_stdout(capture):
             exec(launcher, namespace)
             with self.assertRaises(subprocess.CalledProcessError):
@@ -84,6 +85,18 @@ class MarkdownLessonTest(unittest.TestCase):
         self.run_cli()
         self.assertNotEqual(original, artifact.read_bytes())
         self.assertFalse(self.path.with_suffix(".ipynb").exists())
+
+    def test_public_copy_uses_the_clean_catalogued_build(self):
+        self.output = self.root / "lesson-artifacts"
+        self.write_lesson("Ready to publish")
+        self.run_cli()
+        bundle = self.output / "module/demo"
+        (bundle / "lesson.executed.ipynb").write_text("execution output")
+        paths = place_notebooks(self.root)
+        self.assertEqual(paths, [Path("module/demo/lesson.ipynb")])
+        self.assertEqual(self.path.with_suffix(".ipynb").read_bytes(),
+                         (bundle / "lesson.ipynb").read_bytes())
+        self.assertFalse((self.lesson / "lesson.executed.ipynb").exists())
 
     def test_colab_downloads_the_lesson_and_runs_it_after_restart(self):
         self.write_lesson(self.exercise)
@@ -109,8 +122,13 @@ class MarkdownLessonTest(unittest.TestCase):
         self.assertFalse((content / "cuda-q-academic-main/other").exists())
         with chdir(content), redirect_stdout(StringIO()) as output:
             fresh_kernel = {}
-            exec(cells[4].source.replace("qis-examples/lcu-block-encoding", "module/demo").replace("/content", str(content)), fresh_kernel)
+            folder_cell = cells[4].source.splitlines()
+            self.assertTrue(all(line.startswith("# ") for line in folder_cell))
+            select_folder = "\n".join(line.removeprefix("# ") for line in folder_cell)
+            exec(select_folder.replace("qis-examples/lcu-block-encoding", "module/demo").replace("/content", str(content)), fresh_kernel)
             self.assertEqual(Path.cwd(), content / folder)
+            self.assertNotIn("/content", cells[6].source)
+            exec(cells[6].source, fresh_kernel)
             exec('run_script("scripts/example.py")', fresh_kernel)
         self.assertEqual(output.getvalue().strip(), "42")
 
