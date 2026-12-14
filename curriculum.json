@@ -202,7 +202,8 @@
       "more_lessons_coming_soon_label": "More calibration widgets coming soon",
       "lesson_ids": [
         "calibration-resources-guide",
-        "ising-calibration-intro"
+        "ising-calibration-intro",
+        "ising-calibration-zero-shot-icl"
       ],
       "featured_widget_ids": [
         "ising-api-key-setup",
@@ -1470,7 +1471,7 @@
       ]
     },
     "ising-calibration-intro": {
-      "title": "Ising Calibration Introductory Demo",
+      "title": "Ising Calibration: AI-Assisted Superconducting Qubit Bring-Up",
       "primary_track_id": "calibration",
       "track_ids": [
         "calibration"
@@ -1485,7 +1486,40 @@
         "Python and Jupyter familiarity",
         "NVIDIA API key in NVIDIA_API_KEY",
         "basic familiarity with superconducting-qubit calibration experiments",
-        "extracted calibration_images folder beside the notebook"
+        "CUDA-Q installed (GPU recommended for the simulations)"
+      ],
+      "keywords": [
+        "Ising Calibration",
+        "CUDA-Q Dynamics",
+        "calibration plots",
+        "vision-language model",
+        "API key",
+        "Rabi",
+        "Ramsey"
+      ],
+      "summary": "Simulate the superconducting-qubit bring-up chain (resonator and qubit spectroscopy, Rabi, T1, Ramsey, dispersive readout) with CUDA-Q Dynamics, then ask NVIDIA Ising Calibration to read each plot, verify its answers, and use its output to seed the next experiment.",
+      "metadata_source": "calibration/ising_calibration_intro.ipynb",
+      "widget_ids": [
+        "ising-api-key-setup"
+      ]
+    },
+    "ising-calibration-zero-shot-icl": {
+      "title": "Ising Calibration: Zero-Shot and In-Context Learning",
+      "primary_track_id": "calibration",
+      "track_ids": [
+        "calibration"
+      ],
+      "source_kind": "local_notebook",
+      "repo_path": "calibration/ising_calibration_zero_shot_and_icl.ipynb",
+      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/calibration/ising_calibration_zero_shot_and_icl.ipynb",
+      "is_new": true,
+      "added_date": "2026-08-10",
+      "difficulty": "intermediate",
+      "prerequisites": [
+        "Python and Jupyter familiarity",
+        "NVIDIA API key in NVIDIA_API_KEY",
+        "basic familiarity with superconducting-qubit calibration experiments",
+        "extracted calibration_images folder beside the notebook (unzip images/calibration_images.zip)"
       ],
       "keywords": [
         "Ising Calibration",
@@ -1497,7 +1531,7 @@
         "Ramsey"
       ],
       "summary": "Hands-on intro to NVIDIA Ising Calibration: connect to the hosted API, structure zero-shot prompts, analyze one or more plots, then compare zero-shot and ICL on a Ramsey example with a synthetic calibration error.",
-      "metadata_source": "calibration/ising_calibration_intro.ipynb",
+      "metadata_source": "calibration/ising_calibration_zero_shot_and_icl.ipynb",
       "widget_ids": [
         "ising-api-key-setup"
       ]

@@ -1,4 +1,19 @@
 <!DOCTYPE html>
+<!--
+SPDX-License-Identifier: Apache-2.0 AND CC-BY-NC-4.0
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -664,7 +679,7 @@ input:focus-visible,
       <li>Start at low readout power. Notice the resonator dip sits at the qubit-shifted (dressed) frequency — evidence the qubit is coupled.</li>
       <li>Raise the readout power <strong>slowly</strong> (the walk is the experiment). Watch the dip move toward the bare frequency, the resonator fill with photons, and the grip on the qubit weaken; read the regime callout and whether readout can still tell |0⟩ from |1⟩.</li>
       <li>Keep raising until punched out — readout is blind. Then lower power back into the <strong>dressed</strong> window: that is the power regime you’d use to read the qubit. Unlocking punched out also reveals <strong>Real lab data</strong>.</li>
-      <li>Read the short heatmap primer, diagnose whether the punch-out heatmap is Dressed, Transitional, or Punched out (same labels as the live callout), then open the <strong>Ising Calibration playground</strong> section — ask about anything unclear, or confirm what you think is going on.</li>
+      <li>Read the short heatmap primer, diagnose whether the punch-out heatmap is Dressed, Transitional, or Punched out (same labels as the live callout), then open the <strong>Ask Ising Calibration</strong> section and use the notebook it links to — ask about anything unclear, or confirm what you think is going on.</li>
     </ol>
     <p><strong>Keyboard:</strong> <span class="kbd">Tab</span> to reach the power slider and Reset; arrow keys adjust power; <span class="kbd">Enter</span>/<span class="kbd">Space</span> activates Reset; <span class="kbd">Esc</span> resets to low-power dressed start (lab unlock persists once earned).</p>
   </details>
@@ -784,23 +799,24 @@ input:focus-visible,
     </div>
   </section>
 
-  <!-- Ising Calibration playground -->
+  <!-- Ask Ising Calibration -->
   <section class="info-box next-panel" id="next-panel" aria-labelledby="next-heading" hidden>
-    <h2 id="next-heading">Ising Calibration playground</h2>
+    <h2 id="next-heading">Ask Ising Calibration about your plot</h2>
     <p>You’ve walked the punch-out and diagnosed the lab heatmap. Continue in the
-      <a href="https://build.nvidia.com/nvidia/ising-calibration-1.5-31b/playground" target="_blank" rel="noopener noreferrer">Ising Calibration playground</a>:
-      paste the prompt below (or rewrite it in your own words), optionally attach <code>punchout.png</code> or a screenshot, and
+      <a href="https://github.com/NVIDIA/cuda-q-academic/blob/main/calibration/Calibration_Resources_Guide.ipynb" target="_blank" rel="noopener noreferrer">Calibration Resources Guide</a> notebook:
+      run the upload-and-run cell, upload <code>punchout.png</code> or a screenshot,
+      paste the prompt below (or rewrite it in your own words), and
       <strong>ask about anything you still don’t understand</strong> — or <strong>state what you think is going on and ask the agent to confirm or correct you</strong>.</p>
-    <div class="prompt-box" role="region" aria-label="Suggested playground prompt">
+    <div class="prompt-box" role="region" aria-label="Suggested prompt">
       <div class="prompt-box-header">
         <strong>Suggested prompt</strong>
         <button type="button" class="btn-secondary" id="copy-prompt-btn">Copy prompt</button>
       </div>
       <p id="playground-prompt">I just finished a resonator punch-out intro. Before this step I already knew the resonator frequency from spectroscopy. In the widget I raised readout power and watched the dip walk from dressed (qubit-shifted) toward bare; when punched out, readout could no longer tell |0⟩ from |1⟩. I think the point of this calibration is to choose a readout power in the dressed window so qubit readout stays state-sensitive — not so high that we punch out. Please confirm or correct that. Also explain briefly: why do too many photons break the qubit’s grip on the resonator, and how should I pick an operating power from a real punch-out heatmap (attenuation vs frequency)?</p>
     </div>
-    <p>Open the playground, paste the prompt, then add your own follow-up: a confusion (“I don’t get why…”), or a check (“Here’s what I think happens — am I right?”).</p>
+    <p>This step is optional. It needs a free NVIDIA API key and a notebook environment such as Google Colab or Jupyter. In the notebook, run the upload-and-run cell, paste this prompt into the prompt field, upload your plot, and select <strong>Run Ising</strong>. Then add your own follow-up: a confusion (“I don’t get why…”), or a check (“Here’s what I think happens — am I right?”).</p>
     <div class="controls-row">
-      <a class="btn-primary" href="https://build.nvidia.com/nvidia/ising-calibration-1.5-31b/playground" target="_blank" rel="noopener noreferrer">Open Ising Calibration playground</a>
+      <a class="btn-primary" href="https://github.com/NVIDIA/cuda-q-academic/blob/main/calibration/Calibration_Resources_Guide.ipynb" target="_blank" rel="noopener noreferrer">Open the Calibration Resources Guide notebook</a>
     </div>
   </section>
 
@@ -814,7 +830,7 @@ input:focus-visible,
             </ul>
             <h3>Going further:</h3>
             <ul>
-                <li class="lesson-item"><div class="lesson-title"><a href="https://github.com/NVIDIA/cuda-q-academic/blob/main/calibration/ising_calibration_intro.ipynb" target="_blank" rel="noopener noreferrer">NVIDIA Ising Calibration Introductory Demo</a><span class="level-badge" aria-label="Lesson level: Intermediate">Intermediate</span></div><p class="lesson-description"><strong>7. Analyze related plots together</strong> and <strong>8. Reuse the zero-shot workflow</strong> show how to ask focused questions about related calibration traces.</p></li>
+                <li class="lesson-item"><div class="lesson-title"><a href="https://github.com/NVIDIA/cuda-q-academic/blob/main/calibration/ising_calibration_intro.ipynb" target="_blank" rel="noopener noreferrer">Ising Calibration: AI-Assisted Superconducting Qubit Bring-Up</a><span class="level-badge" aria-label="Lesson level: Intermediate">Intermediate</span></div><p class="lesson-description"><strong>A.7 Dispersive Readout</strong> simulates how the resonator dip moves with the qubit state, then asks the Ising Calibration agent to read the plot.</p></li>
                 <li class="lesson-item"><div class="lesson-title"><a href="https://github.com/NVIDIA/cuda-q-academic/blob/main/dynamics101/01_Jaynes_Cummings.ipynb" target="_blank" rel="noopener noreferrer">Jaynes-Cummings Hamiltonian</a><span class="level-badge" aria-label="Lesson level: Intermediate">Intermediate</span></div><p class="lesson-description"><strong>Section 1 - Simulating the Jaynes-Cummings Hamiltonian</strong> introduces the coupled qubit–resonator model; <strong>Section 2 - Simulating open quantum systems with the collapse_operators</strong> includes dissipation.</p></li>
             </ul>
             <p><strong>Related widgets:</strong> <a href="https://nvidia.github.io/cuda-q-academic/interactive_widgets/resonator-spectroscopy.html" target="_blank" rel="noopener noreferrer">Resonator Spectroscopy</a> · <a href="https://nvidia.github.io/cuda-q-academic/interactive_widgets/qubit-spectroscopy-intro.html" target="_blank" rel="noopener noreferrer">Qubit Spectroscopy</a></p>
@@ -1244,7 +1260,7 @@ input:focus-visible,
       if (!P.state.diagnosed) {
         P.state.diagnosed = true;
         els.nextPanel.hidden = false;
-        P.announce('Diagnosis correct. Ising Calibration playground section unlocked.');
+        P.announce('Diagnosis correct. Ask Ising Calibration section unlocked.');
       }
     } else {
       els.diagnoseFeedback.className = 'diagnose-feedback incorrect';
