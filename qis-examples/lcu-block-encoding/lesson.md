@@ -1,3 +1,4 @@
+<!--
 ---
 jupyter:
   jupytext:
@@ -9,7 +10,9 @@ jupyter:
     language: python
     name: python3
 ---
+-->
 
+<!--
 ```python
 # SPDX-License-Identifier: Apache-2.0 AND CC-BY-NC-4.0
 #
@@ -25,6 +28,7 @@ jupyter:
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ```
+-->
 
 # Block Encoding with a Linear Combination of Unitaries (LCU)
 
@@ -66,7 +70,13 @@ A *block encoding* gives a quantum circuit a way to use that sum. You’ll add e
 - [`sim_utils.good_subspace`](https://nvidia.github.io/cudaq-algorithms/api/python_api.html#cudaq_algorithms.sim_utils.good_subspace) extracts the amplitudes for which all label qubits are zero.
 - [`cudaq.estimate_resources`](https://nvidia.github.io/cuda-quantum/latest/api/languages/python_api.html#cudaq.estimate_resources) reports the gate count and circuit depth for SELECT, the step that applies the operation chosen by each label.
 
-If you’re running this notebook in Google Colab, select a GPU runtime, then uncomment and run the setup cell below to install the required packages and download the lesson files.
+**Running locally on a CPU?** In your terminal, run `export CUDAQ_DEFAULT_SIMULATOR=qpp-cpu` before starting Jupyter or running the exercise scripts.
+
+### Optional Google Colab setup
+
+Using local Jupyter or NVIDIA Brev? Skip both cells in this section and continue at **All environments — initialize the exercises**.
+
+**In Colab:** Select a GPU runtime. Uncomment and run the first cell to install packages and download this lesson, then restart the session.
 
 ```python
 ## In a local Jupyter or Brev lesson folder, skip this cell.
@@ -81,25 +91,32 @@ If you’re running this notebook in Google Colab, select a GPU runtime, then un
 #     repo.extractall('/content', [name for name in repo.namelist() if name.startswith(folder)])
 ```
 
-After running the Colab setup, restart the session and continue with the next cell. You can explore the downloaded lesson in Colab’s Files panel.
+**After each Colab restart:** Uncomment and run these two lines to select the downloaded lesson folder. Then continue to the shared initialization cell.
+
+```python
+# import os
+# os.chdir('/content/cuda-q-academic-main/qis-examples/lcu-block-encoding')
+```
+
+### All environments — initialize the exercises
+
+Run the cell below once per kernel session, including after a restart. It defines `run_script`, which runs each exercise from its lesson folder.
 
 ```python
 from pathlib import Path
-import os
 import subprocess
 import sys
 
-# In Colab, run the examples from the downloaded lesson folder.
-colab_lesson = Path('/content/cuda-q-academic-main/qis-examples/lcu-block-encoding')
-if Path.cwd().is_relative_to('/content') and colab_lesson.is_dir():
-    os.chdir(colab_lesson)
-if not Path('scripts').is_dir():
-    raise FileNotFoundError('Run the Colab setup above, or open the notebook in its lesson folder.')
+lesson_dir = Path('lcu-block-encoding')
+if not lesson_dir.is_dir():
+    lesson_dir = Path('.')
+if not (lesson_dir / 'scripts').is_dir():
+    raise FileNotFoundError('Open the notebook in its module or start the kernel in the lesson folder.')
 
 def run_script(path):
     """Show the script's output in this cell and raise if the exercise fails."""
     command = [sys.executable, '-u', path]
-    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as process:
+    with subprocess.Popen(command, cwd=lesson_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as process:
         for line in process.stdout:
             print(line, end='', flush=True)
         if process.wait() != 0:
@@ -151,38 +168,40 @@ is not.
 
 The exercise below will solidify this idea with a simple toy model.
 
-> [!TIP]
-> ### Exercise 1 — distinguish the sum from its Pauli words
->
-> Consider the deliberately small two-qubit Hamiltonian
->
-> $$
-> H_{\mathrm{demo}}=0.5Z_0+0.25Z_1-0.75X_0X_1.
-> $$
->
-> It is a sum of the three Pauli words $Z_0$, $Z_1$, and $X_0X_1$. From
-> `scripts/`, run `python 01_hamiltonian_is_not_gate.py`.
->
-> The NumPy demo constructs each unweighted Pauli word and their
-> coefficient-weighted sum $H_{\mathrm{demo}}$. It displays the Hamiltonian
-> and reports the unitary defect $\lVert M^\dagger M-I\rVert_F$ for each
-> Pauli word and for the sum. A zero defect means the matrix is unitary.
->
-> **Questions:**
->
-> 1. Which Pauli words are unitary?
-> 2. Why can each Pauli word be a circuit operation while this Hamiltonian cannot?
->
-> **Answers:** Answers to these questions are printed in the script’s output.
->
-> **Connection to Trotter products:** The issue here is that
-> $H_{\mathrm{demo}}^\dagger H_{\mathrm{demo}}\ne I$: a weighted sum of
-> unitary matrices need not be unitary, even when its terms commute.
-> By contrast, $e^{-itH}$ is unitary for Hermitian $H$ and real $t$.
-> In this example, $Z_0$ and $Z_1$ each fail to commute with $X_0X_1$;
-> that noncommutation introduces approximation error when replacing
-> $e^{-itH}$ with a product of individual term exponentials. See
-> [Hamiltonian Simulation with Product Formulas](../hamiltonian-simulation/lesson.md).
+<table><tbody><tr><td align="left" bgcolor="#edf7e5" style="background-color: #edf7e5; color: #172016; border-left: 5px solid #589326; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 1 — distinguish the sum from its Pauli words
+
+Consider the deliberately small two-qubit Hamiltonian
+
+$$
+H_{\mathrm{demo}}=0.5Z_0+0.25Z_1-0.75X_0X_1.
+$$
+
+It is a sum of the three Pauli words $Z_0$, $Z_1$, and $X_0X_1$. In Jupyter, run the exercise cell below. In a terminal, open `qis-examples/lcu-block-encoding/` and run `python scripts/01_hamiltonian_is_not_gate.py`.
+
+The NumPy demo constructs each unweighted Pauli word and their
+coefficient-weighted sum $H_{\mathrm{demo}}$. It displays the Hamiltonian
+and reports the unitary defect $\lVert M^\dagger M-I\rVert_F$ for each
+Pauli word and for the sum. A zero defect means the matrix is unitary.
+
+**Questions:**
+
+1. Which Pauli words are unitary?
+2. Why can each Pauli word be a circuit operation while this Hamiltonian cannot?
+
+**Answers:** Answers to these questions are printed in the script’s output.
+
+**Connection to Trotter products:** The issue here is that
+$H_{\mathrm{demo}}^\dagger H_{\mathrm{demo}}\ne I$: a weighted sum of
+unitary matrices need not be unitary, even when its terms commute.
+By contrast, $e^{-itH}$ is unitary for Hermitian $H$ and real $t$.
+In this example, $Z_0$ and $Z_1$ each fail to commute with $X_0X_1$;
+that noncommutation introduces approximation error when replacing
+$e^{-itH}$ with a product of individual term exponentials. See
+[Hamiltonian Simulation with Product Formulas](../hamiltonian-simulation/lesson.md).
+
+</td></tr></tbody></table>
 
 [Exercise script](scripts/01_hamiltonian_is_not_gate.py)
 
@@ -270,18 +289,21 @@ This benefit does not require truncation. If terms are removed to lower alpha,
 the Hamiltonian also changes, and its approximation error must be checked.
 Branch count and circuit cost remain separate considerations.
 
-> [!TIP]
-> ### Exercise 2 — walk through the LCU widget
->
-> Open the [LCU Block Encoding widget](https://nvidia.github.io/cuda-q-academic/interactive_widgets/lcu-block-encoding.html).
->
-> Choose a favourite
-> one-qubit Pauli-sum Hamiltonian, including negative coefficients if you wish,
-> and then follow PREPARE, SELECT, and UNPREPARE in order. At UNPREPARE,
-> identify the all-zero-label component $H|0\rangle/\alpha$ and the other label
-> components that remain in the superposition. The final measurement view is
-> optional: use it to compare the predicted all-zero probability with the
-> postselected output.
+<table><tbody><tr><td align="left" bgcolor="#edf7e5" style="background-color: #edf7e5; color: #172016; border-left: 5px solid #589326; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 2 — walk through the LCU widget
+
+Open the [LCU Block Encoding widget](https://nvidia.github.io/cuda-q-academic/interactive_widgets/lcu-block-encoding.html).
+
+Choose a favourite
+one-qubit Pauli-sum Hamiltonian, including negative coefficients if you wish,
+and then follow PREPARE, SELECT, and UNPREPARE in order. At UNPREPARE,
+identify the all-zero-label component $H|0\rangle/\alpha$ and the other label
+components that remain in the superposition. The final measurement view is
+optional: use it to compare the predicted all-zero probability with the
+postselected output.
+
+</td></tr></tbody></table>
 
 In the widget, SELECT applies a signed Pauli operation for each label.
 More generally, the selected operation can be an entire unitary circuit:
@@ -316,33 +338,36 @@ Simulator note: `cudaq.get_state(...)` and `sim_utils.good_subspace(...)` use
 full statevector access. They inspect this small encoding in simulation; a
 hardware experiment instead estimates quantities from measurement statistics.
 
-> [!TIP]
-> ### Exercise 3 — verify a small encoding with PauliLCU
->
-> From `scripts/`, run `python 03_lcu_algorithms.py` before reading the
-> implementation. The program uses the one-qubit Hamiltonian
->
-> $$
-> H=0.50I+0.75X-0.25Y+1.00Z,\qquad |\psi\rangle=|0\rangle,
-> \qquad \alpha=2.50.
-> $$
->
-> Read the three labeled parts of the program's output before opening the
-> implementation. Then use the output to make the following observations.
->
-> 1. **A — constructs LCU encoding.** Record the object type, system-qubit
->    count, label-ancilla count, and $\alpha$ reported after `PauliLCU(terms)`.
->    Do those values make sense for the four terms shown above? Comment briefly.
-> 2. **B — runs the LCU circuit.** Use `encoding.encode_kernel()` to obtain the
->    PREPARE--SELECT--UNPREPARE kernel, then use `cudaq.get_state(...)` to run
->    it. The program prints the resulting joint statevector for reference.
-> 3. **C — extracts the target subspace.** Use the output from
->    `good_subspace(...)` to compare the all-zero-label component with
->    $H|\psi\rangle/\alpha$. What does the residual say about the encoded
->    block, and how do the two reported probabilities describe the rest of the
->    final state?
->
-> **Answers:** Answers to these questions are printed in the script’s output.
+<table><tbody><tr><td align="left" bgcolor="#edf7e5" style="background-color: #edf7e5; color: #172016; border-left: 5px solid #589326; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 3 — verify a small encoding with PauliLCU
+
+In Jupyter, run the exercise cell below. In a terminal, open `qis-examples/lcu-block-encoding/` and run `python scripts/03_lcu_algorithms.py` before reading the
+implementation. The program uses the one-qubit Hamiltonian
+
+$$
+H=0.50I+0.75X-0.25Y+1.00Z,\qquad |\psi\rangle=|0\rangle,
+\qquad \alpha=2.50.
+$$
+
+Read the three labeled parts of the program's output before opening the
+implementation. Then use the output to make the following observations.
+
+1. **A — constructs LCU encoding.** Record the object type, system-qubit
+   count, label-ancilla count, and $\alpha$ reported after `PauliLCU(terms)`.
+   Do those values make sense for the four terms shown above? Comment briefly.
+2. **B — runs the LCU circuit.** Use `encoding.encode_kernel()` to obtain the
+   PREPARE--SELECT--UNPREPARE kernel, then use `cudaq.get_state(...)` to run
+   it. The program prints the resulting joint statevector for reference.
+3. **C — extracts the target subspace.** Use the output from
+   `good_subspace(...)` to compare the all-zero-label component with
+   $H|\psi\rangle/\alpha$. What does the residual say about the encoded
+   block, and how do the two reported probabilities describe the rest of the
+   final state?
+
+**Answers:** Answers to these questions are printed in the script’s output.
+
+</td></tr></tbody></table>
 
 [Exercise script](scripts/03_lcu_algorithms.py)
 
@@ -372,30 +397,33 @@ at most the sum of the magnitudes of the removed coefficients; whether that
 change is acceptable also depends on the observable or task. Exercise 4 makes
 the accuracy--cost trade-off visible.
 
-> [!TIP]
-> ### Exercise 4 — threshold a four-site Ising Hamiltonian
->
-> The model is an open, inhomogeneous transverse-field Ising chain:
->
-> $$
-> H=1.00X_0+0.80X_1+0.25X_2+0.08X_3
-> -0.90Z_0Z_1-0.30Z_1Z_2-0.06Z_2Z_3.
-> $$
->
-> From `scripts/`, run `python 04_lcu_settings_lab.py`. It applies three
-> coefficient thresholds and reports removed Pauli terms, the error
-> $\lVert H-H_\epsilon\rVert_F$, and generic CUDA-Q resource counts for SELECT.
->
-> Answer the following based on the output:
->
-> 1. Which terms are removed at each threshold, and at which threshold does
->    the label register shrink?
-> 2. Relative to $\epsilon=0$, how many SELECT and multi-qubit gates does each
->    approximation save?
-> 3. If the error budget is $\lVert H-H_\epsilon\rVert_F\leq0.5$, which
->    supplied threshold would you choose? Explain the accuracy--cost trade-off.
->
-> **Answers:** Answers to these questions are printed in the script’s output.
+<table><tbody><tr><td align="left" bgcolor="#edf7e5" style="background-color: #edf7e5; color: #172016; border-left: 5px solid #589326; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 4 — threshold a four-site Ising Hamiltonian
+
+The model is an open, inhomogeneous transverse-field Ising chain:
+
+$$
+H=1.00X_0+0.80X_1+0.25X_2+0.08X_3
+-0.90Z_0Z_1-0.30Z_1Z_2-0.06Z_2Z_3.
+$$
+
+In Jupyter, run the exercise cell below. In a terminal, open `qis-examples/lcu-block-encoding/` and run `python scripts/04_lcu_settings_lab.py`. It applies three
+coefficient thresholds and reports removed Pauli terms, the error
+$\lVert H-H_\epsilon\rVert_F$, and generic CUDA-Q resource counts for SELECT.
+
+Answer the following based on the output:
+
+1. Which terms are removed at each threshold, and at which threshold does
+   the label register shrink?
+2. Relative to $\epsilon=0$, how many SELECT and multi-qubit gates does each
+   approximation save?
+3. If the error budget is $\lVert H-H_\epsilon\rVert_F\leq0.5$, which
+   supplied threshold would you choose? Explain the accuracy--cost trade-off.
+
+**Answers:** Answers to these questions are printed in the script’s output.
+
+</td></tr></tbody></table>
 
 [Exercise script](scripts/04_lcu_settings_lab.py)
 
@@ -444,36 +472,38 @@ research comparison:
   <code>cudaq.get_state(...)</code>, and <code>sim_utils.good_subspace(...)</code>
   let a program run and verify its all-zero-label component.
 
-> [!TIP]
-> ### Open-ended AI coding project — evaluate LCU block-encoding tradeoffs
->
->
-> <p><strong>Challenge.</strong> Begin with a paper-grounded reproduction of
-> Della Chiara, Nibbi, Shen, and Van Beeumen's
-> <a href="https://arxiv.org/abs/2507.20887"><em>Efficient LCU block encodings
-> through Dicke states preparation</em></a>. For the paper's open-boundary
-> one-dimensional Heisenberg Hamiltonian, implement conventional LCU and
-> FOQCS-LCU, then reproduce one clearly declared resource comparison or trend.
-> State the Hamiltonian parameters, system-size range, compilation path, and
-> resource metric used for the comparison.</p>
->
-> <h4>Project path</h4>
-> <ul>
-> <li><strong>Learn with AI:</strong> use a coding agent to help you read the paper and explain its main goal, the problem it addresses, and the central implementation ideas behind conventional LCU and FOQCS-LCU. Check important claims against the paper itself, and keep a short record of how AI helped your understanding.</li>
-> <li><strong>Plan:</strong> before writing the circuits, prepare an initial build plan: name the two implementations, the shared CUDA-Q interface, the Hamiltonian instances, compilation path, resource metrics, and the comparison you will make. Include a verification plan with specific tests, expected results or tolerances, and failure conditions. Separate correctness tests from resource measurements, use exact small-system checks where practical, and include a test that could invalidate your conclusion.</li>
-> <li><strong>Build:</strong> use the coding agent to help implement or test conventional LCU and FOQCS-LCU behind one CUDA-Q interface. The FOQCS construction should follow the paper's check-matrix representation and structured PREPARE circuit, and the implementation should realize the verification plan as a test suite.</li>
-> <li><strong>Explore:</strong> choose a focused, high-level question that may reveal when one approach is more useful than the other. For example, vary the system size or Hamiltonian structure, or examine a design choice in the implementation. State why the question is worth exploring and what evidence would answer it.</li>
-> <li><strong>Compare:</strong> compare the two full PREPARE--SELECT--UNPREPARE encodings under consistent compilation choices. Use evidence such as label-ancilla width, two-qubit-gate count, circuit depth, and verification results to show the tradeoffs. State a conclusion that the data could disprove.</li>
-> <li><strong>Extend:</strong> apply the approach to another system or Hamiltonian, or make and evaluate a further improvement to either implementation. Keep this extension clearly separate from the paper-grounded reproduction.</li>
-> </ul>
->
-> <h4>Deliverables</h4>
-> <ul>
-> <li>An initial build plan, including the verification plan, before implementation begins.</li>
-> <li>A reproducible repository with both implementations, the verification test suite, test results, and commands for the paper-grounded result.</li>
-> <li>A compact comparison table or plot that shows the tradeoffs between the two approaches and gives the compilation choices needed to interpret it.</li>
-> <li>A short report that explains how AI was used, reports the verification tests and their outcomes, distinguishes reproduction from extension, and states the result, evidence, and limitations.</li>
-> </ul>
+<table><tbody><tr><td align="left" bgcolor="#f4edf9" style="background-color: #f4edf9; color: #172016; border-left: 5px solid #8451a6; padding: 1em;">
+
+### <span aria-hidden="true" style="display:none">🟪 </span>Open-ended AI coding project — evaluate LCU block-encoding tradeoffs
+
+<p><strong>Challenge.</strong> Begin with a paper-grounded reproduction of
+Della Chiara, Nibbi, Shen, and Van Beeumen's
+<a href="https://arxiv.org/abs/2507.20887"><em>Efficient LCU block encodings
+through Dicke states preparation</em></a>. For the paper's open-boundary
+one-dimensional Heisenberg Hamiltonian, implement conventional LCU and
+FOQCS-LCU, then reproduce one clearly declared resource comparison or trend.
+State the Hamiltonian parameters, system-size range, compilation path, and
+resource metric used for the comparison.</p>
+
+<h4>Project path</h4>
+<ul>
+<li><strong>Learn with AI:</strong> use a coding agent to help you read the paper and explain its main goal, the problem it addresses, and the central implementation ideas behind conventional LCU and FOQCS-LCU. Check important claims against the paper itself, and keep a short record of how AI helped your understanding.</li>
+<li><strong>Plan:</strong> before writing the circuits, prepare an initial build plan: name the two implementations, the shared CUDA-Q interface, the Hamiltonian instances, compilation path, resource metrics, and the comparison you will make. Include a verification plan with specific tests, expected results or tolerances, and failure conditions. Separate correctness tests from resource measurements, use exact small-system checks where practical, and include a test that could invalidate your conclusion.</li>
+<li><strong>Build:</strong> use the coding agent to help implement or test conventional LCU and FOQCS-LCU behind one CUDA-Q interface. The FOQCS construction should follow the paper's check-matrix representation and structured PREPARE circuit, and the implementation should realize the verification plan as a test suite.</li>
+<li><strong>Explore:</strong> choose a focused, high-level question that may reveal when one approach is more useful than the other. For example, vary the system size or Hamiltonian structure, or examine a design choice in the implementation. State why the question is worth exploring and what evidence would answer it.</li>
+<li><strong>Compare:</strong> compare the two full PREPARE--SELECT--UNPREPARE encodings under consistent compilation choices. Use evidence such as label-ancilla width, two-qubit-gate count, circuit depth, and verification results to show the tradeoffs. State a conclusion that the data could disprove.</li>
+<li><strong>Extend:</strong> apply the approach to another system or Hamiltonian, or make and evaluate a further improvement to either implementation. Keep this extension clearly separate from the paper-grounded reproduction.</li>
+</ul>
+
+<h4>Deliverables</h4>
+<ul>
+<li>An initial build plan, including the verification plan, before implementation begins.</li>
+<li>A reproducible repository with both implementations, the verification test suite, test results, and commands for the paper-grounded result.</li>
+<li>A compact comparison table or plot that shows the tradeoffs between the two approaches and gives the compilation choices needed to interpret it.</li>
+<li>A short report that explains how AI was used, reports the verification tests and their outcomes, distinguishes reproduction from extension, and states the result, evidence, and limitations.</li>
+</ul>
+
+</td></tr></tbody></table>
 
 ---
 

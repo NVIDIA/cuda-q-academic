@@ -31,6 +31,7 @@ variables:
 stages:
   - build
   - test
+  - publish
   - notify
  
 .test:notebooks:
@@ -506,8 +507,8 @@ test:notebooks:markdown:
   extends: .test:markdown
   script:
     - python utilities/lesson_to_notebook.py --execute-built
-    - find lesson-artifacts -name lesson.executed.ipynb -exec
-        jupyter nbconvert --to html --output lesson {} +
+    - find lesson-artifacts -name "*.executed.ipynb" -exec
+        jupyter nbconvert --to html {} +
   artifacts:
     name: "markdown-lessons-executed-$CI_COMMIT_SHORT_SHA"
     when: always
@@ -518,6 +519,30 @@ test:scripts:markdown:
   extends: .test:markdown
   script:
     - python utilities/lesson_to_notebook.py --test-scripts
+
+# Publish the exact clean build that the notebook and standalone script jobs tested.
+publish:notebooks:markdown:
+  stage: publish
+  image: python:3.12
+  resource_group: markdown-notebooks-main
+  dependencies:
+    - build:notebooks:markdown
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
+  script:
+    - python ci/place_lesson_notebooks.py --stage
+    - |
+      if git diff --cached --quiet; then
+        echo "The tested notebooks are already in their lesson folders."
+        exit 0
+      fi
+      git fetch origin refs/heads/main
+      if [ "$(git rev-parse FETCH_HEAD)" != "$CI_COMMIT_SHA" ]; then
+        echo "A newer main pipeline owns notebook publication."
+        exit 0
+      fi
+      git -c user.name="CUDA-Q Academic CI" -c user.email="ci@$CI_SERVER_HOST" commit -s -m "Refresh generated Markdown lesson notebooks"
+      git push origin HEAD:refs/heads/main
 
 test:notebooks:cpu:
   extends: .test:notebooks

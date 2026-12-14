@@ -8,8 +8,7 @@ import unittest
 from zipfile import ZipFile
 from unittest.mock import patch
 
-import jupytext
-
+from ci.place_lesson_notebooks import place_notebooks
 from utilities import lesson_to_notebook as builder
 
 
@@ -46,12 +45,18 @@ class MarkdownLessonTest(unittest.TestCase):
     def write_lesson(self, body=""):
         self.path.write_text(self.header + "\n\n" + body)
 
+    def test_hidden_license_restored_before_title(self):
+        self.path.write_text("<!--\n```python\n# SPDX-License-Identifier: Apache-2.0\n```\n-->\n\n# Demo")
+        cells = builder.build(self.path).cells
+        self.assertEqual([(c.cell_type, c.source) for c in cells], [
+            ("code", "# SPDX-License-Identifier: Apache-2.0"), ("markdown", "# Demo")])
+
     def test_jupytext_preserves_alert_figure_and_exercise_order(self):
         self.write_lesson("> [!TIP]\n> ### Exercise 1\n>\n> ![Plot](plot.svg)\n\n" + self.exercise)
         cells = builder.build(self.path).cells
         self.assertIn(builder.GREEN_BOX, cells[-2].source)
         self.assertIn("![Plot](data:image/svg+xml;base64,PHN2Zy8+)", cells[-2].source)
-        self.assertIn("[Exercise script](scripts/example.py)", cells[-2].source)
+        self.assertIn("[Exercise script](demo/scripts/example.py)", cells[-2].source)
         self.assertEqual(cells[-1].source, 'run_script("scripts/example.py")')
 
     def test_script_call_displays_output_and_propagates_failure(self):
@@ -62,8 +67,9 @@ class MarkdownLessonTest(unittest.TestCase):
         capture = StringIO()
         namespace = {}
         # Run the real lesson launcher against an intentionally failing script.
-        launcher = jupytext.read(self.lcu_source).cells[4].source
-        with chdir(self.lesson), redirect_stdout(capture):
+        launcher = builder.read_lesson(self.lcu_source).cells[6].source
+        launcher = launcher.replace("lcu-block-encoding", "demo")
+        with chdir(self.lesson.parent), redirect_stdout(capture):
             exec(launcher, namespace)
             with self.assertRaises(subprocess.CalledProcessError):
                 exec(cells[-1].source, namespace)
@@ -73,17 +79,29 @@ class MarkdownLessonTest(unittest.TestCase):
     def test_build_refreshes_only_artifacts(self):
         self.write_lesson(self.exercise)
         self.run_cli()
-        artifact = self.output / "module/demo/lesson.ipynb"
+        artifact = self.output / "module/demo.ipynb"
         original = artifact.read_bytes()
         script = self.lesson / "scripts/example.py"
         script.write_text("print(43)\n")
         self.run_cli()
         self.assertEqual(original, artifact.read_bytes())
-        self.assertEqual((artifact.parent / "scripts/example.py").read_bytes(), script.read_bytes())
+        self.assertEqual((artifact.parent / "demo/scripts/example.py").read_bytes(), script.read_bytes())
         self.write_lesson("Revised description.")
         self.run_cli()
         self.assertNotEqual(original, artifact.read_bytes())
         self.assertFalse(self.path.with_suffix(".ipynb").exists())
+
+    def test_public_copy_uses_the_clean_catalogued_build(self):
+        self.output = self.root / "lesson-artifacts"
+        self.write_lesson("Ready to publish")
+        self.run_cli()
+        bundle = self.output / "module"
+        (bundle / "demo.executed.ipynb").write_text("execution output")
+        paths = place_notebooks(self.root)
+        self.assertEqual(paths, [Path("module/demo.ipynb")])
+        self.assertEqual((self.root / paths[0]).read_bytes(),
+                         (bundle / "demo.ipynb").read_bytes())
+        self.assertFalse((self.root / "module/demo.executed.ipynb").exists())
 
     def test_colab_downloads_the_lesson_and_runs_it_after_restart(self):
         self.write_lesson(self.exercise)
@@ -94,7 +112,7 @@ class MarkdownLessonTest(unittest.TestCase):
                 if path.is_file():
                     archive.write(path, f"{folder}/{path.relative_to(self.lesson)}")
             archive.writestr("cuda-q-academic-main/other/lesson.md", "# Different lesson")
-        cells = jupytext.read(self.lcu_source).cells
+        cells = builder.read_lesson(self.lcu_source).cells
         setup = cells[2].source.replace("qis-examples/lcu-block-encoding", "module/demo").splitlines(keepends=True)
         self.assertTrue(all(line.startswith("#") for line in setup))
         self.assertIn("# %pip install cudaq cudaq-algorithms numpy\n", setup)
@@ -109,8 +127,13 @@ class MarkdownLessonTest(unittest.TestCase):
         self.assertFalse((content / "cuda-q-academic-main/other").exists())
         with chdir(content), redirect_stdout(StringIO()) as output:
             fresh_kernel = {}
-            exec(cells[4].source.replace("qis-examples/lcu-block-encoding", "module/demo").replace("/content", str(content)), fresh_kernel)
+            folder_cell = cells[4].source.splitlines()
+            self.assertTrue(all(line.startswith("# ") for line in folder_cell))
+            select_folder = "\n".join(line.removeprefix("# ") for line in folder_cell)
+            exec(select_folder.replace("qis-examples/lcu-block-encoding", "module/demo").replace("/content", str(content)), fresh_kernel)
             self.assertEqual(Path.cwd(), content / folder)
+            self.assertNotIn("/content", cells[6].source)
+            exec(cells[6].source, fresh_kernel)
             exec('run_script("scripts/example.py")', fresh_kernel)
         self.assertEqual(output.getvalue().strip(), "42")
 
@@ -140,7 +163,7 @@ class MarkdownLessonTest(unittest.TestCase):
         self.catalog["lessons"]["next"] = {
             "source_kind": "local_markdown", "repo_path": "module/next/lesson.md"}
         self.run_cli()
-        notebooks = sorted(self.output.rglob("lesson.ipynb"))
+        notebooks = sorted(self.output.glob("module/*.ipynb"))
         self.assertEqual(len(notebooks), 2)
         original = [nb.read_bytes() for nb in notebooks]
         self.run_cli()
