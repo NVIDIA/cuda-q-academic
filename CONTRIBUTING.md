@@ -47,7 +47,7 @@ path relative to the repository root. Point `link` at the Markdown lesson.
 The notebook builder discovers every `local_markdown` entry.
 
 Use a Jupytext Markdown lesson such as [LCU](qis-examples/lcu-block-encoding/lesson.md)
-as the template. Keep the Jupytext kernel header inside an HTML comment so Markdown previews open without a metadata table. Preserve the SPDX cell, Academic intro fields,
+as the template. Keep the Jupytext kernel header inside an HTML comment so Markdown previews open without a metadata table. Wrap the SPDX code fence in a separate HTML comment so the lesson title appears first in Markdown. The CI converter restores that fence as notebook cell zero. Preserve the Academic intro fields,
 commented Colab setup, and `run_script` helper. Update the exercise helper’s lesson directory, the Colab folder, and the packages
 for the lesson. List one glossary concept per bullet under **Key Terminology**.
 Keep both commented cells under **Optional Google Colab setup**. The first installs packages

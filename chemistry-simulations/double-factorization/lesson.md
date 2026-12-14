@@ -12,6 +12,7 @@ jupyter:
 ---
 -->
 
+<!--
 ```python
 # SPDX-License-Identifier: Apache-2.0 AND CC-BY-NC-4.0
 #
@@ -27,6 +28,7 @@ jupyter:
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ```
+-->
 
 # Double Factorization of Molecular Hamiltonians
 
@@ -68,6 +70,8 @@ The exercises import the `double_factorization` module from `cudaq_algorithms` a
 - [`compressed_double_factorization`](https://nvidia.github.io/cudaq-algorithms/api/python_api.html#cudaq_algorithms.double_factorization.compressed_double_factorization) fits the electron-repulsion data using a chosen number of pieces.
 - [`reconstruct_eri`](https://nvidia.github.io/cudaq-algorithms/guide/preprocessing.html#api) rebuilds the electron-repulsion data so you can compare it with the original.
 - [`PauliLCU`](https://nvidia.github.io/cudaq-algorithms/guide/block_encodings.html) builds a block encoding from weighted Pauli words for comparison with the encoding that uses the factors directly.
+
+**Running locally on a CPU?** In your terminal, run `export CUDAQ_DEFAULT_SIMULATOR=qpp-cpu` before starting Jupyter or running the exercise scripts.
 
 ### Optional Google Colab setup
 
@@ -136,15 +140,13 @@ basis, without retaining the orbital-frame groups that produced them.
 The $O(N^4)$ ERI list is not arbitrary. It comes from pairwise Coulomb
 interactions, which impose correlated structure among orbital pairs.
 
-Double factorization exposes this structure as a collection of rotated orbital
+The figure below shows how double factorization rewrites the four-index ERI tensor as a collection of rotated orbital
 frames instead of treating the ERIs as a flat list. The exact re-expression
 does not change the molecule, basis, active space, or number of system qubits.
 Keeping only the important frames is the optional approximation that creates an
 accuracy-cost tradeoff.
 
 ![A four-index ERI tensor re-expressed as a sum of orbital rotations, diagonal leaf data, and inverse rotations.](images/df_simple.png)
-
-*Figure. The rank 4 tensor holding the ERIs can be refactored into smaller subunits with more favorable properties.*
 
 CUDA-Q Algorithms provides APIs for these sorts of factorizations because they could be useful in a number of different fault-tolerant applications.
 
@@ -197,7 +199,7 @@ handled by <code>chemistry.qubit_hamiltonian</code> within CUDA-Q Algorithms.
 
 ### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 1 — inspect the default Jordan–Wigner Hamiltonian
 
-From the lesson folder, run
+In Jupyter, run the exercise cell below. In a terminal, open `chemistry-simulations/double-factorization/` and run
 
 <pre><code>python scripts/01_jordan_wigner_hamiltonian.py</code></pre>
 
@@ -229,12 +231,9 @@ Double factorization replaces the four-index ERI tensor with a collection of
 smaller matrices. The first stage separates the electron interaction into
 **leaves**; the second finds an **orbital frame** in which each leaf is
 diagonal. Keeping all factors preserves the original ERIs; keeping fewer can
-give a more compact approximation.
+give a more compact approximation. The approximation signs in the diagram cover truncated and compressed factorizations.
 
 ![Workflow from four-index ERIs to an ERI supermatrix, symmetric leaves, and orbital rotations with diagonal leaf data.](images/double_factorization_workflow.png)
-
-*Figure. The two stages of double factorization. The approximation signs
-also cover truncated or compressed factorizations.*
 
 **Stage 1 — factor the interaction into leaves.** Treat each orbital pair
 as one compound index: $(pq)$ labels a row and $(rs)$ a column. This reshapes
@@ -359,7 +358,7 @@ intermediate leaves can differ. The same API accepts
 
 ### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 3 — inspect an X-DF factorization with CUDA-Q Algorithms
 
-From the lesson folder, run
+In Jupyter, run the exercise cell below. In a terminal, open `chemistry-simulations/double-factorization/` and run
 
 <pre><code>python scripts/03_widget_api_factorization.py</code></pre>
 
@@ -415,11 +414,7 @@ enters through either of two independent controls:
 
 ![X-DF truncates a factorization by thresholding leaves or modes, while C-DF fixes a leaf count and optimizes orbital rotations and cores.](images/xdf_vs_cdf.png)
 
-*Figure. In X-DF, <code>threshold</code> and
-<code>second_factor_threshold</code> can remove leaves or leaf modes. C-DF
-instead fixes a leaf budget and optimizes its rotations and general cores.*
-
-Compressed double factorization (C-DF) fixes a leaf budget first, then
+The figure shows where X-DF can discard information: <code>threshold</code> can remove leaves and <code>second_factor_threshold</code> can remove modes within a leaf. Compressed double factorization (C-DF) fixes a leaf budget first, then
 uses <code>compressed_double_factorization</code> with <code>num_leaves=T</code> to
 optimize the orbital rotations and solve for general symmetric cores.
 
@@ -436,7 +431,7 @@ four-leaf X-DF and C-DF against full X-DF as the exact reference.
 
 ### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 4 — approximate H₄ with X-DF and C-DF
 
-From the lesson folder, run
+In Jupyter, run the exercise cell below. In a terminal, open `chemistry-simulations/double-factorization/` and run
 
 <pre><code>python scripts/04_cudaq_algorithms_compression.py</code></pre>
 
@@ -500,7 +495,7 @@ provides the direct DF implementation used below.
 
 ### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 5 — encode C-DF without flattening it
 
-From the lesson folder, run
+In Jupyter, run the exercise cell below. In a terminal, open `chemistry-simulations/double-factorization/` and run
 
 <pre><code>python scripts/05_direct_df_vs_flat_lcu.py</code></pre>
 
@@ -569,7 +564,7 @@ the open-ended AI coding project combines accuracy and resource budgets.
 
 ### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 6 — why reducing alpha is not the same as preserving the physics
 
-From the lesson folder, run
+In Jupyter, run the exercise cell below. In a terminal, open `chemistry-simulations/double-factorization/` and run
 
 <pre><code>python scripts/06_term_removal_sensitivity.py</code></pre>
 

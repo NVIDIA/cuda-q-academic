@@ -12,6 +12,7 @@ jupyter:
 ---
 -->
 
+<!--
 ```python
 # SPDX-License-Identifier: Apache-2.0 AND CC-BY-NC-4.0
 #
@@ -27,6 +28,7 @@ jupyter:
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ```
+-->
 
 # Block Encoding with a Linear Combination of Unitaries (LCU)
 
@@ -67,6 +69,8 @@ A *block encoding* gives a quantum circuit a way to use that sum. You’ll add e
 - [`cudaq.get_state`](https://nvidia.github.io/cuda-quantum/latest/api/languages/python_api.html#cudaq.get_state) returns the simulated state of the label and system qubits.
 - [`sim_utils.good_subspace`](https://nvidia.github.io/cudaq-algorithms/api/python_api.html#cudaq_algorithms.sim_utils.good_subspace) extracts the amplitudes for which all label qubits are zero.
 - [`cudaq.estimate_resources`](https://nvidia.github.io/cuda-quantum/latest/api/languages/python_api.html#cudaq.estimate_resources) reports the gate count and circuit depth for SELECT, the step that applies the operation chosen by each label.
+
+**Running locally on a CPU?** In your terminal, run `export CUDAQ_DEFAULT_SIMULATOR=qpp-cpu` before starting Jupyter or running the exercise scripts.
 
 ### Optional Google Colab setup
 
@@ -174,8 +178,7 @@ $$
 H_{\mathrm{demo}}=0.5Z_0+0.25Z_1-0.75X_0X_1.
 $$
 
-It is a sum of the three Pauli words $Z_0$, $Z_1$, and $X_0X_1$. From
-`scripts/`, run `python 01_hamiltonian_is_not_gate.py`.
+It is a sum of the three Pauli words $Z_0$, $Z_1$, and $X_0X_1$. In Jupyter, run the exercise cell below. In a terminal, open `qis-examples/lcu-block-encoding/` and run `python scripts/01_hamiltonian_is_not_gate.py`.
 
 The NumPy demo constructs each unweighted Pauli word and their
 coefficient-weighted sum $H_{\mathrm{demo}}$. It displays the Hamiltonian
@@ -339,7 +342,7 @@ hardware experiment instead estimates quantities from measurement statistics.
 
 ### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 3 — verify a small encoding with PauliLCU
 
-From `scripts/`, run `python 03_lcu_algorithms.py` before reading the
+In Jupyter, run the exercise cell below. In a terminal, open `qis-examples/lcu-block-encoding/` and run `python scripts/03_lcu_algorithms.py` before reading the
 implementation. The program uses the one-qubit Hamiltonian
 
 $$
@@ -405,7 +408,7 @@ H=1.00X_0+0.80X_1+0.25X_2+0.08X_3
 -0.90Z_0Z_1-0.30Z_1Z_2-0.06Z_2Z_3.
 $$
 
-From `scripts/`, run `python 04_lcu_settings_lab.py`. It applies three
+In Jupyter, run the exercise cell below. In a terminal, open `qis-examples/lcu-block-encoding/` and run `python scripts/04_lcu_settings_lab.py`. It applies three
 coefficient thresholds and reports removed Pauli terms, the error
 $\lVert H-H_\epsilon\rVert_F$, and generic CUDA-Q resource counts for SELECT.
 

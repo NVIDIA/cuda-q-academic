@@ -12,6 +12,7 @@ jupyter:
 ---
 -->
 
+<!--
 ```python
 # SPDX-License-Identifier: Apache-2.0 AND CC-BY-NC-4.0
 #
@@ -27,6 +28,7 @@ jupyter:
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ```
+-->
 
 # Quantum Walks: Reading an Encoded Hamiltonian
 
@@ -64,6 +66,8 @@ Measuring the energy of a prepared quantum state can give different results on d
 - [`PauliLCU`](https://nvidia.github.io/cudaq-algorithms/guide/block_encodings.html) builds the starting encoding from weighted Pauli words.
 - [`Walk` and `walk.kernel(power=k)`](https://nvidia.github.io/cudaq-algorithms/guide/qubitization_qsvt.html#the-qubitization-walk) turn the encoding into a walk and build a circuit for $k$ steps.
 - [`walk.moments`](https://nvidia.github.io/cudaq-algorithms/guide/qubitization_qsvt.html#chebyshev-moments) computes the moments you’ll use to recover the mean, variance, and skewness of the prepared state’s energy distribution.
+
+**Running locally on a CPU?** In your terminal, run `export CUDAQ_DEFAULT_SIMULATOR=qpp-cpu` before starting Jupyter or running the exercise scripts.
 
 ### Optional Google Colab setup
 
@@ -366,7 +370,7 @@ The remainder has nonzero labels. The zero-label part is generally unnormalized:
 
 ### <span aria-hidden="true" style="display:none">🟩 </span>Exercise 3 — compare NumPy polynomials with a CUDA-Q walk
 
-Run the annotated script from this lesson directory:
+In Jupyter, run the exercise cell below. In a terminal, open `qis-examples/quantum-walks/` and run
 
 <pre><code>python scripts/01_walk_blocks.py</code></pre>
 
@@ -468,7 +472,7 @@ Compare the two three-qubit Hamiltonians supplied in [the exercise script](scrip
 
 *These are exact classical reference distributions. Stem positions are energies; heights are probabilities. Both panels use the same axes.*
 
-Predict the skewness signs, then run `python scripts/02_walk_moments.py`. The script measures moments 0–3, converts them to mean, variance, and skewness, and compares them with the figure's values. It uses exact simulator expectations.
+Predict the skewness signs. In Jupyter, run the exercise cell below. In a terminal, open `qis-examples/quantum-walks/` and run `python scripts/02_walk_moments.py`. The script measures moments 0–3, converts them to mean, variance, and skewness, and compares them with the figure's values. It uses exact simulator expectations.
 
 1. **Read the shapes, then check.** Predict the sign of each distribution's skewness from the figure. Do the measured mean, variance, and skewness agree with the reference values?
 2. **Identify the new information.** Compare $\mu_1$ and $\mu_2$ between A and B, then compare $\mu_3$. What difference between these distributions would we miss if we stopped at the first two moments?

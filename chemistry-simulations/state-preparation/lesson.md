@@ -12,6 +12,7 @@ jupyter:
 ---
 -->
 
+<!--
 ```python
 # SPDX-License-Identifier: Apache-2.0 AND CC-BY-NC-4.0
 #
@@ -27,6 +28,7 @@ jupyter:
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ```
+-->
 
 # State Preparation for Molecular Ground States
 
@@ -64,6 +66,8 @@ How can you tell whether a circuit prepares a good approximation to a molecule�
 - [`stateprep.hartree_fock`](https://nvidia.github.io/cudaq-algorithms/guide/state_prep.html#hartree-fock-references-and-fixed-parameter-ucc) prepares the closed-shell reference state used in both exercises.
 - The `stateprep` [`make_uccsd_operator_pool` and `make_upccgsd_operator_pool` functions](https://nvidia.github.io/cudaq-algorithms/guide/state_prep.html) build the two sets of excitation operators used to construct the trial circuits.
 - [`cudaq.observe`](https://nvidia.github.io/cuda-quantum/latest/api/languages/python_api.html#cudaq.observe) evaluates the energy of each prepared state.
+
+**Running locally on a CPU?** In your terminal, run `export CUDAQ_DEFAULT_SIMULATOR=qpp-cpu` before starting Jupyter or running the exercise scripts.
 
 ### Optional Google Colab setup
 
@@ -237,7 +241,7 @@ expectation-value computation.
 
 <p>Answers to these questions are printed in the script’s output.</p>
 
-<p>Run <code>python 02_hartree_fock_reference.py</code> from <code>scripts/</code>. It maps H₂/STO-3G integrals with CUDA-Q Algorithms' <code>chemistry.qubit_hamiltonian</code>. The HF reference is prepared with <code>stateprep.hartree_fock</code>, and CUDA-Q's <code>cudaq.observe</code> evaluates its energy. Compare the printed results for H₂ and stretched H₂O.</p>
+<p>In Jupyter, run the exercise cell below. In a terminal, open <code>chemistry-simulations/state-preparation/</code> and run <code>python scripts/02_hartree_fock_reference.py</code>. It maps H₂/STO-3G integrals with CUDA-Q Algorithms' <code>chemistry.qubit_hamiltonian</code>. The HF reference is prepared with <code>stateprep.hartree_fock</code>, and CUDA-Q's <code>cudaq.observe</code> evaluates its energy. Compare the printed results for H₂ and stretched H₂O.</p>
 
 <ol>
 <li>How far above the ground-state reference energy is the HF energy for each molecule, in Hartrees?</li>
@@ -350,7 +354,7 @@ allowed correlated states, but usually add parameters and circuit cost.
 
 <p>Answers to these questions are printed in the script’s output.</p>
 
-<p>Run <code>03_h2o_vqe_ansatz_comparison.py</code>. It constructs a frozen-core, stretched-H₂O CAS(2e,3o) model and uses CUDA-Q Algorithms' <code>chemistry.qubit_hamiltonian</code> to spin-expand the active-space integrals and apply the Jordan–Wigner transformation. It then builds UCCSD and UpCCGSD operator pools and uses fixed-parameter UCC kernels to prepare candidates. CUDA-Q evaluates each VQE energy with <code>cudaq.observe</code>. Compare HF, UCCSD and UpCCGSD candidates from their initial parameters, and their COBYLA VQE optimizations (up to 300 objective evaluations). Read both tables to answer:</p>
+<p>In Jupyter, run the exercise cell below. In a terminal, open <code>chemistry-simulations/state-preparation/</code> and run <code>python scripts/03_h2o_vqe_ansatz_comparison.py</code>. It constructs a frozen-core, stretched-H₂O CAS(2e,3o) model and uses CUDA-Q Algorithms' <code>chemistry.qubit_hamiltonian</code> to spin-expand the active-space integrals and apply the Jordan–Wigner transformation. It then builds UCCSD and UpCCGSD operator pools and uses fixed-parameter UCC kernels to prepare candidates. CUDA-Q evaluates each VQE energy with <code>cudaq.observe</code>. Compare HF, UCCSD and UpCCGSD candidates from their initial parameters, and their COBYLA VQE optimizations (up to 300 objective evaluations). Read both tables to answer:</p>
 
 <ol>
 <li>Which Slater determinants beyond the HF determinant acquire weight in the UCCSD and UpCCGSD candidates? Recall that a determinant's weight is the squared magnitude of its coefficient.</li>

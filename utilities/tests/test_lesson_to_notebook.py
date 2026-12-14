@@ -8,8 +8,6 @@ import unittest
 from zipfile import ZipFile
 from unittest.mock import patch
 
-import jupytext
-
 from ci.place_lesson_notebooks import place_notebooks
 from utilities import lesson_to_notebook as builder
 
@@ -47,6 +45,12 @@ class MarkdownLessonTest(unittest.TestCase):
     def write_lesson(self, body=""):
         self.path.write_text(self.header + "\n\n" + body)
 
+    def test_hidden_license_restored_before_title(self):
+        self.path.write_text("<!--\n```python\n# SPDX-License-Identifier: Apache-2.0\n```\n-->\n\n# Demo")
+        cells = builder.build(self.path).cells
+        self.assertEqual([(c.cell_type, c.source) for c in cells], [
+            ("code", "# SPDX-License-Identifier: Apache-2.0"), ("markdown", "# Demo")])
+
     def test_jupytext_preserves_alert_figure_and_exercise_order(self):
         self.write_lesson("> [!TIP]\n> ### Exercise 1\n>\n> ![Plot](plot.svg)\n\n" + self.exercise)
         cells = builder.build(self.path).cells
@@ -63,7 +67,7 @@ class MarkdownLessonTest(unittest.TestCase):
         capture = StringIO()
         namespace = {}
         # Run the real lesson launcher against an intentionally failing script.
-        launcher = jupytext.read(self.lcu_source).cells[6].source
+        launcher = builder.read_lesson(self.lcu_source).cells[6].source
         launcher = launcher.replace("lcu-block-encoding", "demo")
         with chdir(self.lesson.parent), redirect_stdout(capture):
             exec(launcher, namespace)
@@ -108,7 +112,7 @@ class MarkdownLessonTest(unittest.TestCase):
                 if path.is_file():
                     archive.write(path, f"{folder}/{path.relative_to(self.lesson)}")
             archive.writestr("cuda-q-academic-main/other/lesson.md", "# Different lesson")
-        cells = jupytext.read(self.lcu_source).cells
+        cells = builder.read_lesson(self.lcu_source).cells
         setup = cells[2].source.replace("qis-examples/lcu-block-encoding", "module/demo").splitlines(keepends=True)
         self.assertTrue(all(line.startswith("#") for line in setup))
         self.assertIn("# %pip install cudaq cudaq-algorithms numpy\n", setup)

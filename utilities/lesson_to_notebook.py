@@ -66,11 +66,20 @@ def notebook_markdown(text, folder):
     return re.sub(figures, embed, text, flags=re.IGNORECASE)
 
 
-def build(path):
+def read_lesson(path):
     import jupytext
+
+    # Restore the hidden license fence as the first notebook code cell.
+    source = path.read_text(encoding="utf-8")
+    source = re.sub(r"^<!--\n(```python\n# SPDX-License-Identifier:[^\n]*\n.*?)^(```)\n-->$",
+                    r"\1\2", source, count=1, flags=re.MULTILINE | re.DOTALL)
+    return jupytext.reads(source, fmt="md")
+
+
+def build(path):
     import nbformat
 
-    notebook = jupytext.read(path, fmt="md")
+    notebook = read_lesson(path)
     links = []
     calls = []
     for index, cell in enumerate(notebook.cells):

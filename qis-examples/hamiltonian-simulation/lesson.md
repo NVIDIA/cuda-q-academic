@@ -12,6 +12,7 @@ jupyter:
 ---
 -->
 
+<!--
 ```python
 # SPDX-License-Identifier: Apache-2.0 AND CC-BY-NC-4.0
 #
@@ -27,6 +28,7 @@ jupyter:
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ```
+-->
 
 # Hamiltonian Simulation with Product Formulas
 
@@ -249,16 +251,9 @@ $$
 P(q_1=1)=\frac{1-\langle Z_1\rangle}{2}.
 $$
 
-In other words, the curve gives the probability that a measurement finds the
-excitation on $q_1$.
+In the CUDA-Q Dynamics simulation below, the initial state $|01\rangle_{q_1q_0}$ places the excitation on $q_0$. The rise and return of $P(q_1=1)$ show the excitation moving between the coupled sites.
 
 ![CUDA-Q Dynamics simulation of excitation transfer in a detuned two-site XY exchange model. The system starts in |01>, with an excitation on q0, and the curve plots the probability P(q1 = 1) that it is found on q1.](images/dynamics_trajectory.svg)
-
-*Figure — CUDA-Q Dynamics directly simulates the fixed two-site XY exchange
-Hamiltonian from $|01\rangle_{q_1q_0}$, which places one excitation on
-$q_0$. The curve is $P(q_1=1)$: the probability that a measurement finds
-the excitation on $q_1$. Its rise and return show coherent excitation
-transfer between the coupled sites.*
 
 Many useful models instead have a time-dependent Hamiltonian $H(t)$, such as
 when an applied pulse, drive, or changing field changes the system. Their
@@ -271,7 +266,7 @@ $e^{-iHt}$. Here we deliberately hold $H$ fixed after preparation.
 
 <p>Answers to these questions are printed in the script’s output.</p>
 
-<p>From <code>scripts/</code>, run <code>python 01_dynamics_observables.py</code> with the defaults first. Then change one marked control at a time and compare with that baseline:</p>
+<p>In Jupyter, run the exercise cell below. In a terminal, open <code>qis-examples/hamiltonian-simulation/</code> and run <code>python scripts/01_dynamics_observables.py</code> with the defaults first. Then change one marked control at a time and compare with that baseline:</p>
 
 <ol>
 <li>Set <code>COUPLING = 0.60</code>. How do the excitation-transfer rate and peak population change? Restore <code>COUPLING = 1.2</code>.</li>
@@ -405,19 +400,11 @@ example is expressed directly as
 supplies the minus sign in $e^{-i\alpha Pt}$.
 
 CUDA-Q expands this one-word operation into elementary basis changes, parity
-computation, a phase rotation, and uncomputation. The circuit in the figure is
+computation, a phase rotation, and uncomputation. On the left, a finite Taylor sum approximates the $8\times8$ matrix for $e^{-i\alpha X_0X_1Z_2t}$. The circuit on the right is
 that exact `exp_pauli` expansion. The Exercise 2 input-preparation $X$ gate is
 deliberately not included because it is not part of the evolution operation.
 
 ![Matrix exponential versus CUDA-Q circuit: a finite Taylor approximation to the target unitary on the left and the exact exp_pauli circuit for the same X0 X1 Z2 Pauli word on the right.](images/matrix-exponential-vs-cudaq-circuit.png)
-
-*Figure — Two routes to the target one-word evolution,
-$e^{-i\alpha X_0X_1Z_2t}$. The left side constructs an $8\times8$ matrix
-approximation with a finite Taylor sum. The right side uses a short circuit:
-it is the exact gate-level expansion of CUDA-Q's `exp_pauli` call, without
-the separate input-preparation gate. The finite Taylor sum used in the
-exercise is a numerical approximation to the left-side matrix; the circuit is
-exact for this one Pauli word.*
 
 <table><tbody><tr><td align="left" bgcolor="#edf7e5" style="background-color: #edf7e5; color: #172016; border-left: 5px solid #589326; padding: 1em;">
 
@@ -425,7 +412,7 @@ exact for this one Pauli word.*
 
 <p>Answers to these questions are printed in the script’s output.</p>
 
-<p>From <code>scripts/</code>, run <code>python 02_matrix_exponential.py</code>.
+<p>In Jupyter, run the exercise cell below. In a terminal, open <code>qis-examples/hamiltonian-simulation/</code> and run <code>python scripts/02_matrix_exponential.py</code>.
 It holds the three-qubit
 Hamiltonian <code>H = ALPHA * X0 X1 Z2</code>, the input <code>|001&gt;</code>,
 and the total time fixed. It then makes two calculations:</p>
@@ -490,7 +477,7 @@ controls this error while keeping the circuit practical.
 
 <p>Answers to these questions are printed in the script’s output.</p>
 
-<p>From <code>scripts/</code>, run <code>python 03_commutation_check.py</code>.
+<p>In Jupyter, run the exercise cell below. In a terminal, open <code>qis-examples/hamiltonian-simulation/</code> and run <code>python scripts/03_commutation_check.py</code>.
 It prepares <code>|000⟩</code>
 and uses one final time for two three-qubit cases. Both share
 <code>A = α Z₀</code>. The second term is <code>B = β X₀ X₁</code> in the
@@ -650,7 +637,7 @@ comparison proxies, not device-runtime estimates.
 
 <p>Answers to these questions are printed in the script’s output.</p>
 
-<p>From <code>scripts/</code>, run <code>python 04_trotter_mechanics.py</code>.
+<p>In Jupyter, run the exercise cell below. In a terminal, open <code>qis-examples/hamiltonian-simulation/</code> and run <code>python scripts/04_trotter_mechanics.py</code>.
 It holds the original problem
 fixed, runs CUDA-Q Dynamics as the reference, and compares first-order
 product-formula trajectories with <code>r = 1, 2, 4, 8</code>. Open both
@@ -717,8 +704,7 @@ custom formula.
 
 <p>Answers to these questions are printed in the script’s output.</p>
 
-<p>From <code>scripts/</code>, run
-<code>python 05_advanced_product_formulas.py</code>. To make an equal-resource
+<p>In Jupyter, run the exercise cell below. In a terminal, open <code>qis-examples/hamiltonian-simulation/</code> and run <code>python scripts/05_advanced_product_formulas.py</code>. To make an equal-resource
 comparison visible, it uses a separate small two-qubit transverse-field Ising
 benchmark:</p>
 
