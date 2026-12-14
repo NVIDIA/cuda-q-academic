@@ -505,8 +505,8 @@ test:notebooks:markdown:
   extends: .test:markdown
   script:
     - python utilities/lesson_to_notebook.py --execute-built
-    - find lesson-artifacts -name lesson.executed.ipynb -exec
-        jupyter nbconvert --to html --output lesson {} +
+    - find lesson-artifacts -name "*.executed.ipynb" -exec
+        jupyter nbconvert --to html {} +
   artifacts:
     name: "markdown-lessons-executed-$CI_COMMIT_SHORT_SHA"
     when: always

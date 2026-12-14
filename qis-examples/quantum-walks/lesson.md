@@ -93,20 +93,23 @@ Using local Jupyter or NVIDIA Brev? Skip both cells in this section and continue
 
 ### All environments — initialize the exercises
 
-Run the cell below once per kernel session, including after a restart. Run it from the lesson folder to define `run_script`, which the exercise cells use.
+Run the cell below once per kernel session, including after a restart. It defines `run_script`, which runs each exercise from its lesson folder.
 
 ```python
 from pathlib import Path
 import subprocess
 import sys
 
-if not Path('scripts').is_dir():
-    raise FileNotFoundError('Start the kernel in the lesson folder containing scripts/.')
+lesson_dir = Path('quantum-walks')
+if not lesson_dir.is_dir():
+    lesson_dir = Path('.')
+if not (lesson_dir / 'scripts').is_dir():
+    raise FileNotFoundError('Open the notebook in its module or start the kernel in the lesson folder.')
 
 def run_script(path):
     """Show the script's output in this cell and raise if the exercise fails."""
     command = [sys.executable, '-u', path]
-    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as process:
+    with subprocess.Popen(command, cwd=lesson_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as process:
         for line in process.stdout:
             print(line, end='', flush=True)
         if process.wait() != 0:

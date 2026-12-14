@@ -48,12 +48,12 @@ The notebook builder discovers every `local_markdown` entry.
 
 Use a Jupytext Markdown lesson such as [LCU](qis-examples/lcu-block-encoding/lesson.md)
 as the template. Keep the Jupytext kernel header inside an HTML comment so Markdown previews open without a metadata table. Preserve the SPDX cell, Academic intro fields,
-commented Colab setup, and `run_script` helper. Update the Colab folder and packages
+commented Colab setup, and `run_script` helper. Update the exercise helper’s lesson directory, the Colab folder, and the packages
 for the lesson. List one glossary concept per bullet under **Key Terminology**.
 Keep both commented cells under **Optional Google Colab setup**. The first installs packages
 and downloads files. The second selects the downloaded lesson folder after a
 restart. Local Jupyter and Brev users skip both. Under **All environments**, define
-`run_script` from the current lesson folder.
+`run_script` so it locates the exercises from either the module folder or the lesson folder.
 Ordinary Markdown contains the prose, equations, and local figures.
 Use a bordered table with a green highlight for exercises. For the open-ended AI
 project, use the purple heading marker 🟪, background `#f4edf9`, and border
@@ -94,20 +94,20 @@ run_script("scripts/reference_energy.py")
   filename prefix is optional. Helpers imported by an exercise are tested through
   that exercise.
 - **Submitting and reviewing.** Edit the Markdown and scripts, then use the local
-  build commands below to refresh the clean notebook in the lesson folder. Include
+  build commands below to refresh the clean notebook in the module folder. Include
   it in your branch for review. CI independently regenerates and tests the notebook.
 
 ### Opening the generated notebooks
 
-Open `lesson.ipynb` next to `lesson.md` in a lesson folder on GitHub or GitLab.
+Open `<module>/<lesson>.ipynb` alongside the other notebooks in its module on GitHub or GitLab.
 The QIS Examples and Chemistry module READMEs link to both editions.
 The clean notebook, its scripts and its figures travel together with the repository.
 The private CI artifacts also include an executed copy and an HTML preview.
 
 In GitLab, open **Build → Pipelines**, select the pipeline for your commit,
 and open **test:notebooks:markdown → Job artifacts → Download**. Extract the
-ZIP and open `lesson-artifacts/<module>/<lesson>/lesson.executed.ipynb` in
-Jupyter to inspect the outputs. Open the sibling `lesson.ipynb` for a fresh run.
+ZIP and open `lesson-artifacts/<module>/<lesson>.executed.ipynb` in
+Jupyter to inspect the outputs. Open the sibling `<lesson>.ipynb` for a fresh run.
 Keep the extracted folders together so script and lesson links resolve.
 
 In Colab, open the clean notebook, select a GPU runtime, and uncomment and run
@@ -124,13 +124,13 @@ Commit the Markdown, scripts, figures, and catalog entry. On every created
 pipeline, `build:notebooks:markdown` runs the converter unit tests and builds
 all lessons marked `local_markdown`. The build job saves the clean notebooks
 with their source files. The dependent GPU job `test:notebooks:markdown`
-downloads that artifact, executes each notebook in its own folder and fresh
+downloads that artifact, executes each notebook from the module folder in a fresh
 kernel, and saves the outputs. A second job, `test:scripts:markdown`, independently
 runs each linked exercise from the same build. Both checks must pass.
 
 On a push or manual pipeline for `main`, `publish:notebooks:markdown` takes
 the clean notebooks from the build artifact after the test stage passes. It
-places each one beside its catalogued Markdown source and commits any changes
+places each one at `<module>/<lesson>.ipynb` and commits any changes
 to `main`. Publication uses a normal fast-forward push, skips superseded
 pipelines, and makes no commit when the notebooks already match. The public
 GitHub repository receives these files through the project's GitLab-to-GitHub

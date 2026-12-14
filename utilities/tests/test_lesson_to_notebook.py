@@ -52,7 +52,7 @@ class MarkdownLessonTest(unittest.TestCase):
         cells = builder.build(self.path).cells
         self.assertIn(builder.GREEN_BOX, cells[-2].source)
         self.assertIn("![Plot](data:image/svg+xml;base64,PHN2Zy8+)", cells[-2].source)
-        self.assertIn("[Exercise script](scripts/example.py)", cells[-2].source)
+        self.assertIn("[Exercise script](demo/scripts/example.py)", cells[-2].source)
         self.assertEqual(cells[-1].source, 'run_script("scripts/example.py")')
 
     def test_script_call_displays_output_and_propagates_failure(self):
@@ -64,7 +64,8 @@ class MarkdownLessonTest(unittest.TestCase):
         namespace = {}
         # Run the real lesson launcher against an intentionally failing script.
         launcher = jupytext.read(self.lcu_source).cells[6].source
-        with chdir(self.lesson), redirect_stdout(capture):
+        launcher = launcher.replace("lcu-block-encoding", "demo")
+        with chdir(self.lesson.parent), redirect_stdout(capture):
             exec(launcher, namespace)
             with self.assertRaises(subprocess.CalledProcessError):
                 exec(cells[-1].source, namespace)
@@ -74,13 +75,13 @@ class MarkdownLessonTest(unittest.TestCase):
     def test_build_refreshes_only_artifacts(self):
         self.write_lesson(self.exercise)
         self.run_cli()
-        artifact = self.output / "module/demo/lesson.ipynb"
+        artifact = self.output / "module/demo.ipynb"
         original = artifact.read_bytes()
         script = self.lesson / "scripts/example.py"
         script.write_text("print(43)\n")
         self.run_cli()
         self.assertEqual(original, artifact.read_bytes())
-        self.assertEqual((artifact.parent / "scripts/example.py").read_bytes(), script.read_bytes())
+        self.assertEqual((artifact.parent / "demo/scripts/example.py").read_bytes(), script.read_bytes())
         self.write_lesson("Revised description.")
         self.run_cli()
         self.assertNotEqual(original, artifact.read_bytes())
@@ -90,13 +91,13 @@ class MarkdownLessonTest(unittest.TestCase):
         self.output = self.root / "lesson-artifacts"
         self.write_lesson("Ready to publish")
         self.run_cli()
-        bundle = self.output / "module/demo"
-        (bundle / "lesson.executed.ipynb").write_text("execution output")
+        bundle = self.output / "module"
+        (bundle / "demo.executed.ipynb").write_text("execution output")
         paths = place_notebooks(self.root)
-        self.assertEqual(paths, [Path("module/demo/lesson.ipynb")])
-        self.assertEqual(self.path.with_suffix(".ipynb").read_bytes(),
-                         (bundle / "lesson.ipynb").read_bytes())
-        self.assertFalse((self.lesson / "lesson.executed.ipynb").exists())
+        self.assertEqual(paths, [Path("module/demo.ipynb")])
+        self.assertEqual((self.root / paths[0]).read_bytes(),
+                         (bundle / "demo.ipynb").read_bytes())
+        self.assertFalse((self.root / "module/demo.executed.ipynb").exists())
 
     def test_colab_downloads_the_lesson_and_runs_it_after_restart(self):
         self.write_lesson(self.exercise)
@@ -158,7 +159,7 @@ class MarkdownLessonTest(unittest.TestCase):
         self.catalog["lessons"]["next"] = {
             "source_kind": "local_markdown", "repo_path": "module/next/lesson.md"}
         self.run_cli()
-        notebooks = sorted(self.output.rglob("lesson.ipynb"))
+        notebooks = sorted(self.output.glob("module/*.ipynb"))
         self.assertEqual(len(notebooks), 2)
         original = [nb.read_bytes() for nb in notebooks]
         self.run_cli()

@@ -1,4 +1,4 @@
-"""Copy the clean notebook from each CI build bundle beside its Markdown source."""
+"""Copy the clean notebook from each CI build bundle into its module folder."""
 
 import argparse
 import json
@@ -18,7 +18,7 @@ def place_notebooks(root):
             raise ValueError(f"Invalid Markdown lesson path: {source}")
         if not (root / source).is_file():
             raise FileNotFoundError(root / source)
-        notebook = source.with_suffix(".ipynb")
+        notebook = source.parent.with_name(source.parent.name + ".ipynb")
         shutil.copyfile(root / "lesson-artifacts" / notebook, root / notebook)
         placed.append(notebook)
     return placed

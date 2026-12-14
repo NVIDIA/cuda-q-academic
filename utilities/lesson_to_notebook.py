@@ -30,14 +30,17 @@ def require_file(folder, name, location):
 
 
 def notebook_prose(text, folder):
-    """Validate links that readers can open from the extracted artifact."""
+    """Resolve lesson-relative links from the module-level notebook."""
     links = r"""(?P<prefix>\]\(|href=["'])(?P<path>(?:[\w.-]+/)*[\w.-]+\.(?:md|py|ipynb))(?P<fragment>#[\w.-]+)?(?=[)"'])"""
-    for match in re.finditer(links, text):
+
+    def module_link(match):
         target = match["path"]
         resolved = (folder / target).resolve()
         if not resolved.is_relative_to(ROOT) or not resolved.is_file():
             raise ValueError(f"{folder}: missing linked file {target}")
-    return text
+        return match["prefix"] + os.path.relpath(resolved, folder.parent) + (match["fragment"] or "")
+
+    return re.sub(links, module_link, text)
 
 
 def notebook_markdown(text, folder):
@@ -113,20 +116,28 @@ def build_lesson(path, destination):
 
     notebook = build(path)
     # Only replace a directory this tool populated on a previous build.
-    if destination.exists() and not (destination / "lesson.ipynb").is_file():
+    public_name = destination.name + ".ipynb"
+    existing_build = ((destination / "lesson.ipynb").is_file()
+                      or ((destination / "lesson.md").is_file()
+                          and (destination.parent / public_name).is_file()))
+    if destination.exists() and not existing_build:
         raise ValueError(f"Choose an empty output location; {destination} already exists")
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
         work = Path(temp) / "new"
         shutil.copytree(path.parent, work, ignore=shutil.ignore_patterns(
             "lesson*.ipynb", "__pycache__", ".ipynb_checkpoints"))
-        nbformat.write(notebook, work / "lesson.ipynb")
+        clean = Path(temp) / public_name
+        nbformat.write(notebook, clean)
         previous = Path(temp) / "previous"
         if destination.exists():
             destination.rename(previous)
         try:
             work.rename(destination)
+            clean.replace(destination.parent / clean.name)
         except OSError:
+            if destination.exists() and not work.exists():
+                destination.rename(work)
             if previous.exists():
                 previous.rename(destination)
             raise
@@ -142,7 +153,7 @@ def execute(path, kernel):
         client = NotebookClient(notebook, kernel_name=kernel, timeout=1800)
         client.execute(cwd=str(path.parent), env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
     finally:
-        nbformat.write(notebook, path.with_name("lesson.executed.ipynb"))
+        nbformat.write(notebook, path.with_suffix(".executed.ipynb"))
 
 
 def main():
@@ -168,7 +179,7 @@ def main():
         destination = (args.output_dir / relative.parent).resolve()
         if destination.is_relative_to(path.parent) or path.parent.is_relative_to(destination):
             parser.error(f"Output overlaps lesson sources: {destination}")
-        notebook = destination / "lesson.ipynb"
+        notebook = destination.parent / (destination.name + ".ipynb")
         if not (args.execute_built or args.test_scripts):
             print(f"Building {relative} -> {notebook}", flush=True)
             build_lesson(path, destination)
@@ -179,7 +190,7 @@ def main():
         for notebook in notebooks:
             try:
                 if args.test_scripts:
-                    test_scripts(notebook.parent)
+                    test_scripts(notebook.with_suffix(""))
                 else:
                     print(f"Executing {notebook}", flush=True)
                     execute(notebook, args.kernel)
@@ -187,7 +198,7 @@ def main():
                 traceback.print_exc()
                 failed.append(str(notebook))
             else:
-                print(f"Passed {notebook.parent if args.test_scripts else notebook}", flush=True)
+                print(f"Passed {notebook.with_suffix('') if args.test_scripts else notebook}", flush=True)
         if failed:
             label = "script bundles" if args.test_scripts else "notebooks"
             sys.exit(f"Failed {label}:\n" + "\n".join(failed))

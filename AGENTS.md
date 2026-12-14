@@ -36,7 +36,7 @@ When a user asks what content exists, which track or lesson covers a topic, what
 2. Use `lessons` to resolve a lesson's title, links, prerequisites, difficulty, keywords, summary, and cross-track membership. Shared notebooks appear once and may be referenced by multiple tracks.
 3. Use `widget_gallery_order` plus `widgets` to enumerate the live Visualization Gallery. Widget source files may live on the `widgets-as-html` branch even when they are absent from `main`; rely on each widget's `source_url` and `source_repo_path`.
 4. When a lesson has `source_kind == "external_notebook"`, trust the catalog link instead of searching for a local file in this repo.
-5. For `source_kind == "local_markdown"`, open the catalog’s `repo_path` to read the Jupytext `lesson.md`. Follow its exercise links into the lesson’s `scripts/` folder. CI builds and tests a clean `lesson.ipynb` for publication beside `lesson.md` on `main`. It saves the executed notebook with the lesson files under `lesson-artifacts/<module>/<lesson>/`. See [Testing the Markdown lessons in CI](CONTRIBUTING.md#testing-the-markdown-lessons-in-ci) for the jobs and local commands.
+5. For `source_kind == "local_markdown"`, open the catalog’s `repo_path` to read the Jupytext `lesson.md`. Follow its exercise links into the lesson’s `scripts/` folder. CI builds and tests a clean `<module>/<lesson>.ipynb` for publication alongside the module’s other notebooks on `main`. It saves the executed notebook with the lesson files under `lesson-artifacts/<module>/`. See [Testing the Markdown lessons in CI](CONTRIBUTING.md#testing-the-markdown-lessons-in-ci) for the jobs and local commands.
 6. When `curriculum.json` and a lesson intro disagree, update the catalog and the lesson source in the same change.
 
 
