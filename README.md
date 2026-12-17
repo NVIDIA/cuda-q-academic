@@ -3,6 +3,12 @@
 
 > **🚀 Start Your Journey Here**
 >
+> **🎬 Use an AI agent to explore CUDA-Q Academic (5 min)**
+>
+> See how to find lessons that fit your course, check prerequisites and GPU requirements, and combine two notebooks into a new exercise.
+>
+> https://github.com/user-attachments/assets/5f6c89eb-4ce8-4a55-a0db-e5a8384a1a9f
+>
 > * Visit the **[CUDA-Q Academic Learning Paths](https://nvidia.github.io/cuda-q-academic/learningpath.html)** to launch the modules and build a custom curriculum.
 > * Browse the **[CUDA-Q Academic Visualization Gallery](https://nvidia.github.io/cuda-q-academic/visualization-gallery.html)** to experiment with the interactive tools featured in the lessons.
 > * **Stay Connected:** [Sign up for the CUDA-Q newsletter](https://www.nvidia.com/en-us/solutions/quantum-computing/cuda-q-newsletter/) to get updates on tutorials, releases, and events.
