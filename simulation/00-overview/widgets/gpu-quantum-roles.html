@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GPUs across quantum computing</title><style>
+:root{color-scheme:light;--ink:#17252b;--muted:#52636b;--green:#76b900;--green-text:#416b00;--blue:#176398;--line:#d7e2e4}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}main{padding:24px}h2{font-size:clamp(22px,3.2vw,30px);line-height:1.2;margin:0 0 16px}h3{margin:0 0 10px;font-size:20px}p{margin:0 0 14px}button{font:inherit;cursor:pointer;color:inherit}a{color:var(--blue);text-underline-offset:3px}button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}svg{display:block;width:100%;height:auto}svg text{font-family:system-ui,sans-serif}.muted{color:var(--muted);font-size:14px}.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0}.toolbar button,.plain{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 13px}.toolbar button[aria-pressed=true]{border-color:var(--green);background:#eff7e5;font-weight:700}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}.detail{border-top:2px solid var(--green);padding:22px 0 0;margin-top:18px}.detail p{max-width:72ch}.eyebrow{color:var(--green-text);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.note{margin-top:20px}.scroll{overflow-x:auto}details{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;font-weight:600}table{border-collapse:collapse;width:100%;margin-top:14px;font-size:14px}th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child,td:first-child{padding-left:0}tbody tr.nonzero{background:#f4f9ec}input[type=range]{accent-color:var(--green);max-width:100%}@media(max-width:520px){main{padding:18px 12px}body{font-size:15px}}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px}.role{display:flex;flex-direction:column;align-items:center;border:0;border-right:1px solid var(--line);background:#fff;padding:10px 20px 18px;text-align:center;border-bottom:3px solid transparent}.role:last-child{border-right:0}.role[aria-expanded=true]{border-bottom-color:var(--green);background:#f6faef}.role:hover{background:#f8faf6}.role svg{height:170px;flex-shrink:0}.role-title{display:block;font-size:clamp(18px,2.4vw,23px);font-weight:700;margin:20px 0 10px}.role-caption{display:block;font-size:16px;line-height:1.5}@media(max-width:570px){.roles{grid-template-columns:1fr}.role{border-right:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:95px 1fr;text-align:left;padding:14px 8px;gap:0 16px}.role svg{grid-row:1/3;height:90px}.role-title{margin:0 0 6px;font-size:19px}.role-caption{font-size:14px}.role[aria-expanded=true]{border-bottom:3px solid var(--green)}}</style></head><body><main><h2>GPUs across quantum computing</h2><p class="muted">Select an area to explore how GPUs support quantum computing.</p><div class="roles"><button class="role" data-role="simulation" aria-expanded="false" aria-controls="role-detail"><svg viewBox="65 100 370 245" aria-hidden="true"><defs xmlns="http://www.w3.org/2000/svg">
+    <marker id="arrow-simulation" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#176398" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+  <style xmlns="http://www.w3.org/2000/svg">
+    text { font-family: Arial, Helvetica, sans-serif; fill: #17252b; }
+    .figure-title { font-size: 34px; font-weight: 700; }
+    .heading { font-size: 29px; font-weight: 700; }
+    .caption { font-size: 23px; }
+    .device-label { font-size: 21px; font-weight: 700; }
+    .note { font-size: 20px; fill: #52636b; }
+    .line { fill: none; stroke: #176398; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+    .node { fill: #76b900; stroke: #176398; stroke-width: 2.5; }
+    .gate { fill: #edf6dd; stroke: #176398; stroke-width: 3.5; }
+  </style>
+
+  <g xmlns="http://www.w3.org/2000/svg" aria-label="Quantum circuit illustration">
+    <path d="M90 143H406 M90 193H406 M90 243H406 M90 293H406" class="line" />
+    <rect x="111" y="122" width="42" height="42" rx="2" class="gate" />
+    <text x="132" y="152" font-size="27" text-anchor="middle">H</text>
+    <path d="M203 143V193 M273 193V243 M343 243V293" class="line" />
+    <circle cx="203" cy="143" r="6.5" class="node" />
+    <circle cx="273" cy="193" r="6.5" class="node" />
+    <circle cx="343" cy="243" r="6.5" class="node" />
+    <circle cx="203" cy="193" r="12" fill="#f7faf9" stroke="#176398" stroke-width="3.5" />
+    <circle cx="273" cy="243" r="12" fill="#f7faf9" stroke="#176398" stroke-width="3.5" />
+    <circle cx="343" cy="293" r="12" fill="#f7faf9" stroke="#176398" stroke-width="3.5" />
+    <path d="M194 193H212 M203 184V202 M264 243H282 M273 234V252 M334 293H352 M343 284V302" class="line" />
+  </g>
+
+  
+  </svg><span class="role-title">Quantum simulation</span><span class="role-caption">Test algorithms and model quantum systems</span></button><button class="role" data-role="integration" aria-expanded="false" aria-controls="role-detail"><svg viewBox="535 100 400 245" aria-hidden="true"><defs xmlns="http://www.w3.org/2000/svg">
+    <marker id="arrow-integration" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#176398" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+  <style xmlns="http://www.w3.org/2000/svg">
+    text { font-family: Arial, Helvetica, sans-serif; fill: #17252b; }
+    .figure-title { font-size: 34px; font-weight: 700; }
+    .heading { font-size: 29px; font-weight: 700; }
+    .caption { font-size: 23px; }
+    .device-label { font-size: 21px; font-weight: 700; }
+    .note { font-size: 20px; fill: #52636b; }
+    .line { fill: none; stroke: #176398; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+    .node { fill: #76b900; stroke: #176398; stroke-width: 2.5; }
+    .gate { fill: #edf6dd; stroke: #176398; stroke-width: 3.5; }
+  </style>
+
+  <g xmlns="http://www.w3.org/2000/svg" aria-label="Classical computing resources connected to a quantum processor">
+    <rect x="554" y="153" width="48" height="122" rx="3" class="line" />
+    <rect x="612" y="125" width="58" height="150" rx="3" class="line" />
+    <rect x="680" y="153" width="48" height="122" rx="3" class="line" />
+    <path d="M554 193H602 M554 234H602 M612 162H670 M612 200H670 M612 238H670 M680 193H728 M680 234H728" class="line" />
+    <path d="M568 174H588 M568 215H588 M568 255H588 M628 144H654 M628 182H654 M628 220H654 M628 258H654 M694 174H714 M694 215H714 M694 255H714" fill="none" stroke="#76b900" stroke-width="5" stroke-linecap="round" />
+    <path d="M577 275V292 M641 275V292 M704 275V292 M565 292H716" class="line" />
+    <text x="641" y="324" text-anchor="middle" class="device-label">CPU / GPU</text>
+    <path d="M750 205H792" class="line" marker-start="url(#arrow-integration)" marker-end="url(#arrow-integration)" />
+    <rect x="820" y="160" width="84" height="84" rx="5" class="gate" />
+    <path d="M834 148V160 M852 148V160 M870 148V160 M888 148V160 M834 244V256 M852 244V256 M870 244V256 M888 244V256 M808 174H820 M808 192H820 M808 210H820 M808 228H820 M904 174H916 M904 192H916 M904 210H916 M904 228H916" class="line" />
+    <path d="M832 184H892 M832 218H892 M858 184V218" class="line" />
+    <circle cx="858" cy="184" r="5" class="node" />
+    <circle cx="858" cy="218" r="9" fill="#edf6dd" stroke="#176398" stroke-width="3" />
+    <path d="M852 218H864 M858 212V224" class="line" />
+    <text x="862" y="324" text-anchor="middle" class="device-label">QPU</text>
+  </g>
+
+  
+  </svg><span class="role-title">HPC–QPU integration</span><span class="role-caption">Connect high-performance computing with quantum processors</span></button><button class="role" data-role="ai" aria-expanded="false" aria-controls="role-detail"><svg viewBox="1020 85 330 250" aria-hidden="true"><defs xmlns="http://www.w3.org/2000/svg">
+    <marker id="arrow-ai" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#176398" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+  <style xmlns="http://www.w3.org/2000/svg">
+    text { font-family: Arial, Helvetica, sans-serif; fill: #17252b; }
+    .figure-title { font-size: 34px; font-weight: 700; }
+    .heading { font-size: 29px; font-weight: 700; }
+    .caption { font-size: 23px; }
+    .device-label { font-size: 21px; font-weight: 700; }
+    .note { font-size: 20px; fill: #52636b; }
+    .line { fill: none; stroke: #176398; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+    .node { fill: #76b900; stroke: #176398; stroke-width: 2.5; }
+    .gate { fill: #edf6dd; stroke: #176398; stroke-width: 3.5; }
+  </style>
+
+  <g xmlns="http://www.w3.org/2000/svg" aria-label="AI network illustration">
+    <path d="M1050 212L1170 142 M1050 212H1170 M1050 212L1170 282 M1170 142L1320 112 M1170 142L1320 172 M1170 212L1320 192 M1170 212L1320 232 M1170 282L1320 252 M1170 282L1320 312" class="line" />
+    <circle cx="1050" cy="212" r="10" class="node" />
+    <circle cx="1170" cy="142" r="8.5" class="node" />
+    <circle cx="1170" cy="212" r="8.5" class="node" />
+    <circle cx="1170" cy="282" r="8.5" class="node" />
+    <circle cx="1320" cy="112" r="8" class="node" />
+    <circle cx="1320" cy="172" r="8" class="node" />
+    <circle cx="1320" cy="192" r="8" class="node" />
+    <circle cx="1320" cy="232" r="8" class="node" />
+    <circle cx="1320" cy="252" r="8" class="node" />
+    <circle cx="1320" cy="312" r="8" class="node" />
+  </g>
+
+  </svg><span class="role-title">AI for quantum</span><span class="role-caption">Support calibration, decoding, and algorithm design</span></button></div><section id="role-detail" class="detail" hidden aria-labelledby="role-heading"><div class="toolbar"><span id="role-label" class="eyebrow"></span><button id="close-role" class="plain" style="margin-left:auto">Close explanation</button></div><h3 id="role-heading"></h3><p id="role-explanation"></p><p id="role-methods" hidden><a id="methods-map-link" href="simulation-methods.html" target="_blank" rel="noopener noreferrer">Explore simulation methods →</a> <span class="muted">Section 2</span><span id="role-map-status" class="muted" role="status" hidden></span></p><p id="role-example"></p></section></main><script>const roles=[{"key": "simulation", "title": "Quantum simulation", "caption": "Test algorithms and model quantum systems", "heading": "Check a calculation before running it on quantum hardware", "explanation": "A classical simulator gives us a controlled setting for testing an algorithm, inspecting its state and comparing its outputs with known results. Adding selected noise processes lets us investigate how hardware imperfections affect a circuit. Simulation also supports the co-design of fault-tolerant quantum processors and the software that runs on them. For example, we can investigate how the choice of error-correcting code and the accuracy of individual gates affect the number of physical qubits needed to achieve a given logical error rate.", "example": "On JUPITER, researchers simulated magic-state preparation with coherent errors and leakage to study how these imperfections propagate through the protocol. The simulation connects a model of physical errors to the resources needed for fault-tolerant computation.", "source_title": "Read the JUPITER simulation study", "source_url": "https://nvidia.github.io/cuda-quantum/blogs/blog/2026/10/19/jupiter-magic-state-simulation/"}, {"key": "integration", "title": "HPC\u2013QPU integration", "caption": "Connect high-performance computing with quantum processors", "heading": "Combine classical and quantum processing", "explanation": "Hybrid workflows combine quantum operations with classical processing on CPUs and GPUs. GPU-accelerated simulation lets us develop and test these workflows before running their quantum operations on real quantum hardware. Classical processors also prepare inputs, analyze measurements, and feed results back to guide subsequent operations. For tasks such as real-time error-correction decoding, this feedback must arrive within the QPU\u2019s timing requirements, making low-latency communication between the GPU and QPU essential.", "example": "Quantinuum\u2019s Helios uses an NVIDIA GPU connected through NVQLink to interpret error-correction measurements and guide subsequent quantum operations.", "source_title": "Read about real-time decoding on Helios", "source_url": "https://www.quantinuum.com/blog/quantinuum-demonstrates-real-time-decoding-with-universal-logic"}, {"key": "ai", "title": "AI for quantum", "caption": "Support calibration, decoding, and algorithm design", "heading": "Use AI to support quantum hardware and algorithm design", "explanation": "GPUs can train and run AI models that help calibrate quantum processors, interpret error-correction measurements, and propose quantum circuits. Simulation supports this work by supplying training data and helping evaluate proposed circuits before they run on real quantum hardware.", "example": "The NVIDIA Ising Decoding training framework uses cuStabilizer to generate simulated training data for neural-network decoders.", "source_title": "Read how Ising Decoding generates training data", "source_url": "https://developer.nvidia.com/blog/nvidia-ising-introduces-ai-powered-workflows-to-build-fault-tolerant-quantum-systems/"}];
+const panel=document.getElementById('role-detail');let selected=null;
+function selectRole(key){selected=selected===key?null:key;document.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.role===selected)));panel.hidden=!selected;document.getElementById('role-methods').hidden=selected!=='simulation';document.getElementById('role-map-status').hidden=true;if(!selected)return;const r=roles.find(r=>r.key===selected);document.getElementById('role-label').textContent=r.title;document.getElementById('role-heading').textContent=r.heading;document.getElementById('role-explanation').textContent=r.explanation;const p=document.getElementById('role-example'),label=document.createElement('strong'),link=document.createElement('a');label.textContent='Example: ';const phrase={simulation:'JUPITER',integration:'Helios',ai:'NVIDIA Ising Decoding'}[key],at=r.example.indexOf(phrase);link.textContent=phrase;link.href=r.source_url;link.target='_blank';link.rel='noopener noreferrer';p.replaceChildren(label,document.createTextNode(r.example.slice(0,at)),link,document.createTextNode(r.example.slice(at+phrase.length)));}
+// Standalone figures open the sibling map. Embedded figures ask their lesson host to jump to it.
+const methodsLink=document.getElementById('methods-map-link');
+const mapStatus=document.getElementById('role-map-status');
+methodsLink.addEventListener('click',event=>{
+  if(window.parent===window)return;
+  event.preventDefault();
+  mapStatus.textContent=' The methods map is earlier in section 2. Run its display cell if needed.';
+  mapStatus.hidden=false;
+  parent.postMessage({type:'cudaq-widget-navigate',id:'gpu-quantum-roles',target:'simulation-methods'},'*');
+});
+window.addEventListener('message',event=>{
+  const data=event.data;
+  if(event.source!==parent||!data||data.type!=='cudaq-widget-navigated'||data.target!=='simulation-methods')return;
+  if(data.found)mapStatus.hidden=true;
+});
+document.querySelectorAll('[data-role]').forEach(b=>b.addEventListener('click',()=>selectRole(b.dataset.role)));document.getElementById('close-role').addEventListener('click',()=>{const key=selected;selectRole(key);document.querySelector('[data-role="'+key+'"]').focus()});
+</script></body></html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory required to store a state vector</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px 18px;background:white;color:#17252b;font:16px/1.45 system-ui,sans-serif}
+header{display:flex;gap:8px 16px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+h2{font-size:19px;margin:0}output{font-weight:650;font-variant-numeric:tabular-nums;color:#416b00}
+p{margin:4px 0 0;color:#52636b;font-size:14px}
+svg{display:block;width:100%;cursor:crosshair;touch-action:pan-y;border-radius:4px}
+svg:focus-visible{outline:2px solid #176398}text{font-size:13px;fill:#52636b;font-variant-numeric:tabular-nums}
+.mark{font-weight:600;fill:#17252b}.amount{font-weight:700;fill:#416b00}
+@media(max-width:560px){body{padding:10px}text{font-size:12px}header{display:block}}
+</style>
+</head>
+<body>
+<header><h2>State-vector storage</h2><output id="readout"></output></header>
+<p id="hint">Hover over a point, tap the curve, or use the arrow keys to check the memory required.</p>
+<svg id="plot" role="slider" aria-label="Number of qubits" aria-describedby="hint" aria-valuemin="25" aria-valuemax="50" tabindex="0"></svg>
+<noscript>Storage doubles with each additional qubit, from 537 MB at 25 qubits to 18 PB at 50 qubits.</noscript>
+<script>
+const plot=document.getElementById('plot'),readout=document.getElementById('readout');
+const left=44, topY=40, bottom=255;
+let width,selected=32;
+const x=n=>left+(width-left-22)*(n-25)/25;
+const y=n=>bottom-(bottom-topY)*16*2**n/2e16;
+function memory(n){
+ const bytes=16*2**n,unit=Math.floor(Math.log10(bytes)/3);
+ return Number((bytes/1000**unit).toPrecision(3))+' '+['B','kB','MB','GB','TB','PB'][unit];
+}
+function element(type,attrs,label){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',type);
+ for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+ if(label!==undefined)el.textContent=label;
+ plot.append(el);return el;
+}
+function line(x1,y1,x2,y2,stroke){element('line',{x1,y1,x2,y2,stroke})}
+function text(x,y,label,anchor='middle',kind=''){element('text',{x,y,'text-anchor':anchor,class:kind},label)}
+function show(n){
+ selected=Math.max(25,Math.min(n,50));
+ const label=selected+' qubits · '+memory(selected);
+ readout.textContent=label;
+ plot.setAttribute('aria-valuenow',selected);plot.setAttribute('aria-valuetext',label);
+ const ring=document.getElementById('ring');
+ ring.setAttribute('cx',x(selected));ring.setAttribute('cy',y(selected));
+}
+function draw(){
+ width=Math.max(300,Math.round(plot.getBoundingClientRect().width));
+ plot.setAttribute('viewBox','0 0 '+width+' 312');plot.style.height='312px';plot.replaceChildren();
+ text(left,20,'Memory (PB)','start','mark');
+ for(let i=0;i<=20;i+=5){
+  const yy=bottom-(bottom-topY)*i/20;
+  line(left,yy,x(50),yy,'#d7e2e4');text(left-10,yy+4,i,'end');
+ }
+ const ns=Array.from({length:26},(_,i)=>25+i);
+ for(let i=25;i<=50;i+=5)text(x(i),bottom+23,i);
+ text((left+x(50))/2,303,'Qubits','middle','mark');
+ element('polyline',{points:ns.map(n=>x(n)+','+y(n)).join(' '),fill:'none',stroke:'#629c00','stroke-width':2.8});
+ for(const n of ns)element('circle',{cx:x(n),cy:y(n),r:4.2,fill:'#609600',stroke:'#fff','stroke-width':1,'data-n':n});
+ for(const n of (width<570?[25,38,50]:[25,38,47,50])){
+  const anchor=n===25?'start':n>=47?'end':'middle';
+  const dx=n===25?0:n>=47?-13:0;
+  const yy=n===50?y(n)-16:n===47?y(n)-34:y(n)-65;
+  if(n!==50)line(x(n),yy+25,x(n),y(n)-9,'#90a2a8');
+  text(x(n)+dx,yy,n+' qubits',anchor,'mark');
+  text(x(n)+dx,yy+18,memory(n),anchor,'amount');
+ }
+ element('circle',{id:'ring',r:7.3,fill:'none',stroke:'#176398','stroke-width':2});
+ show(selected);
+}
+function point(e){
+ const bounds=plot.getBoundingClientRect();
+ const local=(e.clientX-bounds.left)*width/bounds.width;
+ show(Math.round(25+25*(local-left)/(x(50)-left)));
+}
+plot.addEventListener('pointermove',point);plot.addEventListener('pointerdown',point);
+plot.addEventListener('keydown',e=>{
+ const values={ArrowLeft:selected-1,ArrowDown:selected-1,ArrowRight:selected+1,ArrowUp:selected+1,Home:25,End:50};
+ if(Object.hasOwn(values,e.key)){e.preventDefault();show(values[e.key])}
+});
+draw();window.addEventListener('resize',()=>{if(Math.max(300,Math.round(plot.getBoundingClientRect().width))!==width)draw()});
+</script>
+</body></html>

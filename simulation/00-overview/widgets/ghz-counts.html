@@ -1,0 +1,235 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GHZ measurement counts</title><style>html,body{margin:0;background:#fff;color:#17252b}body{padding:8px}button{cursor:pointer}:focus-visible{outline:3px solid #176398;outline-offset:3px}</style></head><body><div id="ghz-text-with-bars" class="viz-dotted-background">
+  <style>
+    #ghz-text-with-bars { padding: 12px 0; }
+    #ghz-text-with-bars .ghz-output {
+      color-scheme: light; background: #fff; color: #17252b;
+      border: 1px solid #d5dce5; border-radius: 16px; padding: 26px;
+      box-sizing: border-box; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    #ghz-text-with-bars .ghz-output * { box-sizing: border-box; }
+    #ghz-text-with-bars h2 {
+      margin: 0 90px 5px 0; letter-spacing: -.025em;
+      font: 650 24px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    #ghz-text-with-bars .ghz-context { color: #52636b; margin: 0 0 22px; font-size: 14px; }
+    #ghz-text-with-bars .ghz-toolbar { display: flex; flex-wrap: wrap; gap: 10px 15px; align-items: center; margin-bottom: 22px; }
+    #ghz-text-with-bars .ghz-run {
+      border: 0; border-radius: 8px; padding: 11px 18px; min-height: 44px;
+      font: 650 15px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #17252b; background: #76b900;
+    }
+    #ghz-text-with-bars .ghz-run:hover:not(:disabled) { background: #83c70b; }
+    #ghz-text-with-bars .ghz-run:disabled { opacity: .65; cursor: wait; }
+    #ghz-text-with-bars .ghz-shot-label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    #ghz-text-with-bars .ghz-shots { width: 11ch; min-height: 44px; border: 1px solid #b8c3cb; border-radius: 6px; padding: 8px; color: #17252b; background: #fff; font: inherit; }
+    #ghz-text-with-bars .ghz-status { color: #52636b; font-size: 13px; }
+    #ghz-text-with-bars .ghz-label { margin: 0 0 12px; font-size: 14px; color: #52636b; }
+    #ghz-text-with-bars .ghz-console {
+      margin: 0; padding: 18px 20px; background: #f6f8fa;
+      border-left: 3px solid #76b900; border-radius: 0 8px 8px 0;
+    }
+    #ghz-text-with-bars .ghz-scale, #ghz-text-with-bars .ghz-row {
+      display: grid; grid-template-columns: 4.5rem var(--count-width, 4ch) minmax(0, 1fr); gap: 16px; align-items: center;
+      font: 15px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    #ghz-text-with-bars .ghz-scale { margin-bottom: 10px; color: #52636b; }
+    #ghz-text-with-bars .ghz-scale > span { font-size: 12px; }
+    #ghz-text-with-bars .ghz-scale > span:nth-child(2) { text-align: right; }
+    #ghz-text-with-bars .ghz-axis-labels { display: flex; justify-content: space-between; gap: 12px; }
+    #ghz-text-with-bars .ghz-row { min-height: 34px; }
+    #ghz-text-with-bars .ghz-basis, #ghz-text-with-bars .ghz-count { color: #69767c; }
+    #ghz-text-with-bars .ghz-count { text-align: right; }
+    #ghz-text-with-bars .ghz-observed .ghz-basis, #ghz-text-with-bars .ghz-observed .ghz-count { color: #234c00; font-weight: 650; }
+    #ghz-text-with-bars .ghz-track { display: block; width: 100%; height: 10px; background: #e5e9ec; border-radius: 2px; overflow: hidden; }
+    #ghz-text-with-bars .ghz-fill { display: block; height: 100%; background: #76b900; width: 0; transition: width 350ms ease-out; }
+    #ghz-text-with-bars .ghz-total { margin: 18px 0 0; font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    #ghz-text-with-bars .ghz-note { margin: 16px 0 0; font-size: 13px; color: #52636b; }
+    #ghz-text-with-bars .ghz-disclaimer { margin: 9px 0 0; font-size: 12px; color: #52636b; }
+    @media (max-width: 440px) {
+      #ghz-text-with-bars .ghz-output { padding: 20px 14px; }
+      #ghz-text-with-bars h2 { font-size: 22px; margin-right: 75px; }
+      #ghz-text-with-bars .ghz-console { padding: 16px 12px; }
+      #ghz-text-with-bars .ghz-row, #ghz-text-with-bars .ghz-scale { column-gap: 12px; }
+      #ghz-text-with-bars .ghz-row, #ghz-text-with-bars .ghz-scale { font-size: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #ghz-text-with-bars .ghz-fill { transition: none; }
+    }
+    #bits {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+    .bit,#check {background:white;color:#17252b;border:1px solid #bdcacc;border-radius:8px;
+      font:600 14px/1.35 system-ui;padding:10px 13px;min-height:44px}
+    .bit[aria-pressed=true] {background:#eff7e5;border-color:#588700;box-shadow:inset 0 0 0 1px #588700}
+    .bit[aria-pressed=true]::before {content:"✓ "}
+    #check {background:#76b900;border-color:#76b900}
+    #fb:not(:empty) {margin:12px 0}
+    #samples {margin-top:18px;border-top:1px solid #d5dce5;padding-top:15px}
+    #samples summary {cursor:pointer;font-weight:600}
+    #samples table {width:100%;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+    #samples th,#samples td {padding:4px}
+    #samples th:first-child,#samples td:first-child {text-align:left}
+    #samples details {margin:12px 0}
+    #ghz-text-with-bars h2 {margin-right:0}
+    #ghz-text-with-bars .ghz-row {min-height:27px}
+  </style>
+  <section class="ghz-output" aria-label="GHZ notebook-style counts with bars">
+    <h2>Comparing CPU and GPU simulations</h2>
+    <div role="group" aria-labelledby="prompt">
+      <p id="prompt">What should stay the same when we switch between ideal simulators? Select all that apply.</p>
+      <div id="bits">
+        <button class="bit" data-property="outcomes" aria-pressed="false">Possible outcomes</button>
+        <button class="bit" data-property="probabilities" aria-pressed="false">Ideal probabilities</button>
+        <button class="bit" data-property="counts" aria-pressed="false">Exact counts</button>
+      </div>
+      <button id="check" type="button" aria-controls="samples">Check prediction</button>
+      <div id="fb" role="status"></div>
+    </div>
+    <div id="samples" hidden>
+    <p class="ghz-context">Three-qubit GHZ state · 1,000 shots</p>
+    <div class="ghz-toolbar">
+      <label class="ghz-shot-label" for="ghz-shots">Shots per run <input id="ghz-shots" class="ghz-shots" type="number" min="1" max="1000000" step="1" value="1000" aria-describedby="ghz-shot-help"></label>
+      <button class="ghz-run cursor-interaction" type="button">Sample again</button>
+      <span class="ghz-status" role="status" aria-live="polite">Recorded CPU result</span>
+    </div>
+    <p id="ghz-shot-help" class="ghz-label">Choose 1 to 1,000,000 shots.</p>
+
+    <figure class="ghz-console" aria-label="GHZ counts for all eight basis states. Bars use a fixed scale from zero to one thousand counts.">
+      <div class="ghz-scale" aria-hidden="true"><span>Bitstring</span><span>Count</span><span class="ghz-axis-labels"><span>0</span><span class="ghz-axis-max">1,000</span></span></div>
+      <div class="ghz-row ghz-observed" data-basis="000" data-count="527"><span class="ghz-basis">000</span><span class="ghz-count">527</span><span class="ghz-track" aria-hidden="true"><span class="ghz-fill" style="width:52.7%"></span></span></div>
+      <div class="ghz-row" data-basis="001" data-count="0"><span class="ghz-basis">001</span><span class="ghz-count">0</span><span class="ghz-track" aria-hidden="true"><span class="ghz-fill"></span></span></div>
+      <div class="ghz-row" data-basis="010" data-count="0"><span class="ghz-basis">010</span><span class="ghz-count">0</span><span class="ghz-track" aria-hidden="true"><span class="ghz-fill"></span></span></div>
+      <div class="ghz-row" data-basis="011" data-count="0"><span class="ghz-basis">011</span><span class="ghz-count">0</span><span class="ghz-track" aria-hidden="true"><span class="ghz-fill"></span></span></div>
+      <div class="ghz-row" data-basis="100" data-count="0"><span class="ghz-basis">100</span><span class="ghz-count">0</span><span class="ghz-track" aria-hidden="true"><span class="ghz-fill"></span></span></div>
+      <div class="ghz-row" data-basis="101" data-count="0"><span class="ghz-basis">101</span><span class="ghz-count">0</span><span class="ghz-track" aria-hidden="true"><span class="ghz-fill"></span></span></div>
+      <div class="ghz-row" data-basis="110" data-count="0"><span class="ghz-basis">110</span><span class="ghz-count">0</span><span class="ghz-track" aria-hidden="true"><span class="ghz-fill"></span></span></div>
+      <div class="ghz-row ghz-observed" data-basis="111" data-count="473"><span class="ghz-basis">111</span><span class="ghz-count">473</span><span class="ghz-track" aria-hidden="true"><span class="ghz-fill" style="width:47.3%"></span></span></div>
+      <figcaption class="ghz-total">Total: 1,000 shots</figcaption>
+    </figure>
+    <details><summary>Compare recent runs</summary>
+      <table aria-label="Last six runs"><thead><tr><th>Run</th><th>Shots</th><th>000</th><th>111</th></tr></thead><tbody id="hx"></tbody></table>
+    </details>
+    <p class="ghz-disclaimer">The first result is from the recorded CPU run. Sample again to draw new shots in your browser.</p>
+    </div>
+  </section>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('ghz-text-with-bars');
+  const MAX_SHOTS = 1_000_000;
+  const format = value => value.toLocaleString("en-US");
+  const shotInput = root.querySelector(".ghz-shots");
+  const MODEL = 'overview-ghz-counts-v1';
+  const button = root.querySelector('.ghz-run');
+  const status = root.querySelector('.ghz-status');
+  const output = root.querySelector('.ghz-console');
+  const rows = Array.from(root.querySelectorAll('[data-basis]'));
+  const choices = [...root.querySelectorAll('.bit')];
+  const feedback = root.querySelector('#fb');
+  choices.forEach(choice => choice.onclick = () => {
+    choice.setAttribute('aria-pressed', String(choice.getAttribute('aria-pressed') !== 'true'));
+    feedback.textContent = '';
+  });
+  root.querySelector('#check').onclick = () => {
+    const selected = choices.filter(c => c.getAttribute('aria-pressed') === 'true');
+    if (!selected.length) {
+      feedback.textContent = 'Select at least one property to check your prediction.';
+      return;
+    }
+    const correct = selected.length === 2 && selected.every(c => c.dataset.property !== 'counts');
+    feedback.textContent = (correct ? 'Correct. ' : 'Check your selection. ') +
+      'The possible outcomes and their probabilities stay the same. The counts can vary from run to run.';
+    root.querySelector('#samples').hidden = false;
+  };
+  let pending = null;
+  let running = false;
+  function validate(snapshot) {
+    const saved = snapshot && (snapshot.modelContent || snapshot);
+    if (!saved || saved.model !== MODEL || (!Number.isSafeInteger(saved.shots) || saved.shots < 1 || saved.shots > MAX_SHOTS)) return null;
+    if (!Number.isSafeInteger(saved.run) || saved.run < 0 || saved.run > 1000000000) return null;
+    const counts = saved.counts;
+    if (!counts || typeof counts !== 'object' || Object.keys(counts).length !== 2) return null;
+    if (!['000', '111'].every(key => Object.hasOwn(counts, key) && Number.isInteger(counts[key]) && counts[key] >= 0 && counts[key] <= saved.shots)) return null;
+    if (counts['000'] + counts['111'] !== saved.shots) return null;
+    if (saved.run === 0 && (saved.shots !== 1000 || counts['000'] !== 527 || counts['111'] !== 473)) return null;
+    return { shots: saved.shots, run: saved.run, counts: { '000': counts['000'], '111': counts['111'] } };
+  }
+  let state = validate(window.openai?.widgetState) || { shots: 1000, run: 0, counts: { '000': 527, '111': 473 } };
+  function render() {
+    const history = root.querySelector('#hx');
+    const row = history.insertRow(0);
+    for (const value of [state.run || 'CPU', state.shots, state.counts['000'], state.counts['111']]) {
+      row.insertCell().textContent = typeof value === 'number' ? format(value) : value;
+    }
+    if (history.rows.length > 6) history.deleteRow(-1);
+    shotInput.value = state.shots;
+    root.style.setProperty('--count-width', Math.max(4, format(state.shots).length) + 'ch');
+    root.querySelector('.ghz-context').textContent = 'Three-qubit GHZ state · ' + format(state.shots) + (state.shots === 1 ? ' shot' : ' shots');
+    root.querySelector('.ghz-axis-max').textContent = format(state.shots);
+    root.querySelector('.ghz-total').textContent = 'Total: ' + format(state.shots) + (state.shots === 1 ? ' shot' : ' shots');
+    output.setAttribute('aria-label', 'GHZ counts for all eight basis states. Bars range from zero to ' + format(state.shots) + ' counts.');
+    rows.forEach(row => {
+      const basis = row.dataset.basis;
+      const count = state.counts[basis] || 0;
+      row.dataset.count = count;
+      row.classList.toggle('ghz-observed', count > 0);
+      row.querySelector('.ghz-count').textContent = format(count);
+      row.querySelector('.ghz-fill').style.width = `${count / state.shots * 100}%`;
+    });
+    status.textContent = state.run === 0 ? 'Recorded CPU result' : `Run ${state.run} complete`;
+  }
+  function setRunning(value) {
+    running = value; button.disabled = value; shotInput.disabled = value;
+    button.textContent = value ? 'Sampling…' : 'Sample again';
+    output.setAttribute('aria-busy', String(value));
+    if (value) status.textContent = 'Sampling ' + format(shotInput.valueAsNumber) + ' shots…';
+  }
+  function save() {
+    if (!window.openai?.setWidgetState) return;
+    try {
+      Promise.resolve(window.openai.setWidgetState({
+        modelContent: { model: MODEL, shots: state.shots, run: state.run, counts: state.counts, source: state.run ? 'browser-sampling-model' : 'recorded-example', presentation: 'notebook-text-with-bars' },
+        privateContent: null
+      })).catch(() => {});
+    } catch (_) {}
+  }
+  function sample() {
+    if (running) return;
+    const shots = shotInput.valueAsNumber;
+    if (!Number.isSafeInteger(shots) || shots < 1 || shots > MAX_SHOTS) {
+      shotInput.setCustomValidity('Choose a whole number from 1 to 1,000,000.');
+      shotInput.reportValidity();
+      return;
+    }
+    shotInput.setCustomValidity('');
+    setRunning(true);
+    pending = setTimeout(() => {
+      pending = null;
+      let zeros = 0;
+      for (let shot = 0; shot < shots; shot += 1) if (Math.random() < .5) zeros += 1;
+      state = { shots, run: state.run + 1, counts: { '000': zeros, '111': shots - zeros } };
+      setRunning(false); render(); save();
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 350);
+  }
+  function restore(event) {
+    const restored = validate(event.detail?.globals?.widgetState);
+    if (!restored || (restored.shots === state.shots && restored.run === state.run && restored.counts['000'] === state.counts['000'] && restored.counts['111'] === state.counts['111'])) return;
+    if (pending !== null) clearTimeout(pending);
+    pending = null; state = restored; setRunning(false); render();
+  }
+  button.addEventListener('click', sample);
+  shotInput.addEventListener('input', () => shotInput.setCustomValidity(''));
+  shotInput.addEventListener('keydown', event => { if (event.key === 'Enter') sample(); });
+  window.addEventListener('openai:set_globals', restore);
+  window.addEventListener('pagehide', () => {
+    if (pending !== null) clearTimeout(pending);
+    window.removeEventListener('openai:set_globals', restore);
+  }, { once: true });
+  // Match the recorded/restored opening values without an entrance animation.
+  const fills = rows.map(row => row.querySelector('.ghz-fill'));
+  fills.forEach(fill => { fill.style.transition = 'none'; });
+  render();
+  void output.offsetWidth;
+  fills.forEach(fill => { fill.style.removeProperty('transition'); });
+})();
+</script>
+</body></html>

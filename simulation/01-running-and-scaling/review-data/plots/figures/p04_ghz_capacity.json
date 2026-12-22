@@ -1,0 +1,829 @@
+{
+  "figure": "p04_ghz_capacity",
+  "created_utc": "2026-10-29T12:10:49.468651+00:00",
+  "source_results": "raw/20261029T105835Z/data/results.json",
+  "source_results_sha256": "6cefab86ffdfd39354d17a95cb1f0fb6737893219f7d7249c01489d986274faa",
+  "source_revision": "3c775df60263d4ef6a6a0f832ee5dc5d86a12e49",
+  "source_collection_sha256": "7374fb9288a7da8d122e714db235405b6e19ed876d1375cbfe289f4f4ff18d64",
+  "point_ids": [
+    "0141",
+    "0142",
+    "0143",
+    "0144",
+    "0145",
+    "0146",
+    "0147",
+    "0148",
+    "0149",
+    "0150",
+    "0151",
+    "0152",
+    "0153",
+    "0154",
+    "0155",
+    "0156",
+    "0157",
+    "0158",
+    "0159",
+    "0160",
+    "0161"
+  ],
+  "points": [
+    {
+      "id": "0141",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "gpu",
+      "qubits": 26,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 1,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.13033826799983217,
+        0.1301933109998572,
+        0.13085283899999922
+      ],
+      "median_s": 0.13033826799983217,
+      "min_s": 0.1301933109998572,
+      "max_s": 0.13085283899999922
+    },
+    {
+      "id": "0142",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "gpu",
+      "qubits": 27,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 1,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.26579857999968226,
+        0.26576611600012257,
+        0.26591614700009814
+      ],
+      "median_s": 0.26579857999968226,
+      "min_s": 0.26576611600012257,
+      "max_s": 0.26591614700009814
+    },
+    {
+      "id": "0143",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "gpu",
+      "qubits": 28,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 1,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.5452925069994308,
+        0.5463286439999138,
+        0.5455394259997774
+      ],
+      "median_s": 0.5455394259997774,
+      "min_s": 0.5452925069994308,
+      "max_s": 0.5463286439999138
+    },
+    {
+      "id": "0144",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "gpu",
+      "qubits": 29,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 1,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        1.1231314540000312,
+        1.1240541429997393,
+        1.1237005859993587
+      ],
+      "median_s": 1.1237005859993587,
+      "min_s": 1.1231314540000312,
+      "max_s": 1.1240541429997393
+    },
+    {
+      "id": "0145",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "gpu",
+      "qubits": 30,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 1,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        2.314017545999377,
+        2.31342329600011,
+        2.3151251769995724
+      ],
+      "median_s": 2.314017545999377,
+      "min_s": 2.31342329600011,
+      "max_s": 2.3151251769995724
+    },
+    {
+      "id": "0146",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "gpu",
+      "qubits": 31,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 1,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "error",
+      "error_kind": "memory"
+    },
+    {
+      "id": "0147",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "mgpu",
+      "qubits": 26,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 2,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.12351671400028863,
+        0.12389374999929714,
+        0.12414037600046868
+      ],
+      "median_s": 0.12389374999929714,
+      "min_s": 0.12351671400028863,
+      "max_s": 0.12414037600046868
+    },
+    {
+      "id": "0148",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "mgpu",
+      "qubits": 27,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 2,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.2469124950002879,
+        0.24657469800058607,
+        0.24672639700020227
+      ],
+      "median_s": 0.24672639700020227,
+      "min_s": 0.24657469800058607,
+      "max_s": 0.2469124950002879
+    },
+    {
+      "id": "0149",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "mgpu",
+      "qubits": 28,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 2,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.5019288969997433,
+        0.4966973769996912,
+        0.49677864699970087
+      ],
+      "median_s": 0.49677864699970087,
+      "min_s": 0.4966973769996912,
+      "max_s": 0.5019288969997433
+    },
+    {
+      "id": "0150",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "mgpu",
+      "qubits": 29,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 2,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        1.0053435780000655,
+        1.0054776090000814,
+        1.0056856410001274
+      ],
+      "median_s": 1.0054776090000814,
+      "min_s": 1.0053435780000655,
+      "max_s": 1.0056856410001274
+    },
+    {
+      "id": "0151",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "mgpu",
+      "qubits": 30,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 2,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        2.041822709999906,
+        2.048891243000071,
+        2.0423833419999937
+      ],
+      "median_s": 2.0423833419999937,
+      "min_s": 2.041822709999906,
+      "max_s": 2.048891243000071
+    },
+    {
+      "id": "0152",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "mgpu",
+      "qubits": 31,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 2,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        4.146016849000262,
+        4.14596026000072,
+        4.1460697969996545
+      ],
+      "median_s": 4.146016849000262,
+      "min_s": 4.14596026000072,
+      "max_s": 4.1460697969996545
+    },
+    {
+      "id": "0153",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "mgpu",
+      "qubits": 32,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 2,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "error",
+      "error_kind": "other"
+    },
+    {
+      "id": "0154",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "mgpu",
+      "qubits": 26,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 4,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.07901741900059278,
+        0.0791025050002645,
+        0.07921924400034186
+      ],
+      "median_s": 0.0791025050002645,
+      "min_s": 0.07901741900059278,
+      "max_s": 0.07921924400034186
+    },
+    {
+      "id": "0155",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "mgpu",
+      "qubits": 27,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 4,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.1545525629999247,
+        0.15456316800009517,
+        0.15495728599944414
+      ],
+      "median_s": 0.15456316800009517,
+      "min_s": 0.1545525629999247,
+      "max_s": 0.15495728599944414
+    },
+    {
+      "id": "0156",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "mgpu",
+      "qubits": 28,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 4,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.3081651560005412,
+        0.30838797299929865,
+        0.30835702500007756
+      ],
+      "median_s": 0.30835702500007756,
+      "min_s": 0.3081651560005412,
+      "max_s": 0.30838797299929865
+    },
+    {
+      "id": "0157",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "mgpu",
+      "qubits": 29,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 4,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.6173119149998456,
+        0.6182612689999587,
+        0.6194460239994442
+      ],
+      "median_s": 0.6182612689999587,
+      "min_s": 0.6173119149998456,
+      "max_s": 0.6194460239994442
+    },
+    {
+      "id": "0158",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "mgpu",
+      "qubits": 30,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 4,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        1.248209020000104,
+        1.2457345889997669,
+        1.2481314790002216
+      ],
+      "median_s": 1.2481314790002216,
+      "min_s": 1.2457345889997669,
+      "max_s": 1.248209020000104
+    },
+    {
+      "id": "0159",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "mgpu",
+      "qubits": 31,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 4,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        2.523629608000192,
+        2.5236399420000453,
+        2.51710098500007
+      ],
+      "median_s": 2.523629608000192,
+      "min_s": 2.51710098500007,
+      "max_s": 2.5236399420000453
+    },
+    {
+      "id": "0160",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "mgpu",
+      "qubits": 32,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 4,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        5.109695232999911,
+        5.109673353999824,
+        5.102450289999979
+      ],
+      "median_s": 5.109673353999824,
+      "min_s": 5.102450289999979,
+      "max_s": 5.109695232999911
+    },
+    {
+      "id": "0161",
+      "section": "capacity",
+      "circuit": "ghz",
+      "target": "mgpu",
+      "qubits": 33,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 4,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "error",
+      "error_kind": "other"
+    }
+  ],
+  "repetitions": 3,
+  "summary": "median",
+  "spread": "min\u2013max of three warmed repetitions, not a confidence interval",
+  "timing_scope": "requested calls and required output collection; process startup and warm-up excluded",
+  "axes": [
+    {
+      "title": "",
+      "xlabel": "",
+      "ylabel": "Time per call (s, log scale)",
+      "xscale": "linear",
+      "yscale": "log"
+    },
+    {
+      "title": "",
+      "xlabel": "Qubits",
+      "ylabel": "",
+      "xscale": "linear",
+      "yscale": "linear"
+    }
+  ],
+  "outputs": {
+    "png": "p04_ghz_capacity.png",
+    "svg": "p04_ghz_capacity.svg"
+  },
+  "extra": {
+    "figure_id": "P4",
+    "title": "GHZ simulation reaches 32 qubits on four L4 GPUs",
+    "section": "capacity",
+    "precision": "fp64",
+    "shots": 10000,
+    "repetitions": 3,
+    "timing_scope": "Requested calls and required output collection; warm-up/startup excluded; MPI uses maximum rank latency",
+    "timing_series": [
+      {
+        "name": "1 L4 GPU",
+        "gpus": 1,
+        "point_ids": [
+          "0141",
+          "0142",
+          "0143",
+          "0144",
+          "0145"
+        ],
+        "qubits": [
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "median_s": [
+          0.13033826799983217,
+          0.26579857999968226,
+          0.5455394259997774,
+          1.1237005859993587,
+          2.314017545999377
+        ],
+        "minimum_s": [
+          0.1301933109998572,
+          0.26576611600012257,
+          0.5452925069994308,
+          1.1231314540000312,
+          2.31342329600011
+        ],
+        "maximum_s": [
+          0.13085283899999922,
+          0.26591614700009814,
+          0.5463286439999138,
+          1.1240541429997393,
+          2.3151251769995724
+        ]
+      },
+      {
+        "name": "2 L4 GPUs \u00b7 distributed state",
+        "gpus": 2,
+        "point_ids": [
+          "0147",
+          "0148",
+          "0149",
+          "0150",
+          "0151",
+          "0152"
+        ],
+        "qubits": [
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "median_s": [
+          0.12389374999929714,
+          0.24672639700020227,
+          0.49677864699970087,
+          1.0054776090000814,
+          2.0423833419999937,
+          4.146016849000262
+        ],
+        "minimum_s": [
+          0.12351671400028863,
+          0.24657469800058607,
+          0.4966973769996912,
+          1.0053435780000655,
+          2.041822709999906,
+          4.14596026000072
+        ],
+        "maximum_s": [
+          0.12414037600046868,
+          0.2469124950002879,
+          0.5019288969997433,
+          1.0056856410001274,
+          2.048891243000071,
+          4.1460697969996545
+        ]
+      },
+      {
+        "name": "4 L4 GPUs \u00b7 distributed state",
+        "gpus": 4,
+        "point_ids": [
+          "0154",
+          "0155",
+          "0156",
+          "0157",
+          "0158",
+          "0159",
+          "0160"
+        ],
+        "qubits": [
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ],
+        "median_s": [
+          0.0791025050002645,
+          0.15456316800009517,
+          0.30835702500007756,
+          0.6182612689999587,
+          1.2481314790002216,
+          2.523629608000192,
+          5.109673353999824
+        ],
+        "minimum_s": [
+          0.07901741900059278,
+          0.1545525629999247,
+          0.3081651560005412,
+          0.6173119149998456,
+          1.2457345889997669,
+          2.51710098500007,
+          5.102450289999979
+        ],
+        "maximum_s": [
+          0.07921924400034186,
+          0.15495728599944414,
+          0.30838797299929865,
+          0.6194460239994442,
+          1.248209020000104,
+          2.5236399420000453,
+          5.109695232999911
+        ]
+      }
+    ],
+    "outcomes": [
+      {
+        "gpus": 1,
+        "qubits": 26,
+        "outcome": "completed",
+        "point_id": "0141"
+      },
+      {
+        "gpus": 1,
+        "qubits": 27,
+        "outcome": "completed",
+        "point_id": "0142"
+      },
+      {
+        "gpus": 1,
+        "qubits": 28,
+        "outcome": "completed",
+        "point_id": "0143"
+      },
+      {
+        "gpus": 1,
+        "qubits": 29,
+        "outcome": "completed",
+        "point_id": "0144"
+      },
+      {
+        "gpus": 1,
+        "qubits": 30,
+        "outcome": "completed",
+        "point_id": "0145"
+      },
+      {
+        "gpus": 1,
+        "qubits": 31,
+        "outcome": "memory_error",
+        "point_id": "0146"
+      },
+      {
+        "gpus": 1,
+        "qubits": 32,
+        "outcome": "not_attempted",
+        "point_id": null
+      },
+      {
+        "gpus": 1,
+        "qubits": 33,
+        "outcome": "not_attempted",
+        "point_id": null
+      },
+      {
+        "gpus": 2,
+        "qubits": 26,
+        "outcome": "completed",
+        "point_id": "0147"
+      },
+      {
+        "gpus": 2,
+        "qubits": 27,
+        "outcome": "completed",
+        "point_id": "0148"
+      },
+      {
+        "gpus": 2,
+        "qubits": 28,
+        "outcome": "completed",
+        "point_id": "0149"
+      },
+      {
+        "gpus": 2,
+        "qubits": 29,
+        "outcome": "completed",
+        "point_id": "0150"
+      },
+      {
+        "gpus": 2,
+        "qubits": 30,
+        "outcome": "completed",
+        "point_id": "0151"
+      },
+      {
+        "gpus": 2,
+        "qubits": 31,
+        "outcome": "completed",
+        "point_id": "0152"
+      },
+      {
+        "gpus": 2,
+        "qubits": 32,
+        "outcome": "sdk_error",
+        "point_id": "0153"
+      },
+      {
+        "gpus": 2,
+        "qubits": 33,
+        "outcome": "not_attempted",
+        "point_id": null
+      },
+      {
+        "gpus": 4,
+        "qubits": 26,
+        "outcome": "completed",
+        "point_id": "0154"
+      },
+      {
+        "gpus": 4,
+        "qubits": 27,
+        "outcome": "completed",
+        "point_id": "0155"
+      },
+      {
+        "gpus": 4,
+        "qubits": 28,
+        "outcome": "completed",
+        "point_id": "0156"
+      },
+      {
+        "gpus": 4,
+        "qubits": 29,
+        "outcome": "completed",
+        "point_id": "0157"
+      },
+      {
+        "gpus": 4,
+        "qubits": 30,
+        "outcome": "completed",
+        "point_id": "0158"
+      },
+      {
+        "gpus": 4,
+        "qubits": 31,
+        "outcome": "completed",
+        "point_id": "0159"
+      },
+      {
+        "gpus": 4,
+        "qubits": 32,
+        "outcome": "completed",
+        "point_id": "0160"
+      },
+      {
+        "gpus": 4,
+        "qubits": 33,
+        "outcome": "sdk_error",
+        "point_id": "0161"
+      }
+    ],
+    "attempted_points": 21,
+    "successful_points": 18,
+    "failures": [
+      {
+        "point_id": "0146",
+        "gpus": 1,
+        "qubits": 31,
+        "error_kind": "memory"
+      },
+      {
+        "point_id": "0153",
+        "gpus": 2,
+        "qubits": 32,
+        "error_kind": "other"
+      },
+      {
+        "point_id": "0161",
+        "gpus": 4,
+        "qubits": 33,
+        "error_kind": "other"
+      }
+    ],
+    "untested_cells": 3,
+    "caption": "p04_caption.md"
+  }
+}

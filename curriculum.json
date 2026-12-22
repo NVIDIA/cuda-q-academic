@@ -41,10 +41,13 @@
       "title": "Quantum Algorithm Simulation",
       "learning_path_url": "https://nvidia.github.io/cuda-q-academic/learningpath.html",
       "difficulty_range": [
+        "intro",
         "intermediate"
       ],
-      "summary": "Introduces the tradeoffs between state vector, tensor network, MPS, Pauli propagation, and stabilizer simulation in CUDA-Q.",
+      "summary": "Explore classical simulation, compare CPU and GPU performance, and choose a simulation method for a quantum circuit.",
       "lesson_ids": [
+        "simulation-classical-simulation",
+        "simulation-running-and-scaling",
         "simulation-101-choosing-the-right-simulator"
       ]
     },
@@ -1674,6 +1677,55 @@
       ],
       "is_new": true,
       "added_date": "2026-11-20"
+    },
+    "simulation-classical-simulation": {
+      "title": "Classical simulation for quantum computing",
+      "primary_track_id": "simulation-101",
+      "track_ids": [
+        "simulation-101"
+      ],
+      "source_kind": "local_notebook",
+      "repo_path": "simulation/00-overview/simulation-overview.ipynb",
+      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/simulation/00-overview/simulation-overview.ipynb",
+      "difficulty": "intro",
+      "prerequisites": [
+        "Basic knowledge of qubits, quantum circuits, and Python"
+      ],
+      "keywords": [
+        "Quantum simulation",
+        "State vector",
+        "Amplitude",
+        "Quantum kernel",
+        "Execution target",
+        "Shot"
+      ],
+      "summary": "Explore how classical simulation supports quantum computing and compare CPU and GPU sampling in CUDA-Q.",
+      "metadata_source": "notebook intro cell + module README",
+      "widget_ids": []
+    },
+    "simulation-running-and-scaling": {
+      "title": "Running and scaling quantum simulations with CUDA-Q",
+      "primary_track_id": "simulation-101",
+      "track_ids": [
+        "simulation-101"
+      ],
+      "source_kind": "local_notebook",
+      "repo_path": "simulation/01-running-and-scaling/running-and-scaling-quantum-simulations.ipynb",
+      "link": "https://github.com/NVIDIA/cuda-q-academic/blob/main/simulation/01-running-and-scaling/running-and-scaling-quantum-simulations.ipynb",
+      "difficulty": "intermediate",
+      "prerequisites": [
+        "Familiarity with quantum circuits, amplitudes, Python, and NVIDIA CUDA-Q kernels"
+      ],
+      "keywords": [
+        "Full state vector",
+        "Circuit evaluation",
+        "Speedup",
+        "Multi-GPU (MGPU)",
+        "Multi-QPU (MQPU)"
+      ],
+      "summary": "Compare CPU and GPU simulation times and decide when to distribute a state or run independent circuit evaluations in parallel.",
+      "metadata_source": "notebook intro cell + module README",
+      "widget_ids": []
     }
   },
   "widget_gallery_order": [

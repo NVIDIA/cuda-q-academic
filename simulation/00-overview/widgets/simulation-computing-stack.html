@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where simulation makes a difference</title>
+<!-- Where simulation makes a difference: compact interactive explainer for the lesson.
+     From simulation-codesign.html and the board review: contextual software strip (off by default);
+     stages: simulate, a hypothetical finding, compare the responses (hover or keyboard focus previews their layers), check one response's effects.
+     Self-contained: no external fonts, libraries or automatic network requests; research and software links open only when selected.
+     No control runs CUDA-Q, a simulation or quantum hardware; the co-design scenario is hypothetical.
+     Embedding: posts {type:"simulation-codesign-height", height}; answers {type:"simulation-codesign-request-height"}. -->
+<style>
+:root{color-scheme:dark;--bg:#0b0d0d;--line:#303939;--ink:#f2f5f3;--muted:#aebbb6;--green:#76b900;--lime:#bff230;--teal:#42d4bd;--amber:#f5a524}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,a{font:inherit}
+button{cursor:pointer;color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+[hidden]{display:none!important}
+a{color:var(--teal);text-underline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.shell{max-width:1340px;margin:auto;padding:22px 32px 16px}
+.eyebrow{font-size:11px;line-height:1.5;font-weight:700;letter-spacing:1.7px;text-transform:uppercase;color:var(--lime)}
+.eyebrow.amber{color:var(--amber)} .eyebrow.teal{color:var(--teal)}
+h1{margin:4px 0 5px;font-size:clamp(26px,2.9vw,34px);line-height:1.15;letter-spacing:-.9px}
+.intro{color:var(--muted);margin:0;max-width:900px}
+.view-controls{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);margin-top:12px}
+.view-tabs{display:flex;gap:5px}
+.view-tabs button{padding:11px 17px;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font-weight:600}
+.view-tabs button[aria-selected=true]{border-bottom-color:var(--green);color:var(--ink)}
+.view-tabs button:hover{color:var(--ink)}
+.software-toggle{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;padding:7px 11px;margin-bottom:6px;border:1px solid #3c4a3c;border-radius:5px;font-size:13px;color:#cbd8c7;cursor:pointer}
+.show-software .software-toggle{border-color:var(--green);background:#1c2a12;color:#e4f1d7}
+input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0}
+.ctrl-row{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;margin:12px 0 2px}
+.steps{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.steps button{border:1px solid var(--line);background:#101615;border-radius:5px;padding:7px 11px;font-size:13px;color:#cfd9d3;display:flex;gap:7px;align-items:center}
+.steps button:hover{border-color:#5d6d65}
+.steps .number{color:var(--green);font-weight:700}
+.steps button[aria-current=step]{border-color:var(--green);background:#213012;color:var(--ink)}
+.steps button[aria-current=step] .number{color:var(--lime)}
+.qec-option{display:flex;align-items:center;gap:8px;font-size:13px;color:#d7dfda;cursor:pointer}
+.main-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(330px,1fr);gap:20px 30px;align-items:start;margin-top:10px}
+.stage-wrap{position:relative;min-width:0}
+.stage{position:relative;width:100%;max-width:560px;aspect-ratio:1000/1070;margin:auto}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.part{transition:opacity .3s ease,filter .3s ease}
+.part[data-pick]{cursor:pointer}
+.part[data-pick]:hover{filter:brightness(1.2)}
+.lbl{position:absolute;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;min-height:50px;justify-content:center;padding:7px 10px;background:#151b19f5;border:1px solid #37413b;border-radius:5px;text-align:left;box-shadow:0 4px 18px #0005}
+.lbl .tt{font-size:14px;line-height:1.3;font-weight:600}
+.lbl small{font-size:12px;line-height:1.3;color:var(--muted)}
+.lbl.sel{background:#243b0ef5;border-color:var(--green)} .lbl.sel small{color:#d0e2b6}
+.lbl.change{background:#0f2c27f5;border-color:var(--teal);box-shadow:0 0 0 1px #42d4bd55,0 4px 18px #0004} .lbl.change small{color:#a9efe3}
+.lbl.again{background:#22330ff5;border-color:var(--lime);border-style:dashed} .lbl.again small{color:#dff5b0}
+.lbl.find{border-color:var(--amber);background:#2b210ef5} .lbl.find small{color:#f5d9a3}
+.lbl.resp{border-color:var(--teal);border-style:dashed} .lbl.resp:hover,.lbl.resp.change{border-style:solid} .lbl.resp small{color:#a9efe3}
+.lbl.omitted{border-style:dashed;opacity:.5}
+.sw-status{display:inline-block;margin-left:6px;padding:1px 5px;border:1px solid #8d7139;border-radius:3px;background:#332918;color:#f0d39d;font-size:10px;font-weight:500;vertical-align:1px}
+.route{fill:none;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.route-respond{stroke:var(--teal);stroke-width:4;marker-end:url(#loop-up-arrow)}
+.route-again{stroke:var(--lime);stroke-width:3.4;stroke-dasharray:9 7;marker-end:url(#loop-down-arrow-lime)}
+.route-sim{stroke:var(--green);stroke-width:4;marker-end:url(#loop-down-arrow)}
+.route-fan{stroke:var(--teal);stroke-width:2.4;stroke-dasharray:6 6;opacity:.85;marker-end:url(#loop-up-arrow)}
+.route.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s ease-out forwards}
+.route.fade{animation:fadein .45s ease-out .3s both}
+@keyframes draw{to{stroke-dashoffset:0}} @keyframes fadein{from{opacity:0}}
+.find-mark .pulse{transform-box:fill-box;transform-origin:center;animation:fpulse 1.6s ease-out 2;opacity:0}
+@keyframes fpulse{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.6)}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted);margin:6px 0 0;justify-content:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.side{padding:18px 22px 18px;background:linear-gradient(145deg,#171d19,#111616);border:1px solid var(--line);border-top:3px solid var(--green);border-radius:8px;margin-top:8px}
+.side h2{font-size:22px;line-height:1.25;letter-spacing:-.35px;margin:4px 0 8px}
+.side h2:focus:not(:focus-visible){outline:none}
+.side h2:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:2px}
+.side p{margin:0 0 9px;color:#d8e1db;font-size:15px;line-height:1.55}
+.side .example{font-size:14px}
+.side .note{font-size:13px;color:var(--muted)}
+.field-label{display:block;font-size:10px;letter-spacing:1.35px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.question{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.question p{font-weight:600;color:var(--ink);margin:0}
+.fields{display:grid;grid-template-columns:86px 1fr;gap:9px 12px;margin:4px 0 0}
+.fields dt{font-size:10.5px;letter-spacing:1.2px;font-weight:700;color:var(--muted);text-transform:uppercase;padding-top:3px}
+.fields dd{margin:0;font-size:14.5px;line-height:1.5;color:#d8e1db}
+.smallnote{font-size:12px!important;line-height:1.5!important;color:var(--muted)!important;margin:10px 0 0!important}
+details.more{margin-top:8px;border-top:1px solid var(--line);padding-top:7px;font-size:13.5px;color:#cbd6d0}
+details.more+details.more{margin-top:4px;border-top:0;padding-top:0}
+details.more summary{cursor:pointer;width:fit-content;color:#d5e3d8;font-weight:600;font-size:13px}
+details.more p{margin:6px 0 2px!important;font-size:13.5px!important}
+details.research summary{color:#b8e4d3}
+.kind{color:var(--muted);font-size:12px;white-space:nowrap}
+.prompt{border:1.5px dashed var(--teal);border-radius:6px;padding:7px 10px;color:#c9f4ec!important;font-size:14px!important}
+.crows{display:grid;gap:5px;margin:4px 0 0}
+.crow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;padding:7px 10px 7px 12px;background:#141a18;border:1px solid #37413b;border-radius:6px}
+.crow:hover,.crow:focus-visible{border-color:var(--teal);background:#0f2320}
+.crow.last{box-shadow:inset 3px 0 0 #42d4bd99}
+.crow .ct{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
+.crow .ct b{font-size:14.5px;font-weight:650}
+.crow .ch{grid-column:1;font-size:13.5px;line-height:1.4;color:#c5d0ca}
+.crow .cgo{grid-column:2;grid-row:1/3;align-self:center;font-size:22px;color:#6f7d77}
+.cdloop{margin:14px auto 0;max-width:440px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+.cdloop svg{display:block;width:100%;max-width:330px;height:auto;margin:4px auto 2px;overflow:visible}
+.cdloop figcaption{font-size:13.5px;line-height:1.5;color:#d8e1db;max-width:400px;margin:0 auto}
+.codesign{margin:9px 0 0!important;padding:6px 11px;border-left:3px solid var(--green);background:#16200f;border-radius:0 6px 6px 0;color:#e3eedb!important;font-size:14px!important}
+.codesign b{color:#fff}
+.swstrip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 0;padding:8px 12px;border:1px solid #3c4a3c;border-radius:6px;background:#121a12}
+.swlabel{font-size:10.5px;letter-spacing:1.2px;font-weight:700;text-transform:uppercase;color:#a9c48e;margin-right:4px}
+.swlink{display:inline-flex;align-items:center;gap:4px;text-decoration:none;border:1px solid #55752f;border-radius:4px;padding:4px 9px;background:#1c2914;color:#e1efcf;font-size:13.5px;font-weight:600}
+.swlink:hover,.swlink:focus-visible{border-color:var(--lime);background:#24361a}
+.swarrow{margin-left:2px;font-weight:400;color:#a8cc7d}
+.swnote{font-size:12px;color:var(--muted);margin-left:auto}
+.bnav{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.action{border:1px solid #46504b;background:#1b2120;padding:8px 15px;border-radius:5px;font-size:13.5px;font-weight:600;min-height:36px}
+.action.primary{background:var(--green);border-color:var(--green);color:#0b1600}
+.action:hover{filter:brightness(1.13)} .action:disabled{opacity:.45;cursor:default}
+.summary{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+@media(max-width:1100px) and (min-width:741px){.main-grid{grid-template-columns:minmax(0,1.04fr) minmax(320px,1fr);gap:18px}.shell{padding:20px 22px 14px}.lbl{padding:6px 9px;min-height:44px}.lbl .tt{font-size:13.5px}.lbl small{font-size:11.5px}.side{padding:16px 18px}}
+@media(max-width:740px){.main-grid{grid-template-columns:1fr}.stage{max-width:520px}.shell{padding:18px 16px}.view-controls{flex-wrap:wrap}.lbl .tt{font-size:13px}.lbl small{font-size:11px}}
+@media(max-width:520px){.lbl small{display:none}.lbl{min-height:32px;padding:5px 8px}.lbl .tt{font-size:12px}.fields{grid-template-columns:1fr}.fields dt{padding-top:6px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.route.draw{stroke-dasharray:none;stroke-dashoffset:0}}
+
+.layers-view.show-software .lbl small {display:block;font-size:12px;line-height:1.28}
+.layers-view.show-software .lbl {background:#17211bf7;border-color:#647668}
+.layers-view.show-software .lbl.sel {background:#243b0ef5;border-color:var(--green)}
+@media(max-width:520px){.layers-view.show-software .lbl small{font-size:10.5px}.layers-view.show-software .lbl{padding:3px 5px;gap:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<pattern id="ds-floorgrid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 0.5H50M0.5 0V50" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="1.4"/></pattern>
+<radialGradient id="ds-floorfade" cx=".5" cy=".5" r=".44"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+<mask id="ds-floormask"><rect width="900" height="900" fill="url(#ds-floorfade)"/></mask>
+<pattern id="ds-appgrid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M0 0.5H25M0.5 0V25" fill="none" stroke="#76b900" stroke-opacity=".16" stroke-width="1"/></pattern>
+<pattern id="ds-checker" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#121808"/><rect x="40" width="40" height="40" fill="#76b900" fill-opacity=".42"/><rect y="40" width="40" height="40" fill="#76b900" fill-opacity=".42"/></pattern>
+<pattern id="ds-qecdots" x="-20" y="-20" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="3.5" fill="#e0e0e0"/></pattern>
+<radialGradient id="ds-orb" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#d6ff7a"/><stop offset=".45" stop-color="#76b900"/><stop offset="1" stop-color="#2f4a00"/></radialGradient>
+<linearGradient id="ds-gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6a00"/><stop offset=".5" stop-color="#f9c500"/><stop offset="1" stop-color="#8a6a00"/></linearGradient>
+<g id="ds-ctl"><polygon points="-44,22 0,44 0,78 -44,56" fill="#181818" stroke="#4b4b4b"/><polygon points="44,22 0,44 0,78 44,56" fill="#262626" stroke="#4b4b4b"/><polygon points="0,0 44,22 0,44 -44,22" fill="#343434" stroke="#757575"/><polyline points="-38,42 -30,40 -26,52 -20,45 -14,58 -6,56" fill="none" stroke="#1dbba4" stroke-width="2"/><circle cx="11" cy="55.5" r="3" fill="#76b900"/><circle cx="22" cy="50" r="3" fill="#76b900"/><circle cx="33" cy="44.5" r="3" fill="#76b900"/></g>
+<g id="ds-lat"><path d="M20 20H80M20 40H80M20 60H80M20 80H80M20 20V80M40 20V80M60 20V80M80 20V80" fill="none" stroke="#76b900" stroke-opacity=".55" stroke-width="2"/><path d="M20 20h0M40 20h0M60 20h0M80 20h0M20 40h0M40 40h0M60 40h0M80 40h0M20 60h0M40 60h0M60 60h0M80 60h0M20 80h0M40 80h0M60 80h0M80 80h0" stroke="#bff230" stroke-width="8" stroke-linecap="round"/></g>
+<g id="ds-latw"><path d="M20 20H80M20 40H80M20 60H80M20 80H80M20 20V80M40 20V80M60 20V80M80 20V80" fill="none" stroke="#1dbba4" stroke-width="1.8"/><g fill="#0b0b0b" stroke="#bff230" stroke-width="1.8"><circle cx="20" cy="20" r="4"/><circle cx="40" cy="20" r="4"/><circle cx="60" cy="20" r="4"/><circle cx="80" cy="20" r="4"/><circle cx="20" cy="40" r="4"/><circle cx="40" cy="40" r="4"/><circle cx="60" cy="40" r="4"/><circle cx="80" cy="40" r="4"/><circle cx="20" cy="60" r="4"/><circle cx="40" cy="60" r="4"/><circle cx="60" cy="60" r="4"/><circle cx="80" cy="60" r="4"/><circle cx="20" cy="80" r="4"/><circle cx="40" cy="80" r="4"/><circle cx="60" cy="80" r="4"/><circle cx="80" cy="80" r="4"/></g></g>
+<g id="ds-rack"><polygon points="-26,13 0,26 0,96 -26,83" fill="#161616" stroke="#4b4b4b"/><polygon points="26,13 0,26 0,96 26,83" fill="#242424" stroke="#4b4b4b"/><polygon points="0,0 26,13 0,26 -26,13" fill="#3a3a3a" stroke="#757575"/><path d="M3 36.4L23 26.6M3 46.4L23 36.6M3 56.4L23 46.6M3 66.4L23 56.6M3 76.4L23 66.6M3 86.4L23 76.6" stroke="#76b900" stroke-width="2"/><path d="M-23 26.6L-3 36.4M-23 41.6L-3 51.4M-23 56.6L-3 66.4M-23 71.6L-3 81.4" stroke="#4b4b4b" stroke-width="2"/></g>
+<marker id="loop-down-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#76b900"/></marker><marker id="loop-up-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#42d4bd"/></marker><marker id="loop-down-arrow-lime" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#bff230"/></marker></defs></svg>
+<main class="shell" id="finding-app">
+  <header>
+    <div class="eyebrow">The quantum computing system</div>
+    <h1>Where simulation makes a difference</h1>
+    <p class="intro">Explore what simulation investigates at each layer, then follow one hypothetical design change.</p>
+  </header>
+  <div class="view-controls">
+    <nav class="view-tabs" role="tablist" aria-label="Views">
+      <button type="button" role="tab" id="tab-layers" data-view="layers" aria-controls="stack-panel" aria-selected="true" tabindex="0">Explore the layers</button>
+      <button type="button" role="tab" id="tab-finding" data-view="finding" aria-controls="stack-panel" aria-selected="false" tabindex="-1">Co-design in action</button>
+    </nav>
+    <label class="software-toggle"><input id="show-software" type="checkbox"> <span>Show software</span></label>
+  </div>
+  <div class="swstrip" id="software" hidden></div>
+  <section id="stack-panel" role="tabpanel" aria-labelledby="tab-layers">
+    <div class="ctrl-row" id="finding-controls" hidden>
+      <ol class="steps" id="steps" aria-label="Co-design stages"></ol>
+      <label class="qec-option"><input id="ec" type="checkbox"> Include error correction</label>
+    </div>
+    <div class="main-grid">
+      <div class="stage-wrap">
+        <div class="stage" id="stage"><svg viewBox="120 60 1000 1070" role="img" aria-label="The quantum computing stack: applications, circuits, error correction, physical qubits, and classical computing and control." style="display:block;width:100%;height:100%;overflow:visible">
+
+<g transform="matrix(.707 .354 -.707 .354 640 572)" aria-hidden="true"><rect width="900" height="900" fill="url(#ds-floorgrid)" mask="url(#ds-floormask)"/></g>
+
+
+
+<path d="M420 296V312M420 461V477M420 626V660" fill="none" stroke="#76b900" stroke-width="2" stroke-dasharray="5 5"/>
+
+<g class="part" data-pick="applications" data-sel="applications" opacity=".33" data-opacity="applications">
+<polygon points="420,149 561,220 420,291 279,220" fill="none" stroke="#76b900" stroke-width="10" stroke-linejoin="round" opacity="0" data-glow="applications"/>
+<polygon points="279,220 420,291 420,296 279,225" fill="#253b00"/><polygon points="420,291 561,220 561,225 420,296" fill="#2f4a00"/>
+<polygon points="420,149 561,220 420,291 279,220" fill="#121808" fill-opacity=".9" stroke="#5f8539" data-tone="applications" stroke-width="1.3" data-width="applications" stroke-linejoin="round"/>
+<g transform="matrix(.707 .354 -.707 .354 420 149.3)"><rect width="200" height="200" fill="url(#ds-appgrid)"/>
+<path d="M8 78H22M8 100H22M8 122H22M84 100H100" fill="none" stroke="#e0e0e0" stroke-width="2"/>
+<rect x="22" y="58" width="62" height="84" rx="6" fill="#2a2a2a" stroke="#76b900" stroke-width="2"/>
+<circle cx="53" cy="100" r="15" fill="none" stroke="#bff230" stroke-width="2.5"/><path d="M53 100L63 89" stroke="#bff230" stroke-width="2.5" stroke-linecap="round"/><circle cx="53" cy="100" r="3" fill="#bff230"/>
+<polygon points="100,94 110,100 100,106" fill="#e0e0e0"/>
+<path d="M112 152H188" stroke="#757575" stroke-width="2"/>
+<g fill="#76b900"><rect x="114" y="122" width="12" height="28"/><rect x="130" y="98" width="12" height="52"/><rect x="162" y="106" width="12" height="44"/><rect x="178" y="130" width="8" height="20"/></g><rect x="146" y="58" width="12" height="92" fill="#bff230"/></g>
+<path d="M381 130V168M459 130V168" fill="none" stroke="#76b900" stroke-opacity=".6" stroke-width="1.2" stroke-dasharray="3 4"/>
+<ellipse cx="381" cy="169" rx="7" ry="3.5" fill="#76b900" fill-opacity=".45"/><ellipse cx="459" cy="169" rx="7" ry="3.5" fill="#76b900" fill-opacity=".45"/>
+<g style="filter:drop-shadow(0 0 9px rgba(118,185,0,.35))"><rect x="346" y="70" width="70" height="60" rx="4" fill="#121808" stroke="#76b900" stroke-opacity=".85"/><rect x="424" y="70" width="70" height="60" rx="4" fill="#121808" stroke="#76b900" stroke-opacity=".85"/></g>
+<rect x="346" y="70" width="70" height="60" rx="4" fill="#76b900" fill-opacity=".12"/><rect x="424" y="70" width="70" height="60" rx="4" fill="#76b900" fill-opacity=".12"/>
+<g transform="translate(361 78)"><path d="M8 18L20 8L32 18" fill="none" stroke="#e0e0e0" stroke-width="1.5"/><circle cx="8" cy="18" r="4.5" fill="#76b900"/><circle cx="20" cy="8" r="6" fill="#bff230"/><circle cx="32" cy="18" r="4.5" fill="#76b900"/></g>
+<g transform="translate(439 78)"><path d="M4 24H36" stroke="#757575"/><polyline points="4,20 12,14 18,17 26,8 36,3" fill="none" stroke="#bff230" stroke-width="2"/><circle cx="36" cy="3" r="2.5" fill="#bff230"/></g>
+<text x="381" y="122" text-anchor="middle" font-size="11" fill="#e0e0e0" style="font-family:inherit">Chemistry</text><text x="459" y="122" text-anchor="middle" font-size="11" fill="#e0e0e0" style="font-family:inherit">Finance</text>
+</g>
+
+<g class="part" data-pick="circuits" data-sel="circuits" opacity=".33" data-opacity="circuits">
+<polygon points="420,314 561,385 420,456 279,385" fill="none" stroke="#76b900" stroke-width="10" stroke-linejoin="round" opacity="0" data-glow="circuits"/>
+<polygon points="279,385 420,456 420,461 279,390" fill="#253b00"/><polygon points="420,456 561,385 561,390 420,461" fill="#2f4a00"/>
+<polygon points="420,314 561,385 420,456 279,385" fill="#121808" fill-opacity=".9" stroke="#5f8539" data-tone="circuits" stroke-width="1.3" data-width="circuits" stroke-linejoin="round"/>
+<g transform="matrix(.707 .354 -.707 .354 420 314.3)"><path d="M18 55H182M18 100H182M18 145H182M150 55V145" fill="none" stroke="#e0e0e0" stroke-width="2"/><rect x="36" y="41" width="28" height="28" rx="4" fill="#2a2a2a" stroke="#76b900" stroke-width="2"/><rect x="36" y="131" width="28" height="28" rx="4" fill="#2a2a2a" stroke="#76b900" stroke-width="2"/><rect x="86" y="86" width="28" height="28" rx="4" fill="#76b900" stroke="#bff230" stroke-width="2"/><circle cx="150" cy="55" r="6" fill="#76b900"/><circle cx="150" cy="145" r="9" fill="#2a2a2a" stroke="#76b900" stroke-width="2"/><path d="M141 145H159M150 136V154" stroke="#76b900" stroke-width="2"/></g>
+</g>
+
+<g class="part" data-pick="logical" data-sel="logical" opacity=".33" data-opacity="logical">
+<polygon points="420,479 561,550 420,621 279,550" fill="none" stroke="#76b900" stroke-width="10" stroke-linejoin="round" opacity="0" data-glow="logical"/>
+<polygon points="279,550 420,621 420,626 279,555" fill="#253b00"/><polygon points="420,621 561,550 561,555 420,626" fill="#2f4a00"/>
+<polygon points="420,479 561,550 420,621 279,550" fill="#121808" fill-opacity=".9"/>
+<g transform="matrix(.707 .354 -.707 .354 420 479.3)">
+<g fill="#76b900" fill-opacity=".38" stroke="#121808" stroke-width="1.5"><rect x="30" y="30" width="35" height="35"/><rect x="100" y="30" width="35" height="35"/><rect x="135" y="65" width="35" height="35"/><rect x="30" y="100" width="35" height="35"/><rect x="65" y="135" width="35" height="35"/><rect x="135" y="135" width="35" height="35"/><path d="M65 30A17.5 17.5 0 0 1 100 30ZM135 30A17.5 17.5 0 0 1 170 30ZM65 170A17.5 17.5 0 0 1 30 170ZM135 170A17.5 17.5 0 0 1 100 170Z"/></g>
+<g fill="#1dbba4" fill-opacity=".3" stroke="#121808" stroke-width="1.5"><rect x="65" y="30" width="35" height="35"/><rect x="135" y="30" width="35" height="35"/><rect x="30" y="65" width="35" height="35"/><rect x="100" y="65" width="35" height="35"/><rect x="65" y="100" width="35" height="35"/><rect x="135" y="100" width="35" height="35"/><rect x="30" y="135" width="35" height="35"/><rect x="100" y="135" width="35" height="35"/><path d="M30 65A17.5 17.5 0 0 1 30 30ZM30 135A17.5 17.5 0 0 1 30 100ZM170 65A17.5 17.5 0 0 1 170 100ZM170 135A17.5 17.5 0 0 1 170 170Z"/></g>
+<g fill="#bff230" fill-opacity=".9" stroke="#121808" stroke-width="1.5" style="filter:drop-shadow(0 0 6px rgba(191,242,48,.8))"><rect x="65" y="65" width="35" height="35"/><rect x="100" y="100" width="35" height="35"/></g>
+<path d="M30 30h0M65 30h0M100 30h0M135 30h0M170 30h0M30 65h0M65 65h0M100 65h0M135 65h0M170 65h0M30 100h0M65 100h0M135 100h0M170 100h0M30 135h0M65 135h0M100 135h0M135 135h0M170 135h0M30 170h0M65 170h0M100 170h0M135 170h0M170 170h0" stroke="#e0e0e0" stroke-width="11" stroke-linecap="round"/>
+<circle cx="100" cy="100" r="15" fill="none" stroke="#ef9100" stroke-opacity=".6" stroke-width="2"/><circle cx="100" cy="100" r="8" fill="#ef9100"/>
+</g>
+<polygon points="420,479 561,550 420,621 279,550" fill="none" stroke="#5f8539" data-tone="logical" stroke-width="1.3" data-width="logical" stroke-linejoin="round"/>
+</g>
+
+<g class="part" data-pick="devices" data-sel="devices" opacity=".33" data-opacity="devices">
+<polygon points="420,682 597,770 420,858 243,770" fill="none" stroke="#76b900" stroke-width="10" stroke-linejoin="round" opacity="0" data-glow="devices"/>
+<polygon points="243,770 420,858 420,871 243,783" fill="#1d1d1d" stroke="#2c2c2c"/><polygon points="420,858 597,770 597,783 420,871" fill="#262626" stroke="#2c2c2c"/>
+<polygon points="420,682 597,770 420,858 243,770" fill="#151515" stroke="#5f8539" data-tone="devices" stroke-width="1.3" data-width="devices" stroke-linejoin="round"/>
+<g display="none">
+<g transform="matrix(.885 .4425 -.885 .4425 420 681.5)"><rect x="30" y="30" width="140" height="140" rx="6" fill="#1f1f1f" stroke="#4b4b4b"/><path d="M42 40H158M42 160H158M40 42V158M160 42V158" fill="none" stroke="#c9a000" stroke-width="8" stroke-dasharray="5 9"/><path d="M66 44V60M80 44V60M94 44V60M108 44V60M122 44V60M136 44V60M66 140V156M80 140V156M94 140V156M108 140V156M122 140V156M136 140V156M44 66H60M44 80H60M44 94H60M44 108H60M44 122H60M44 136H60M140 66H156M140 80H156M140 94H156M140 108H156M140 122H156M140 136H156" fill="none" stroke="#a7a7a7" stroke-width="1.2"/></g>
+<polygon points="349.2,756 420,791.4 420,805.4 349.2,770" fill="#1d2a10"/><polygon points="420,791.4 490.8,756 490.8,770 420,805.4" fill="#2f4a00"/>
+<polygon points="420,720.6 490.8,756 420,791.4 349.2,756" fill="#1f2b0a" stroke="#76b900" stroke-width="1.5" style="filter:drop-shadow(0 0 8px rgba(118,185,0,.7))"/>
+<g transform="matrix(.885 .4425 -.885 .4425 420 720.6)"><path d="M13 13H67M13 31H67M13 49H67M13 67H67M13 13V67M31 13V67M49 13V67M67 13V67" fill="none" stroke="#637b60" stroke-width="1.5"/><path d="M13 13h0M31 13h0M49 13h0M67 13h0M13 31h0M31 31h0M49 31h0M67 31h0M13 49h0M31 49h0M49 49h0M67 49h0M13 67h0M31 67h0M49 67h0M67 67h0" stroke="#bff230" stroke-width="7" stroke-linecap="round"/></g>
+</g>
+<g display="none">
+<polygon points="313.8,690 420,743 420,823 313.8,770" fill="#1b1b1b" stroke="#4b4b4b"/><polygon points="420,743 526.2,690 526.2,770 420,823" fill="#262626" stroke="#4b4b4b"/><polygon points="420,637 526.2,690 420,743 313.8,690" fill="#343434" stroke="#757575"/>
+<polygon points="328,707 406,746 406,800 328,761" fill="#76b900" fill-opacity=".06" stroke="#e0e0e0" stroke-opacity=".35"/>
+<path d="M357 738V772M377 738V772" stroke="#a7a7a7" stroke-width="1.5"/>
+<ellipse cx="367" cy="738" rx="18" ry="4.5" fill="url(#ds-gold)"/><ellipse cx="367" cy="756" rx="14" ry="3.5" fill="url(#ds-gold)"/><ellipse cx="367" cy="772" rx="10" ry="3" fill="url(#ds-gold)"/>
+<path d="M428 750L518 705" stroke="#76b900" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 0 5px rgba(118,185,0,.9))"/>
+<g fill="#bff230"><circle cx="440" cy="770" r="2.5"/><circle cx="452" cy="764" r="2.5"/><circle cx="464" cy="758" r="2.5"/></g>
+</g>
+<g display="inline" transform="matrix(.885 .4425 -.885 .4425 420 681.5)">
+<rect x="18" y="18" width="164" height="164" rx="8" fill="none" stroke="#76b900" stroke-opacity=".4" stroke-dasharray="6 6"/>
+<path d="M30 30H170M30 65H170M30 100H170M30 135H170M30 170H170M30 30V170M65 30V170M100 30V170M135 30V170M170 30V170" fill="none" stroke="#76b900" stroke-opacity=".5" stroke-width="2"/>
+<g fill="#1dbba4" fill-opacity=".28"><circle cx="65" cy="100" r="15"/><circle cx="100" cy="100" r="15"/><circle cx="135" cy="65" r="15"/></g>
+<path d="M30 30h0M65 30h0M100 30h0M135 30h0M170 30h0M30 65h0M65 65h0M100 65h0M135 65h0M170 65h0M30 100h0M65 100h0M100 100h0M135 100h0M170 100h0M30 135h0M65 135h0M100 135h0M135 135h0M170 135h0M30 170h0M65 170h0M100 170h0M135 170h0M170 170h0" stroke="#bff230" stroke-width="11" stroke-linecap="round" style="filter:drop-shadow(0 0 4px rgba(191,242,48,.7))"/>
+</g>
+<g display="none" transform="translate(270 625)">
+<polygon points="150,123 194,145 150,167 106,145" fill="#1f2b0a" stroke="#76b900" stroke-width="1.5" style="filter:drop-shadow(0 0 8px rgba(118,185,0,.7))"/>
+<g fill="#bff230"><circle cx="150" cy="134" r="2.2"/><circle cx="139" cy="139.5" r="2.2"/><circle cx="128" cy="145" r="2.2"/><circle cx="161" cy="139.5" r="2.2"/><circle cx="150" cy="145" r="2.2"/><circle cx="139" cy="150.5" r="2.2"/><circle cx="172" cy="145" r="2.2"/><circle cx="161" cy="150.5" r="2.2"/><circle cx="150" cy="156" r="2.2"/></g>
+<path d="M80 26V120A70 15 0 0 0 220 120V26" fill="#ffffff" fill-opacity=".03" stroke="#ffffff" stroke-opacity=".22" stroke-dasharray="4 4"/>
+<path d="M98 24L108 52L118 77L128 98M202 24L192 52L182 77L172 98M150 98V118" fill="none" stroke="#a7a7a7" stroke-width="2"/>
+<path d="M132 26C130 50 138 72 141 98M168 26C170 50 162 72 159 98" fill="none" stroke="#ef9100" stroke-width="1.2"/>
+<ellipse cx="150" cy="27" rx="62" ry="13" fill="#5c4700"/><ellipse cx="150" cy="24" rx="62" ry="13" fill="url(#ds-gold)"/>
+<ellipse cx="150" cy="55" rx="50" ry="10.5" fill="#5c4700"/><ellipse cx="150" cy="52" rx="50" ry="10.5" fill="url(#ds-gold)"/>
+<ellipse cx="150" cy="80" rx="38" ry="8" fill="#5c4700"/><ellipse cx="150" cy="77" rx="38" ry="8" fill="url(#ds-gold)"/>
+<ellipse cx="150" cy="101" rx="27" ry="6" fill="#5c4700"/><ellipse cx="150" cy="98" rx="27" ry="6" fill="url(#ds-gold)"/>
+<rect x="141" y="115" width="18" height="8" rx="1" fill="url(#ds-gold)"/>
+</g>
+</g>
+
+<g class="part" data-pick="control" data-sel="control" opacity=".33" data-opacity="control">
+<polygon points="625,806 759,873 625,940 491,873" fill="none" stroke="#76b900" stroke-width="10" stroke-linejoin="round" opacity="0" data-glow="control"/>
+<polygon points="491,873 625,940 625,953 491,886" fill="#1d1d1d" stroke="#2c2c2c"/><polygon points="625,940 759,873 759,886 625,953" fill="#262626" stroke="#2c2c2c"/>
+<polygon points="625,806 759,873 625,940 491,873" fill="#151515" stroke="#5f8539" data-tone="control" stroke-width="1.3" data-width="control" stroke-linejoin="round"/>
+<path d="M443.3 786.6L591.7 860.9M448.3 784.1L596.7 858.4M453.3 781.6L601.7 855.9" stroke="#ef9100" stroke-width="1.8"/>
+<use href="#ds-ctl" x="600" y="809"/><use href="#ds-ctl" x="655" y="829"/>
+</g>
+
+<g class="part" data-pick="control" data-sel="control" opacity=".33" data-opacity="compute">
+<polygon points="862,892 1060,991 862,1090 664,991" fill="none" stroke="#76b900" stroke-width="10" stroke-linejoin="round" opacity="0" data-glow="compute"/>
+<polygon points="664,991 862,1090 862,1103 664,1004" fill="#1d1d1d" stroke="#2c2c2c"/><polygon points="862,1090 1060,991 1060,1004 862,1103" fill="#262626" stroke="#2c2c2c"/>
+<polygon points="862,892 1060,991 862,1090 664,991" fill="#151515" stroke="#5f8539" data-tone="compute" stroke-width="1.3" data-width="compute" stroke-linejoin="round"/>
+<path d="M656.9 892L780.7 953.9M663.9 888.5L787.7 950.4" stroke="#76b900" stroke-width="3" style="filter:drop-shadow(0 0 6px rgba(118,185,0,.9))"/>
+<path class="flow" d="M656.9 892L780.7 953.9" stroke="#eaffb0" stroke-width="2" stroke-dasharray="6 10"/>
+<path class="flow" d="M787.7 950.4L663.9 888.5" stroke="#eaffb0" stroke-width="2" stroke-dasharray="6 10"/>
+<use href="#ds-rack" x="844.3" y="863.7"/><use href="#ds-rack" x="897.4" y="890.3"/><use href="#ds-rack" x="773.6" y="899.1"/><use href="#ds-rack" x="950.4" y="916.9"/><use href="#ds-rack" x="826.6" y="925.7"/><use href="#ds-rack" x="879.7" y="952.3"/>
+</g>
+
+<g aria-hidden="true">
+<path d="M566 220H590M566 385H590M566 550H590M500 720H640M540 1010L580 908M600 1010L720 995" fill="none" stroke="#757575" stroke-width="1.2"/>
+<g fill="#76b900"><circle cx="566" cy="220" r="3.5"/><circle cx="566" cy="385" r="3.5"/><circle cx="566" cy="550" r="3.5"/><circle cx="500" cy="720" r="3.5"/><circle cx="580" cy="908" r="3.5"/><circle cx="720" cy="995" r="3.5"/></g>
+</g>
+<g class="find-mark" aria-hidden="true"><ellipse class="pulse" cx="451" cy="770" rx="34" ry="17" fill="none" stroke="#f5a524" stroke-width="3"/><ellipse cx="451" cy="770" rx="30" ry="15" fill="#f5a52422" stroke="#f5a524" stroke-width="2.5"/><path d="M451 755V706" stroke="#f5a524" stroke-width="1.6" stroke-dasharray="3 3"/><circle cx="451" cy="694" r="14" fill="#f5a524"/><text x="451" y="700" text-anchor="middle" font-size="18" font-weight="800" fill="#1a1205">!</text></g><g class="ov-routes" aria-hidden="true"></g></svg><button class="lbl" type="button" style="left:47%;top:14.95%;width:46%" data-layer="applications" aria-pressed="false"><span class="tt">Applications</span><small></small></button>
+<button class="lbl" type="button" style="left:47%;top:30.37%;width:46%" data-layer="circuits" aria-pressed="false"><span class="tt">Circuits &amp; compilation</span><small></small></button>
+<button class="lbl" type="button" style="left:47%;top:45.79%;width:46%" data-layer="logical" aria-pressed="false"><span class="tt">Error correction</span><small></small></button>
+<button class="lbl" type="button" style="left:52%;top:61.68%;width:43%" data-layer="devices" aria-pressed="false"><span class="tt">Physical qubits</span><small></small></button>
+<button class="lbl" type="button" style="left:13.3%;top:91.4%;width:46%" data-layer="control" aria-pressed="false"><span class="tt">Classical computing &amp; control</span><small></small></button></div>
+        <div class="legend" id="legend" hidden></div>
+        <figure class="cdloop" id="cdloop" hidden>
+          <div class="eyebrow">This is co-design</div>
+          <svg viewBox="0 0 390 155" role="img" aria-labelledby="cdloop-title">
+            <title id="cdloop-title">A model of a quantum processor: model inputs go from the processor to a digital model, and predictions come back to guide design choices.</title>
+            <defs><marker id="mini-green-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#bff230"/></marker><marker id="mini-teal-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#42d4bd"/></marker></defs>
+            <path d="M73 48V25H317V46" fill="none" stroke="#bff230" stroke-width="1.8" marker-end="url(#mini-green-arrow)"/>
+            <path d="M317 105V126H73V105" fill="none" stroke="#42d4bd" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#mini-teal-arrow)"/>
+            <text x="195" y="17" fill="#d1e9b8" font-size="12" text-anchor="middle">Model inputs</text>
+            <text x="195" y="146" fill="#42d4bd" font-size="12" text-anchor="middle">Predictions</text>
+            <g><path d="M29 76L73 54L117 76L73 98Z" fill="#1e2b15" stroke="#76b900" stroke-width="1.5"/><path d="M29 76V83L73 105L117 83V76M73 98V105" fill="none" stroke="#52623e"/><g transform="matrix(.52 .26 -.52 .26 73 54)"><use href="#ds-lat"/></g></g>
+            <g><path d="M273 76L317 54L361 76L317 98Z" fill="#10251f" stroke="#42d4bd" stroke-width="1.5"/><path d="M273 76V83L317 105L361 83V76M317 98V105" fill="none" stroke="#357a68"/><g transform="matrix(.52 .26 -.52 .26 317 54)"><use href="#ds-latw"/></g></g>
+            <text x="73" y="119" fill="#e5ece7" font-size="11" text-anchor="middle" stroke="#0b0d0d" stroke-width="5" paint-order="stroke">Quantum processor</text>
+            <text x="317" y="119" fill="#e5ece7" font-size="11" text-anchor="middle" stroke="#0b0d0d" stroke-width="5" paint-order="stroke">Digital model</text>
+          </svg>
+          <figcaption>Using simulation to assess how changes across hardware and software affect the computation.</figcaption>
+        </figure>
+      </div>
+      <aside class="side">
+        <div id="story"></div>
+        <div class="bnav" id="finding-navigation" hidden><button type="button" class="action" id="prev">← Back</button><button type="button" class="action primary" id="next">Next →</button></div>
+      </aside>
+    </div>
+    <p class="sr-only" id="status" aria-live="polite"></p>
+  </section>
+  <footer class="summary">Illustrative example · no simulated values · Tradeoffs refer to running the quantum computation, including its classical processing.</footer>
+</main>
+
+<script>
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const root = $('finding-app');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/* ---------- content ---------- */
+const LAYERS = ['applications', 'circuits', 'logical', 'devices', 'control'];
+const LAYER_NAME = { applications: 'Applications', circuits: 'Circuits & compilation', logical: 'Error correction', devices: 'Physical qubits', control: 'Classical computing & control' };
+const LAYER_SUB = { applications: 'Test ideas and implementations', circuits: 'Compare implementations', logical: 'Logical operations and protected protocols', devices: 'Model the device', control: 'Preprocessing · control and readout · NVQLink' };
+const LAYER_COPY = {   /* accepted layer descriptions, unchanged */
+  applications: { tag: 'Algorithms', title: 'Test an algorithm', text: 'Simulate an implementation to compare it with a known result, inspect its behavior and explore changes.', examples: 'Algorithms for logistics, modeling electron behavior in materials, and estimating binding energies between drug candidates and proteins.', question: 'Does the implementation do what we intended?' },
+  circuits: { tag: 'Programs and circuits', title: 'Compare implementations', text: 'Simulate a circuit to check that it produces the intended result and compare different gate sequences and qubit mappings.', question: 'Which implementation gives the correct result?' },
+  logical: { tag: 'Error correction', title: 'Study error correction', text: 'Simulate encoded qubits and error-correction procedures under a chosen noise model. Simulated measurements can also be used to train and evaluate decoders.', question: 'How well does the error-correction scheme protect the computation?' },
+  devices: { tag: 'Physical devices', title: 'Model physical qubits', text: 'Simulate how qubits evolve under interactions with other qubits, control signals, and noise to investigate what limits gate accuracy.', question: 'Which physical effects limit gate accuracy?' },
+  control: { tag: 'Classical computing and control', title: 'Support the quantum workflow', text: 'Quantum computations run within workflows that combine classical processing, qubit control, and measurement. Simulation helps us develop and test these classical–quantum workflows by modeling how qubits respond to control signals and how measurement results guide subsequent operations. When using quantum hardware, NVIDIA NVQLink provides a low-latency connection between quantum control systems and GPUs, allowing GPUs to process measurement data and support real-time control decisions.', question: 'How do classical processing and control choices affect the quantum computation?' }
+};
+const FINDING = 'Suppose a simulation shows that this computation is particularly sensitive to two-qubit gate errors.';
+const HOW = 'We can vary one modeled error source at a time while keeping the rest of the calculation fixed. In this hypothetical scenario, the result degrades most as two-qubit gate errors increase.';
+const RES = ['qubits', 'operations', 'runtime'], RES_NAME = { qubits: 'Qubits', operations: 'Operations', runtime: 'Runtime' };
+const RES_NOTE = 'Resource tags concern executing the quantum computation, including classical processing.';
+const EVIDENCE = 'Predictions need checking against device evidence where available.';
+
+/* two one-sentence research examples: related work, not evidence for the hypothetical story */
+const RESEARCH = {
+  logicalPaper: { text: 'CUDA-Q Logical connects compilation and resource analysis so researchers can compare fault-tolerant implementations across codes and hardware architectures.', title: 'CUDA-Q Logical: Retargetable Compilation for Fault Tolerant Quantum Computing', kind: 'NVIDIA research paper', url: 'https://research.nvidia.com/publication/2026-09_cuda-q-logical-retargetable-compilation-fault-tolerant-quantum-computing' },
+  jupiter: { text: 'NVIDIA and Jülich model coherent errors and leakage in magic-state preparation to investigate how hardware imperfections affect a fault-tolerant protocol.', title: 'Advancing Fault-Tolerant Quantum Computing with GPU-Accelerated Simulation', kind: 'NVIDIA/Jülich research article', url: 'https://nvidia.github.io/cuda-quantum/blogs/blog/2026/10/19/jupiter-magic-state-simulation/' }
+};
+const LAYER_RESEARCH = { logical: 'logicalPaper', devices: 'jupiter' };
+const RESP_RESEARCH = { qec: 'logicalPaper' };
+
+/* Layer labels identify the tools. The selected layer also has documentation links. */
+const SOFTWARE = {
+  algorithms: { name: 'CUDA-Q Algorithms', url: 'https://nvidia.github.io/cuda-quantum/latest/using/cudaq-algorithms/cudaq-algorithms.html', description: 'Reusable quantum-algorithm building blocks.' },
+  core: { name: 'CUDA-Q', url: 'https://nvidia.github.io/cuda-quantum/latest/index.html', description: 'Quantum kernels, compilation, execution targets, and hybrid workflows.' },
+  qec: { name: 'CUDA-Q QEC', url: 'https://nvidia.github.io/cuda-quantum/latest/using/cudaq-qec/cudaq-qec.html', description: 'Codes, decoders, and quantum error-correction experiments.' },
+  dynamics: { name: 'CUDA-Q dynamics', url: 'https://nvidia.github.io/cuda-quantum/latest/using/dynamics.html', description: 'Time evolution under interactions, control signals, and noise.' },
+  realtime: { name: 'CUDA-Q Realtime', chip: 'Realtime', url: 'https://nvidia.github.io/cuda-quantum/latest/using/realtime.html', description: 'Low-latency communication between GPUs and quantum control systems.' },
+  pulse: { name: 'CUDA-Q Pulse', chip: 'Pulse', url: 'https://nvidia.github.io/cudaq-pulse/index.html', description: 'Pulse-level programming.' },
+  cuquantum: { name: 'NVIDIA cuQuantum', chip: 'cuQuantum', url: 'https://developer.nvidia.com/cuquantum-sdk', description: 'GPU simulation building blocks for circuits and device models.' },
+  logical: { name: 'CUDA-Q Logical', url: 'https://nvidia.github.io/cuda-quantum/latest/preview/logical/index.html', description: 'Compare error-corrected system designs and estimate resources.' }
+};
+const LAYER_SW = { applications: ['algorithms'], circuits: ['core', 'cuquantum'], logical: ['qec', 'logical'], devices: ['dynamics', 'cuquantum'], control: ['core', 'realtime', 'pulse'] };
+const STEP_SW = [['core', 'cuquantum'], ['core'], ['logical'], null];
+const RESP_SW = { pulses: ['dynamics', 'pulse'], circuit: ['core'], qec: ['qec', 'logical'], algorithm: ['algorithms'] };
+
+/* each response: changed layers, and every layer where its effects are checked (changed layers included) */
+function responses() {
+  const ec = S.ec, withEC = list => ec ? list : list.filter(k => k !== 'logical');
+  return [
+    { id: 'pulses', title: 'Improve control pulses', short: 'Make two-qubit gates more accurate',
+      change: ['devices', 'control'], check: withEC(['circuits', 'logical', 'devices', 'control']),
+      fChange: 'Redesign the control pulses that drive two-qubit gates.',
+      fCheck: 'The qubits’ response to the new pulses, then the computation with the updated gate model.',
+      tradeoff: 'Longer or more complex pulses can add other errors, or runtime.',
+      more: 'For example, pulses can be shaped to reduce leakage or unwanted interactions with neighboring qubits.',
+      res: ['runtime'], respond: 'M452 792L600 866', again: ['M261 385H187V764H252', 'M440 806L588 880'] },
+    { id: 'circuit', title: 'Change the circuit', short: 'Use fewer two-qubit gates, or better ones',
+      change: ['circuits'], check: withEC(['circuits', 'logical', 'devices']),
+      fChange: 'Compile the calculation with fewer two-qubit gates, or place them on better qubit pairs.',
+      fCheck: 'The new circuit without noise, to confirm the result, then on the same device model.',
+      tradeoff: 'Other operations, circuit depth or compilation time may increase.',
+      more: 'Options include different gate decompositions, a qubit mapping that needs fewer swaps, or qubit pairs with lower modeled error rates.',
+      res: ['operations', 'runtime'], respond: 'M250 777H153V385H268', again: ['M261 385H187V764H252'] },
+    { id: 'qec', title: ec ? 'Reconsider error correction' : 'Consider error correction', short: ec ? 'Protect against the errors that matter most' : 'Protect the computation with a code',
+      change: ['logical'], check: ['logical', 'devices', 'control'],
+      fChange: ec ? 'Choose a different code, a larger code, or a different decoder.' : 'Encode the computation with an error-correcting code suited to two-qubit gate errors.',
+      fCheck: 'Encoded qubits and repeated error checks under the same noise model; decoders on simulated measurements.',
+      tradeoff: (ec ? 'More' : 'Many more') + ' physical qubits and operations, and decoding that must keep pace with the processor.',
+      more: ec ? 'The choice should suit the dominant two-qubit gate errors.' : 'This is possible only if the device can provide the additional qubits.',
+      res: ['qubits', 'operations', 'runtime'], respond: 'M250 777H153V550H268', again: ['M261 550H187V764H252', 'M440 806L588 880'] },
+    { id: 'algorithm', title: 'Adapt the algorithm', short: 'Ask for the result in a different way',
+      change: ['applications'], check: withEC(['applications', 'circuits', 'logical', 'devices']),
+      fChange: 'Use a formulation with fewer entangling operations, or revisit the accuracy the application needs.',
+      fCheck: 'The new formulation against a known result, then on the same device model.',
+      tradeoff: 'Approximations, more circuit repetitions, or more classical processing.',
+      more: '',
+      res: ['operations', 'runtime'], respond: 'M250 777H153V220H268', again: ['M261 220H187V764H252'] }
+  ];
+}
+const byId = id => responses().find(r => r.id === id);
+const STEPS = ['Simulate', 'Finding', 'Compare', 'Check effects'];
+const S = { view: 'layers', layer: 'applications', step: 0, resp: null, ec: false, sw: false, preview: null, prompt: false };
+
+/* ---------- the stack drawing ---------- */
+/* states: change (teal, solid, glow: change here, then check) | check (lime, dashed: check the effects) | find (amber) | on | dim | off (not used) */
+const STROKE = { change: '#42d4bd', check: '#bff230', find: '#f5a524', on: '#bff230', sel: '#bff230', dim: '#5f8539', off: '#5f8539' };
+function stackState(states, fade) {
+  const stage = $('stage'), st = k => states[k === 'compute' ? 'control' : k] || (fade ? 'dim' : 'on');
+  stage.querySelectorAll('[data-opacity]').forEach(el => { const s = st(el.dataset.opacity); el.setAttribute('opacity', s === 'off' ? '.14' : s === 'dim' ? '.3' : '1'); });
+  stage.querySelectorAll('[data-tone]').forEach(el => { const s = st(el.dataset.tone); el.setAttribute('stroke', STROKE[s]); if (s === 'check') el.setAttribute('stroke-dasharray', '10 6'); else el.removeAttribute('stroke-dasharray'); });
+  stage.querySelectorAll('[data-width]').forEach(el => { const s = st(el.dataset.width); el.setAttribute('stroke-width', s === 'change' || s === 'check' || s === 'find' || s === 'sel' ? '3' : '1.3'); });
+  stage.querySelectorAll('[data-glow]').forEach(el => { const s = st(el.dataset.glow); el.setAttribute('opacity', s === 'change' ? '.32' : s === 'sel' ? '.25' : '0'); el.setAttribute('stroke', s === 'change' ? '#42d4bd' : '#76b900'); });
+}
+function labels(fn) {
+  $('stage').querySelectorAll('.lbl').forEach(b => {
+    const k = b.dataset.layer, r = fn(k) || {};
+    b.className = 'lbl' + (r.cls ? ' ' + r.cls : '');
+    b.querySelector('.tt').textContent = r.title || LAYER_NAME[k];
+    const tools = S.view === 'layers' && S.sw;
+    const subtitle = tools ? LAYER_SW[k].map(id => SOFTWARE[id].name).join(' · ') : r.sub || LAYER_SUB[k];
+    b.querySelector('small').textContent = subtitle;
+    b.setAttribute('aria-pressed', String(!!r.pressed));
+    b.setAttribute('aria-label', (r.title || LAYER_NAME[k]) + ': ' + subtitle);
+    b.tabIndex = r.pick ? 0 : -1; b.dataset.pick = r.pick || '';
+  });
+}
+let lastRoutes = '';
+function routes(list, quiet) {   /* list of [class, d]; a new path draws in once, never loops (previews stay still) */
+  const key = JSON.stringify(list), g = $('stage').querySelector('.ov-routes'), animate = !quiet && key !== lastRoutes && !reduceMotion.matches;
+  lastRoutes = key; g.replaceChildren();
+  list.forEach(([cls, d]) => {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'), solid = cls === 'route-sim' || cls === 'route-respond';
+    p.setAttribute('class', 'route ' + cls + (animate ? (solid ? ' draw' : ' fade') : '')); p.setAttribute('d', d);
+    if (animate && solid) p.setAttribute('pathLength', '1');
+    g.append(p);
+  });
+}
+function showFinding(on) { $('stage').querySelector('.find-mark').style.display = on ? '' : 'none'; }
+const ecOff = st => { if (!S.ec) st.logical = 'off'; return st; };
+const findLabel = () => ({ cls: 'find', sub: 'Finding: two-qubit gate errors' });
+const SW = { sim: '<svg width="22" height="8"><path d="M1 4H21" stroke="#76b900" stroke-width="3"/></svg>', fan: '<svg width="22" height="8"><path d="M1 4H21" stroke="#42d4bd" stroke-width="2.4" stroke-dasharray="4 3"/></svg>', change: '<svg width="22" height="10"><path d="M1 5H21" stroke="#42d4bd" stroke-width="6" opacity=".3"/><path d="M1 5H21" stroke="#42d4bd" stroke-width="2.6"/></svg>', check: '<svg width="22" height="8"><path d="M1 4H21" stroke="#bff230" stroke-width="2.6" stroke-dasharray="5 3"/></svg>', find: '<svg width="10" height="10"><circle cx="5" cy="5" r="4.5" fill="#f5a524"/></svg>' };
+const LEGEND = { sim: 'Simulated path', find: 'Finding', fan: 'Possible response', change: 'Change here, then check', check: 'Check the effects' };
+function legend(keys) { const l = $('legend'); l.hidden = !keys.length; l.innerHTML = keys.map(k => '<span>' + SW[k] + LEGEND[k] + '</span>').join(''); }
+function responseState(r) { const st = ecOff({ devices: 'find' }); r.check.forEach(l => st[l] = 'check'); r.change.forEach(l => st[l] = 'change'); return st; }
+function responseLabels(r) { return l => r.change.includes(l) ? { cls: 'change', sub: 'Change here, then check', pressed: true } : r.check.includes(l) ? { cls: 'again', sub: 'Check the effects', pressed: true } : l === 'devices' ? findLabel() : (l === 'logical' && !S.ec) ? { cls: 'omitted', sub: 'Not used by this workload' } : null; }
+
+function drawStage(quiet) {
+  const list = responses();
+  if (S.view === 'layers') {
+    const st = {}; LAYERS.forEach(k => st[k] = k === S.layer ? 'sel' : 'dim');
+    showFinding(false); routes([]); stackState(st, true); legend([]);
+    labels(k => ({ cls: k === S.layer ? 'sel' : '', pressed: k === S.layer, pick: k }));
+    return;
+  }
+  const k = S.step, r = S.resp ? byId(S.resp) : null, pv = S.step === 2 && S.preview ? byId(S.preview) : null;
+  if (k === 0) {
+    showFinding(false); stackState(ecOff({}), false);
+    labels(l => (l === 'logical' && !S.ec) ? { cls: 'omitted', sub: 'Not used by this workload' } : null);
+    routes([['route-sim', 'M261 220H187V764H252'], ['route-sim', 'M452 792L600 866']]); legend(['sim']);
+  } else if (k === 1) {
+    showFinding(true); stackState(ecOff({ devices: 'find' }), true);
+    labels(l => l === 'devices' ? findLabel() : (l === 'logical' && !S.ec) ? { cls: 'omitted', sub: 'Not used by this workload' } : null);
+    routes([]); legend(['find']);
+  } else if (k === 2 && !pv) {
+    showFinding(true);
+    const st = { devices: 'find' }; list.forEach(x => x.change.forEach(l => { if (l !== 'devices') st[l] = 'change'; })); stackState(ecOff(st), true);
+    labels(l => {
+      if (l === 'devices') return Object.assign(findLabel(), { pick: 'pulses' });
+      const x = list.find(y => y.change.includes(l)); if (!x) return null;
+      return { cls: 'resp', title: x.title, sub: l === 'logical' && !S.ec ? 'Possible addition' : LAYER_NAME[l], pick: x.id };   /* all four shown alike; the last one opened is marked in its row */
+    });
+    routes(list.map(x => ['route-fan', x.respond]), quiet); legend(['find', 'fan']);
+  } else {
+    const x = pv || r; showFinding(true); stackState(responseState(x), true); labels(responseLabels(x));
+    routes([['route-respond', x.respond]].concat(x.again.map(d => ['route-again', d])), !!pv); legend(['find', 'change', 'check']);
+  }
+}
+
+/* ---------- the side panel ---------- */
+function researchHTML(key) {   /* collapsed; one at most per panel */
+  if (!key) return ''; const x = RESEARCH[key];
+  return '<details class="more research"><summary>Related research example</summary><p>' + (S.view === 'finding' ? 'Related work, separate from this hypothetical scenario: ' : '') + esc(x.text) + ' <a href="' + x.url + '" target="_blank" rel="noopener noreferrer">' + esc(x.title) + '</a> <span class="kind">' + esc(x.kind) + '</span></p></details>';
+}
+function drawSoftware() {   /* "Show software": a strip under the tabs, so turning it on is visible at every width */
+  const strip = $('software'), r = S.resp ? byId(S.resp) : null;
+  const ids = S.view === 'layers' ? LAYER_SW[S.layer] : S.step === 3 && r ? RESP_SW[r.id] : STEP_SW[S.step];
+  strip.hidden = !S.sw || !ids || !ids.length; if (strip.hidden) { strip.innerHTML = ''; return; }
+  const where = S.view === 'layers' ? LAYER_NAME[S.layer].toLowerCase() : S.step === 3 && r ? 'this response' : 'this step';
+  strip.innerHTML = '<span class="swlabel">Software for ' + esc(where) + '</span>' + ids.map(id => { const x = SOFTWARE[id];
+    return '<a class="swlink" href="' + x.url + '" target="_blank" rel="noopener noreferrer" title="' + esc(x.description) + '">' + esc(x.name) + '<span class="swarrow" aria-hidden="true">↗</span><span class="sr-only">: ' + esc(x.description) + '</span></a>'; }).join('') +
+    '<span class="swnote">Examples; a tool can support more than one layer.</span>';
+}
+function drawPanel() {
+  let h = '', next = 'Next →', status = '';
+  if (S.view === 'layers') {
+    const c = LAYER_COPY[S.layer];
+    h = '<div class="eyebrow">' + esc(c.tag) + '</div><h2>' + esc(c.title) + '</h2><p>' + esc(c.text) + '</p>' +
+      (c.examples ? '<p class="example"><strong>Examples:</strong> ' + esc(c.examples) + '</p>' : '') +
+      '<div class="question"><span class="field-label">Helps us decide</span><p>' + esc(c.question) + '</p></div>' +
+      researchHTML(LAYER_RESEARCH[S.layer]);
+    status = LAYER_NAME[S.layer] + ' layer: ' + c.title + '.';
+  } else {
+    const k = S.step, list = responses(), r = S.resp ? byId(S.resp) : null;
+    if (k === 0) {
+      h = '<div class="eyebrow">Step 1 of 4 · Simulate</div><h2>Simulate the computation down the stack</h2>' +
+        '<p>Start from the algorithm, compile it into a circuit' + (S.ec ? ', protect it with error correction,' : '') + ' and run it on a hypothetical model of a quantum processor and its controls.</p>' +
+        '<p>Models like this help us use an existing processor better, or evaluate a new design before it is built.</p>' +
+        '<p class="note">' + (S.ec ? 'Error correction is included here; only some workloads use it.' : 'This workload runs without error correction, which only some workloads use.') + '</p>';
+      next = 'Show the finding →';
+    } else if (k === 1) {
+      h = '<div class="eyebrow amber">Step 2 of 4 · A hypothetical finding</div><h2>' + FINDING + '</h2><p>' + HOW + '</p><p class="note">Illustrative, not a measured result.</p>';
+      next = 'Compare responses →';
+    } else if (k === 2) {
+      h = '<div class="eyebrow teal">Step 3 of 4 · Compare</div><h2>Which helps, and at what cost?</h2><p>Simulation helps us predict how each response affects the computation and the resources it needs. Hover or focus to preview; select a response to check its effects.</p>' +
+        (S.prompt ? '<p class="prompt" id="prompt">Choose a response to check its effects.</p>' : '') +
+        '<div class="crows" role="group" aria-label="Possible responses"' + (S.prompt ? ' aria-describedby="prompt"' : '') + '>' + list.map(x => '<button type="button" class="crow' + (S.resp === x.id ? ' last' : '') + '" data-goto="' + x.id + '"><span class="ct"><b>' + x.title + '</b></span><span class="ch">' + x.short + '</span><span class="cgo" aria-hidden="true">›</span></button>').join('') + '</div>' +
+        '<p class="smallnote">Responses can be combined. ' + EVIDENCE + '</p>' + researchHTML('logicalPaper');
+      next = 'Check effects →';
+    } else if (k === 3) {
+      h = '<div class="eyebrow">Step 4 of 4 · Check effects</div><h2 tabindex="-1" id="check-heading">' + r.title + '</h2>' +
+        '<dl class="fields"><dt>Change</dt><dd>' + r.fChange + '</dd><dt>Check</dt><dd>' + r.fCheck + '</dd><dt>Tradeoff</dt><dd>' + r.tradeoff + '</dd></dl><p class="smallnote">' + EVIDENCE + '</p>' +
+        (r.more ? '<details class="more"><summary>More detail</summary><p>' + r.more + '</p></details>' : '') + researchHTML(RESP_RESEARCH[r.id]);
+      next = 'Start again ↻';
+    }
+    status = 'Step ' + (k + 1) + ' of 4, ' + STEPS[k] + (k === 3 ? ': ' + r.title : '') + '.';
+    $('prev').disabled = k === 0; $('next').textContent = next;
+  }
+  $('story').innerHTML = h;
+  $('status').textContent = status;
+}
+
+let hoverId = null, focusId = null, previewInput = 'focus';   /* the latest pointer or keyboard interaction controls the preview */
+function render() {
+  const finding = S.view === 'finding';
+  hoverId = focusId = null; previewInput = 'focus'; S.preview = null;
+  root.classList.toggle('layers-view', !finding); root.classList.toggle('show-software', S.sw);
+  root.querySelectorAll('[data-view]').forEach(b => { const on = b.dataset.view === S.view; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+  $('stack-panel').setAttribute('aria-labelledby', 'tab-' + S.view);
+  $('finding-controls').hidden = !finding; $('finding-navigation').hidden = !finding;
+  $('ec').checked = S.ec; $('show-software').checked = S.sw;
+  $('steps').replaceChildren(...STEPS.map((t, i) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.dataset.step = i; b.innerHTML = '<span class="number">' + (i + 1) + '</span>' + t; if (i === S.step) b.setAttribute('aria-current', 'step'); li.append(b); return li; }));
+  $('cdloop').hidden = !(finding && S.step === 2);
+  drawStage(); drawPanel(); drawSoftware(); reportHeight();
+}
+function go(step) {   /* "Check effects" needs a response: without one, ask for it at stage 3 and focus the choices */
+  if (step === 3 && !S.resp) { S.step = 2; S.prompt = true; render(); const f = $('story').querySelector('.crow'); if (f) f.focus(); return false; }
+  S.step = step; S.prompt = false; if (step === 0) S.resp = null; render(); return true;
+}
+
+document.addEventListener('click', e => {
+  const tab = e.target.closest('[data-view]'); if (tab) { S.view = tab.dataset.view; S.preview = null; render(); return; }
+  if (S.view === 'layers') { const lb = e.target.closest('#stage .lbl, #stage .part[data-pick]'); if (lb) { S.layer = lb.dataset.layer || lb.dataset.pick; render(); } return; }
+  const sb = e.target.closest('#steps [data-step]'); if (sb) { const i = +sb.dataset.step; if (go(i)) $('steps').querySelector('[data-step="' + i + '"]').focus(); return; }
+  if (e.target.closest('#prev')) { go(Math.max(0, S.step - 1)); return; }
+  if (e.target.closest('#next')) { go(S.step === 3 ? 0 : S.step + 1); return; }
+  const gt = e.target.closest('#story [data-goto]'); if (gt) { S.resp = gt.dataset.goto; go(3); $('check-heading').focus(); return; }
+  const lb = e.target.closest('#stage .lbl'); if (lb && lb.dataset.pick && S.step === 2) { S.resp = lb.dataset.pick; go(3); $('check-heading').focus(); }
+});
+/* compare rows preview their changed and checked layers on the main drawing; the selected response and focus are untouched */
+function syncPreview() {
+  const preferred = previewInput === 'focus' ? (focusId || hoverId) : (hoverId || focusId);
+  const id = S.view === 'finding' && S.step === 2 ? preferred : null;
+  if (id !== S.preview) { S.preview = id; drawStage(true); }
+}
+const rowOf = el => el && el.closest ? el.closest('#story .crow') : null;
+function pointerPreview(e) {
+  const row = rowOf(e.target);
+  hoverId = row ? row.dataset.goto : null;
+  previewInput = 'pointer';
+  syncPreview();
+}
+$('story').addEventListener('mouseover', pointerPreview);
+$('story').addEventListener('mousemove', pointerPreview);
+$('story').addEventListener('mouseleave', () => { hoverId = null; previewInput = 'focus'; syncPreview(); });
+$('story').addEventListener('focusin', e => { const row = rowOf(e.target); focusId = row ? row.dataset.goto : null; previewInput = 'focus'; syncPreview(); });
+$('story').addEventListener('focusout', e => { if (!rowOf(e.relatedTarget)) { focusId = null; previewInput = 'pointer'; syncPreview(); } });
+$('show-software').addEventListener('change', e => { S.sw = e.target.checked; render(); });
+$('ec').addEventListener('change', e => { S.ec = e.target.checked; render(); });
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('.view-tabs') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+    e.preventDefault(); S.view = e.key === 'Home' ? 'layers' : e.key === 'End' ? 'finding' : S.view === 'layers' ? 'finding' : 'layers'; render(); $('tab-' + S.view).focus();
+  }
+});
+reduceMotion.addEventListener('change', render);
+let heightPending = false, lastHeight = 0;
+function reportHeight() { if (heightPending) return; heightPending = true; requestAnimationFrame(() => { heightPending = false; const h = Math.ceil(root.getBoundingClientRect().height + 40); if (Math.abs(h - lastHeight) > 1) { lastHeight = h; if (window.parent !== window) window.parent.postMessage({ type: 'simulation-codesign-height', height: h }, '*'); } }); }
+window.addEventListener('message', e => { if (e.data && e.data.type === 'simulation-codesign-request-height') { lastHeight = 0; reportHeight(); } });
+window.addEventListener('resize', reportHeight);
+if ('ResizeObserver' in window) new ResizeObserver(reportHeight).observe(root);
+render();
+})();
+
+
+</script>
+</body>
+</html>

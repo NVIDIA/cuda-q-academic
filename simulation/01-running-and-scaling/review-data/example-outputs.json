@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "recorded_on": "2026-11-25",
+  "environment": {
+    "cudaq": "0.17.0",
+    "python": "3.12.3",
+    "gpu": "NVIDIA L4 (GPU example)"
+  },
+  "description": "Selected standard output from verified notebook executions. Execution counts are cleared because the build does not run cells. Sampling is unseeded. Runtime warnings are not included here; see the lesson compatibility note.",
+  "path_migration": "Original recorded stdout and execution identifiers retained. The GHZ and QAOA definitions moved inline unchanged. The QAOA example uses the same first ten angles of each type from the first saved setting. GHZ inspection and sampling now share one cell. Original stdout from cells 9 and 12 of the same CPU run is retained in order.",
+  "examples": {
+    "ghz-state": {
+      "source_sha256": "63878351077e14706f681f7e7e443594e3bfc3d5fdd9e52b4f6fbfc320889684",
+      "preceding_code_sha256": [],
+      "input_sha256": {},
+      "target": "qpp-cpu",
+      "executed_notebook_sha256": "1fb8255378c68dd65e7942ab03b7babcaa9c5cc2919e3a2954a6daed9ad902b4",
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": "     \u256d\u2500\u2500\u2500\u256e          \nq0 : \u2524 h \u251c\u2500\u2500\u25cf\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n     \u2570\u2500\u2500\u2500\u256f\u256d\u2500\u2534\u2500\u256e     \nq1 : \u2500\u2500\u2500\u2500\u2500\u2524 x \u251c\u2500\u2500\u25cf\u2500\u2500\n          \u2570\u2500\u2500\u2500\u256f\u256d\u2500\u2534\u2500\u256e\nq2 : \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524 x \u251c\n               \u2570\u2500\u2500\u2500\u256f\n\n(0.707107,0)\n       (0,0)\n       (0,0)\n       (0,0)\n       (0,0)\n       (0,0)\n       (0,0)\n(0.707107,0)\n\n"
+        },
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": "{ 000:507 111:493 }\n\n"
+        }
+      ],
+      "original_cells": [
+        {
+          "source_sha256": "058b834479f808fcb55126d6116790782be7f09694cb1039c41723b7bbe47c60",
+          "executed_cell_index": 9,
+          "preceding_code_sha256": []
+        },
+        {
+          "source_sha256": "c042831f142cf6ebe0eeafffba96a8bc89d48cbdae356494d6601fb98f6bed38",
+          "executed_cell_index": 12,
+          "preceding_code_sha256": [
+            "058b834479f808fcb55126d6116790782be7f09694cb1039c41723b7bbe47c60"
+          ]
+        }
+      ]
+    },
+    "qaoa-expectation": {
+      "source_sha256": "c4fa047e8abd2232444a28173d0d284ade8b7dbf684b608a66210f4dc2bcf736",
+      "preceding_code_sha256": [
+        "a6a64c7741eeb9e028c33aee5dd8ffeeb7690c178c5f0dbeb30f3dbbc7467962"
+      ],
+      "input_sha256": {
+        "review-data/parameters.json": "f4250d5f2f81c3bfe9974eeda6f079e5e697ea4ea9a97977535e20fee5b75538"
+      },
+      "target": "qpp-cpu",
+      "executed_notebook_sha256": "1fb8255378c68dd65e7942ab03b7babcaa9c5cc2919e3a2954a6daed9ad902b4",
+      "executed_cell_index": 30,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": "2.2555979602199234\n"
+        }
+      ]
+    }
+  }
+}

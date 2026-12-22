@@ -1,0 +1,943 @@
+{
+  "figure": "p06_qaoa_batch_scaling",
+  "created_utc": "2026-10-29T12:10:47.534112+00:00",
+  "source_results": "raw/20261029T105835Z/data/results.json",
+  "source_results_sha256": "6cefab86ffdfd39354d17a95cb1f0fb6737893219f7d7249c01489d986274faa",
+  "source_revision": "3c775df60263d4ef6a6a0f832ee5dc5d86a12e49",
+  "source_collection_sha256": "7374fb9288a7da8d122e714db235405b6e19ed876d1375cbfe289f4f4ff18d64",
+  "point_ids": [
+    "0239",
+    "0240",
+    "0241",
+    "0242",
+    "0243",
+    "0244",
+    "0245",
+    "0246",
+    "0247",
+    "0248",
+    "0249",
+    "0250",
+    "0251",
+    "0252",
+    "0253"
+  ],
+  "points": [
+    {
+      "id": "0239",
+      "section": "batch-size",
+      "circuit": "qaoa",
+      "target": "mqpu",
+      "qubits": 20,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 1,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.020575903999997536,
+        0.020620257000700803,
+        0.02068783300001087
+      ],
+      "median_s": 0.020620257000700803,
+      "min_s": 0.020575903999997536,
+      "max_s": 0.02068783300001087
+    },
+    {
+      "id": "0240",
+      "section": "batch-size",
+      "circuit": "qaoa",
+      "target": "mqpu",
+      "qubits": 20,
+      "layers": 10,
+      "jobs": 4,
+      "gpus": 1,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.08133211800031859,
+        0.08132001400008448,
+        0.08135039099943242
+      ],
+      "median_s": 0.08133211800031859,
+      "min_s": 0.08132001400008448,
+      "max_s": 0.08135039099943242
+    },
+    {
+      "id": "0241",
+      "section": "batch-size",
+      "circuit": "qaoa",
+      "target": "mqpu",
+      "qubits": 20,
+      "layers": 10,
+      "jobs": 16,
+      "gpus": 1,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.325272226999914,
+        0.3253855149996525,
+        0.3254933500002153
+      ],
+      "median_s": 0.3253855149996525,
+      "min_s": 0.325272226999914,
+      "max_s": 0.3254933500002153
+    },
+    {
+      "id": "0242",
+      "section": "batch-size",
+      "circuit": "qaoa",
+      "target": "mqpu",
+      "qubits": 20,
+      "layers": 10,
+      "jobs": 64,
+      "gpus": 1,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        1.3018488750003598,
+        1.305301213000348,
+        1.3062847109995346
+      ],
+      "median_s": 1.305301213000348,
+      "min_s": 1.3018488750003598,
+      "max_s": 1.3062847109995346
+    },
+    {
+      "id": "0243",
+      "section": "batch-size",
+      "circuit": "qaoa",
+      "target": "mqpu",
+      "qubits": 20,
+      "layers": 10,
+      "jobs": 256,
+      "gpus": 1,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        5.256732859000294,
+        5.269200250999347,
+        5.289761678999639
+      ],
+      "median_s": 5.269200250999347,
+      "min_s": 5.256732859000294,
+      "max_s": 5.289761678999639
+    },
+    {
+      "id": "0244",
+      "section": "batch-size",
+      "circuit": "qaoa",
+      "target": "mqpu",
+      "qubits": 20,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 2,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.02075572900048428,
+        0.020661806999669352,
+        0.02064716699987912
+      ],
+      "median_s": 0.020661806999669352,
+      "min_s": 0.02064716699987912,
+      "max_s": 0.02075572900048428
+    },
+    {
+      "id": "0245",
+      "section": "batch-size",
+      "circuit": "qaoa",
+      "target": "mqpu",
+      "qubits": 20,
+      "layers": 10,
+      "jobs": 4,
+      "gpus": 2,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.04127097400032653,
+        0.04124604899971018,
+        0.04128710799977853
+      ],
+      "median_s": 0.04127097400032653,
+      "min_s": 0.04124604899971018,
+      "max_s": 0.04128710799977853
+    },
+    {
+      "id": "0246",
+      "section": "batch-size",
+      "circuit": "qaoa",
+      "target": "mqpu",
+      "qubits": 20,
+      "layers": 10,
+      "jobs": 16,
+      "gpus": 2,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.1631557350001458,
+        0.16314053099995363,
+        0.16327475500020228
+      ],
+      "median_s": 0.1631557350001458,
+      "min_s": 0.16314053099995363,
+      "max_s": 0.16327475500020228
+    },
+    {
+      "id": "0247",
+      "section": "batch-size",
+      "circuit": "qaoa",
+      "target": "mqpu",
+      "qubits": 20,
+      "layers": 10,
+      "jobs": 64,
+      "gpus": 2,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.6516890299999432,
+        0.6524584179996964,
+        0.6532467699998961
+      ],
+      "median_s": 0.6524584179996964,
+      "min_s": 0.6516890299999432,
+      "max_s": 0.6532467699998961
+    },
+    {
+      "id": "0248",
+      "section": "batch-size",
+      "circuit": "qaoa",
+      "target": "mqpu",
+      "qubits": 20,
+      "layers": 10,
+      "jobs": 256,
+      "gpus": 2,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        2.6175134149998485,
+        2.6263960770002086,
+        2.6331721170008677
+      ],
+      "median_s": 2.6263960770002086,
+      "min_s": 2.6175134149998485,
+      "max_s": 2.6331721170008677
+    },
+    {
+      "id": "0249",
+      "section": "batch-size",
+      "circuit": "qaoa",
+      "target": "mqpu",
+      "qubits": 20,
+      "layers": 10,
+      "jobs": 1,
+      "gpus": 4,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.02072017099999357,
+        0.020638508000047295,
+        0.02056907800033514
+      ],
+      "median_s": 0.020638508000047295,
+      "min_s": 0.02056907800033514,
+      "max_s": 0.02072017099999357
+    },
+    {
+      "id": "0250",
+      "section": "batch-size",
+      "circuit": "qaoa",
+      "target": "mqpu",
+      "qubits": 20,
+      "layers": 10,
+      "jobs": 4,
+      "gpus": 4,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.021566207999967446,
+        0.021553303000473534,
+        0.021569862000433204
+      ],
+      "median_s": 0.021566207999967446,
+      "min_s": 0.021553303000473534,
+      "max_s": 0.021569862000433204
+    },
+    {
+      "id": "0251",
+      "section": "batch-size",
+      "circuit": "qaoa",
+      "target": "mqpu",
+      "qubits": 20,
+      "layers": 10,
+      "jobs": 16,
+      "gpus": 4,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.08291651099989394,
+        0.08273455699963961,
+        0.08286015199973917
+      ],
+      "median_s": 0.08286015199973917,
+      "min_s": 0.08273455699963961,
+      "max_s": 0.08291651099989394
+    },
+    {
+      "id": "0252",
+      "section": "batch-size",
+      "circuit": "qaoa",
+      "target": "mqpu",
+      "qubits": 20,
+      "layers": 10,
+      "jobs": 64,
+      "gpus": 4,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        0.3276758250003695,
+        0.32843965099982597,
+        0.32859374700001354
+      ],
+      "median_s": 0.32843965099982597,
+      "min_s": 0.3276758250003695,
+      "max_s": 0.32859374700001354
+    },
+    {
+      "id": "0253",
+      "section": "batch-size",
+      "circuit": "qaoa",
+      "target": "mqpu",
+      "qubits": 20,
+      "layers": 10,
+      "jobs": 256,
+      "gpus": 4,
+      "threads": 1,
+      "precision": "fp64",
+      "shots": 10000,
+      "status": "ok",
+      "error_kind": null,
+      "times_s": [
+        1.311626871000044,
+        1.3142121040000347,
+        1.3144809030000033
+      ],
+      "median_s": 1.3142121040000347,
+      "min_s": 1.311626871000044,
+      "max_s": 1.3144809030000033
+    }
+  ],
+  "repetitions": 3,
+  "summary": "median",
+  "spread": "min\u2013max of three warmed repetitions, not a confidence interval",
+  "timing_scope": "requested calls and required output collection; process startup and warm-up excluded",
+  "axes": [
+    {
+      "title": "Time to finish the batch",
+      "xlabel": "Evaluations in the batch",
+      "ylabel": "Time for the full batch (s)",
+      "xscale": "log",
+      "yscale": "log"
+    },
+    {
+      "title": "Speedup for selected batch sizes",
+      "xlabel": "GPU-backed QPUs",
+      "ylabel": "Speedup over one QPU",
+      "xscale": "linear",
+      "yscale": "linear"
+    }
+  ],
+  "outputs": {
+    "png": "p06_qaoa_batch_scaling.png",
+    "svg": "p06_qaoa_batch_scaling.svg"
+  },
+  "extra": {
+    "section": "batch-size",
+    "qubits": 20,
+    "layers": 10,
+    "latency_series": [
+      {
+        "label": "1 GPU-backed QPU",
+        "xkey": "jobs",
+        "factor": 1.0,
+        "points": [
+          {
+            "id": "0239",
+            "section": "batch-size",
+            "circuit": "qaoa",
+            "target": "mqpu",
+            "qubits": 20,
+            "layers": 10,
+            "jobs": 1,
+            "gpus": 1,
+            "threads": 1,
+            "precision": "fp64",
+            "shots": 10000,
+            "status": "ok",
+            "error_kind": null,
+            "times_s": [
+              0.020575903999997536,
+              0.020620257000700803,
+              0.02068783300001087
+            ],
+            "median_s": 0.020620257000700803,
+            "min_s": 0.020575903999997536,
+            "max_s": 0.02068783300001087,
+            "x": 1,
+            "y": 0.020620257000700803,
+            "y_min": 0.020575903999997536,
+            "y_max": 0.02068783300001087
+          },
+          {
+            "id": "0240",
+            "section": "batch-size",
+            "circuit": "qaoa",
+            "target": "mqpu",
+            "qubits": 20,
+            "layers": 10,
+            "jobs": 4,
+            "gpus": 1,
+            "threads": 1,
+            "precision": "fp64",
+            "shots": 10000,
+            "status": "ok",
+            "error_kind": null,
+            "times_s": [
+              0.08133211800031859,
+              0.08132001400008448,
+              0.08135039099943242
+            ],
+            "median_s": 0.08133211800031859,
+            "min_s": 0.08132001400008448,
+            "max_s": 0.08135039099943242,
+            "x": 4,
+            "y": 0.08133211800031859,
+            "y_min": 0.08132001400008448,
+            "y_max": 0.08135039099943242
+          },
+          {
+            "id": "0241",
+            "section": "batch-size",
+            "circuit": "qaoa",
+            "target": "mqpu",
+            "qubits": 20,
+            "layers": 10,
+            "jobs": 16,
+            "gpus": 1,
+            "threads": 1,
+            "precision": "fp64",
+            "shots": 10000,
+            "status": "ok",
+            "error_kind": null,
+            "times_s": [
+              0.325272226999914,
+              0.3253855149996525,
+              0.3254933500002153
+            ],
+            "median_s": 0.3253855149996525,
+            "min_s": 0.325272226999914,
+            "max_s": 0.3254933500002153,
+            "x": 16,
+            "y": 0.3253855149996525,
+            "y_min": 0.325272226999914,
+            "y_max": 0.3254933500002153
+          },
+          {
+            "id": "0242",
+            "section": "batch-size",
+            "circuit": "qaoa",
+            "target": "mqpu",
+            "qubits": 20,
+            "layers": 10,
+            "jobs": 64,
+            "gpus": 1,
+            "threads": 1,
+            "precision": "fp64",
+            "shots": 10000,
+            "status": "ok",
+            "error_kind": null,
+            "times_s": [
+              1.3018488750003598,
+              1.305301213000348,
+              1.3062847109995346
+            ],
+            "median_s": 1.305301213000348,
+            "min_s": 1.3018488750003598,
+            "max_s": 1.3062847109995346,
+            "x": 64,
+            "y": 1.305301213000348,
+            "y_min": 1.3018488750003598,
+            "y_max": 1.3062847109995346
+          },
+          {
+            "id": "0243",
+            "section": "batch-size",
+            "circuit": "qaoa",
+            "target": "mqpu",
+            "qubits": 20,
+            "layers": 10,
+            "jobs": 256,
+            "gpus": 1,
+            "threads": 1,
+            "precision": "fp64",
+            "shots": 10000,
+            "status": "ok",
+            "error_kind": null,
+            "times_s": [
+              5.256732859000294,
+              5.269200250999347,
+              5.289761678999639
+            ],
+            "median_s": 5.269200250999347,
+            "min_s": 5.256732859000294,
+            "max_s": 5.289761678999639,
+            "x": 256,
+            "y": 5.269200250999347,
+            "y_min": 5.256732859000294,
+            "y_max": 5.289761678999639
+          }
+        ]
+      },
+      {
+        "label": "2 GPU-backed QPUs",
+        "xkey": "jobs",
+        "factor": 1.0,
+        "points": [
+          {
+            "id": "0244",
+            "section": "batch-size",
+            "circuit": "qaoa",
+            "target": "mqpu",
+            "qubits": 20,
+            "layers": 10,
+            "jobs": 1,
+            "gpus": 2,
+            "threads": 1,
+            "precision": "fp64",
+            "shots": 10000,
+            "status": "ok",
+            "error_kind": null,
+            "times_s": [
+              0.02075572900048428,
+              0.020661806999669352,
+              0.02064716699987912
+            ],
+            "median_s": 0.020661806999669352,
+            "min_s": 0.02064716699987912,
+            "max_s": 0.02075572900048428,
+            "x": 1,
+            "y": 0.020661806999669352,
+            "y_min": 0.02064716699987912,
+            "y_max": 0.02075572900048428
+          },
+          {
+            "id": "0245",
+            "section": "batch-size",
+            "circuit": "qaoa",
+            "target": "mqpu",
+            "qubits": 20,
+            "layers": 10,
+            "jobs": 4,
+            "gpus": 2,
+            "threads": 1,
+            "precision": "fp64",
+            "shots": 10000,
+            "status": "ok",
+            "error_kind": null,
+            "times_s": [
+              0.04127097400032653,
+              0.04124604899971018,
+              0.04128710799977853
+            ],
+            "median_s": 0.04127097400032653,
+            "min_s": 0.04124604899971018,
+            "max_s": 0.04128710799977853,
+            "x": 4,
+            "y": 0.04127097400032653,
+            "y_min": 0.04124604899971018,
+            "y_max": 0.04128710799977853
+          },
+          {
+            "id": "0246",
+            "section": "batch-size",
+            "circuit": "qaoa",
+            "target": "mqpu",
+            "qubits": 20,
+            "layers": 10,
+            "jobs": 16,
+            "gpus": 2,
+            "threads": 1,
+            "precision": "fp64",
+            "shots": 10000,
+            "status": "ok",
+            "error_kind": null,
+            "times_s": [
+              0.1631557350001458,
+              0.16314053099995363,
+              0.16327475500020228
+            ],
+            "median_s": 0.1631557350001458,
+            "min_s": 0.16314053099995363,
+            "max_s": 0.16327475500020228,
+            "x": 16,
+            "y": 0.1631557350001458,
+            "y_min": 0.16314053099995363,
+            "y_max": 0.16327475500020228
+          },
+          {
+            "id": "0247",
+            "section": "batch-size",
+            "circuit": "qaoa",
+            "target": "mqpu",
+            "qubits": 20,
+            "layers": 10,
+            "jobs": 64,
+            "gpus": 2,
+            "threads": 1,
+            "precision": "fp64",
+            "shots": 10000,
+            "status": "ok",
+            "error_kind": null,
+            "times_s": [
+              0.6516890299999432,
+              0.6524584179996964,
+              0.6532467699998961
+            ],
+            "median_s": 0.6524584179996964,
+            "min_s": 0.6516890299999432,
+            "max_s": 0.6532467699998961,
+            "x": 64,
+            "y": 0.6524584179996964,
+            "y_min": 0.6516890299999432,
+            "y_max": 0.6532467699998961
+          },
+          {
+            "id": "0248",
+            "section": "batch-size",
+            "circuit": "qaoa",
+            "target": "mqpu",
+            "qubits": 20,
+            "layers": 10,
+            "jobs": 256,
+            "gpus": 2,
+            "threads": 1,
+            "precision": "fp64",
+            "shots": 10000,
+            "status": "ok",
+            "error_kind": null,
+            "times_s": [
+              2.6175134149998485,
+              2.6263960770002086,
+              2.6331721170008677
+            ],
+            "median_s": 2.6263960770002086,
+            "min_s": 2.6175134149998485,
+            "max_s": 2.6331721170008677,
+            "x": 256,
+            "y": 2.6263960770002086,
+            "y_min": 2.6175134149998485,
+            "y_max": 2.6331721170008677
+          }
+        ]
+      },
+      {
+        "label": "4 GPU-backed QPUs",
+        "xkey": "jobs",
+        "factor": 1.0,
+        "points": [
+          {
+            "id": "0249",
+            "section": "batch-size",
+            "circuit": "qaoa",
+            "target": "mqpu",
+            "qubits": 20,
+            "layers": 10,
+            "jobs": 1,
+            "gpus": 4,
+            "threads": 1,
+            "precision": "fp64",
+            "shots": 10000,
+            "status": "ok",
+            "error_kind": null,
+            "times_s": [
+              0.02072017099999357,
+              0.020638508000047295,
+              0.02056907800033514
+            ],
+            "median_s": 0.020638508000047295,
+            "min_s": 0.02056907800033514,
+            "max_s": 0.02072017099999357,
+            "x": 1,
+            "y": 0.020638508000047295,
+            "y_min": 0.02056907800033514,
+            "y_max": 0.02072017099999357
+          },
+          {
+            "id": "0250",
+            "section": "batch-size",
+            "circuit": "qaoa",
+            "target": "mqpu",
+            "qubits": 20,
+            "layers": 10,
+            "jobs": 4,
+            "gpus": 4,
+            "threads": 1,
+            "precision": "fp64",
+            "shots": 10000,
+            "status": "ok",
+            "error_kind": null,
+            "times_s": [
+              0.021566207999967446,
+              0.021553303000473534,
+              0.021569862000433204
+            ],
+            "median_s": 0.021566207999967446,
+            "min_s": 0.021553303000473534,
+            "max_s": 0.021569862000433204,
+            "x": 4,
+            "y": 0.021566207999967446,
+            "y_min": 0.021553303000473534,
+            "y_max": 0.021569862000433204
+          },
+          {
+            "id": "0251",
+            "section": "batch-size",
+            "circuit": "qaoa",
+            "target": "mqpu",
+            "qubits": 20,
+            "layers": 10,
+            "jobs": 16,
+            "gpus": 4,
+            "threads": 1,
+            "precision": "fp64",
+            "shots": 10000,
+            "status": "ok",
+            "error_kind": null,
+            "times_s": [
+              0.08291651099989394,
+              0.08273455699963961,
+              0.08286015199973917
+            ],
+            "median_s": 0.08286015199973917,
+            "min_s": 0.08273455699963961,
+            "max_s": 0.08291651099989394,
+            "x": 16,
+            "y": 0.08286015199973917,
+            "y_min": 0.08273455699963961,
+            "y_max": 0.08291651099989394
+          },
+          {
+            "id": "0252",
+            "section": "batch-size",
+            "circuit": "qaoa",
+            "target": "mqpu",
+            "qubits": 20,
+            "layers": 10,
+            "jobs": 64,
+            "gpus": 4,
+            "threads": 1,
+            "precision": "fp64",
+            "shots": 10000,
+            "status": "ok",
+            "error_kind": null,
+            "times_s": [
+              0.3276758250003695,
+              0.32843965099982597,
+              0.32859374700001354
+            ],
+            "median_s": 0.32843965099982597,
+            "min_s": 0.3276758250003695,
+            "max_s": 0.32859374700001354,
+            "x": 64,
+            "y": 0.32843965099982597,
+            "y_min": 0.3276758250003695,
+            "y_max": 0.32859374700001354
+          },
+          {
+            "id": "0253",
+            "section": "batch-size",
+            "circuit": "qaoa",
+            "target": "mqpu",
+            "qubits": 20,
+            "layers": 10,
+            "jobs": 256,
+            "gpus": 4,
+            "threads": 1,
+            "precision": "fp64",
+            "shots": 10000,
+            "status": "ok",
+            "error_kind": null,
+            "times_s": [
+              1.311626871000044,
+              1.3142121040000347,
+              1.3144809030000033
+            ],
+            "median_s": 1.3142121040000347,
+            "min_s": 1.311626871000044,
+            "max_s": 1.3144809030000033,
+            "x": 256,
+            "y": 1.3142121040000347,
+            "y_min": 1.311626871000044,
+            "y_max": 1.3144809030000033
+          }
+        ]
+      }
+    ],
+    "speedup_series": [
+      {
+        "jobs": 1,
+        "points": [
+          {
+            "gpu_count": 1,
+            "jobs": 1,
+            "baseline_id": "0239",
+            "point_id": "0239",
+            "median_1qpu_s": 0.020620257000700803,
+            "median_gqpu_s": 0.020620257000700803,
+            "speedup": 1.0
+          },
+          {
+            "gpu_count": 2,
+            "jobs": 1,
+            "baseline_id": "0239",
+            "point_id": "0244",
+            "median_1qpu_s": 0.020620257000700803,
+            "median_gqpu_s": 0.020661806999669352,
+            "speedup": 0.9979890433121743
+          },
+          {
+            "gpu_count": 4,
+            "jobs": 1,
+            "baseline_id": "0239",
+            "point_id": "0249",
+            "median_1qpu_s": 0.020620257000700803,
+            "median_gqpu_s": 0.020638508000047295,
+            "speedup": 0.9991156822311744
+          }
+        ]
+      },
+      {
+        "jobs": 16,
+        "points": [
+          {
+            "gpu_count": 1,
+            "jobs": 16,
+            "baseline_id": "0241",
+            "point_id": "0241",
+            "median_1qpu_s": 0.3253855149996525,
+            "median_gqpu_s": 0.3253855149996525,
+            "speedup": 1.0
+          },
+          {
+            "gpu_count": 2,
+            "jobs": 16,
+            "baseline_id": "0241",
+            "point_id": "0246",
+            "median_1qpu_s": 0.3253855149996525,
+            "median_gqpu_s": 0.1631557350001458,
+            "speedup": 1.994324716807299
+          },
+          {
+            "gpu_count": 4,
+            "jobs": 16,
+            "baseline_id": "0241",
+            "point_id": "0251",
+            "median_1qpu_s": 0.3253855149996525,
+            "median_gqpu_s": 0.08286015199973917,
+            "speedup": 3.926923945308195
+          }
+        ]
+      },
+      {
+        "jobs": 256,
+        "points": [
+          {
+            "gpu_count": 1,
+            "jobs": 256,
+            "baseline_id": "0243",
+            "point_id": "0243",
+            "median_1qpu_s": 5.269200250999347,
+            "median_gqpu_s": 5.269200250999347,
+            "speedup": 1.0
+          },
+          {
+            "gpu_count": 2,
+            "jobs": 256,
+            "baseline_id": "0243",
+            "point_id": "0248",
+            "median_1qpu_s": 5.269200250999347,
+            "median_gqpu_s": 2.6263960770002086,
+            "speedup": 2.0062473810186585
+          },
+          {
+            "gpu_count": 4,
+            "jobs": 256,
+            "baseline_id": "0243",
+            "point_id": "0253",
+            "median_1qpu_s": 5.269200250999347,
+            "median_gqpu_s": 1.3142121040000347,
+            "speedup": 4.009398661724096
+          }
+        ]
+      }
+    ],
+    "speedup_definition": "median time at 1 QPU divided by median time at g QPUs, for the same jobs value within batch-size",
+    "ideal_reference": [
+      {
+        "gpu_count": 1,
+        "speedup": 1
+      },
+      {
+        "gpu_count": 2,
+        "speedup": 2
+      },
+      {
+        "gpu_count": 4,
+        "speedup": 4
+      }
+    ],
+    "ratio_spread": "No ratio confidence intervals or paired-repetition assumptions."
+  }
+}
