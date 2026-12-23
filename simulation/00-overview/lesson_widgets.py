@@ -4,14 +4,9 @@ import html
 import json
 
 ROOT = Path(__file__).resolve().parent
-WIDGETS = {
-    "h-pair-updates": ("Parallel amplitude-pair updates", "parallel-amplitude-updates"),
-    "workload-comparison": ("Same number of qubits, different workloads", "workload-comparison"),
-}
 manifest = ROOT / "widgets" / "manifest.json"
-if manifest.is_file():
-    WIDGETS = {name: (value["title"], value["message_id"])
-               for name, value in json.loads(manifest.read_text()).items()}
+WIDGETS = {name: (value["title"], value["message_id"])
+           for name, value in json.loads(manifest.read_text()).items()}
 
 
 def widget_html(name):
