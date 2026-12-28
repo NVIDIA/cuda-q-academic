@@ -1,0 +1,165 @@
+point_id,circuit,qubits,gpus,precision,shots,status,error_kind,error_message,times_s,median_s,min_s,max_s
+0141,ghz,26,1,fp64,10000,ok,,,"[0.13033826799983217,0.1301933109998572,0.13085283899999922]",0.13033826799983217,0.1301933109998572,0.13085283899999922
+0142,ghz,27,1,fp64,10000,ok,,,"[0.26579857999968226,0.26576611600012257,0.26591614700009814]",0.26579857999968226,0.26576611600012257,0.26591614700009814
+0143,ghz,28,1,fp64,10000,ok,,,"[0.5452925069994308,0.5463286439999138,0.5455394259997774]",0.5455394259997774,0.5452925069994308,0.5463286439999138
+0144,ghz,29,1,fp64,10000,ok,,,"[1.1231314540000312,1.1240541429997393,1.1237005859993587]",1.1237005859993587,1.1231314540000312,1.1240541429997393
+0145,ghz,30,1,fp64,10000,ok,,,"[2.314017545999377,2.31342329600011,2.3151251769995724]",2.314017545999377,2.31342329600011,2.3151251769995724
+0146,ghz,31,1,fp64,10000,error,memory,"/opt/nvidia/cudaq/cudaq/__init__.py:281: UserWarning: cudaq-logical is in preview. Its APIs, behavior, and documentation may change substantially in upcoming versions.
+  from . import logical  # noqa: F401
+/collection/collection.py:251: FutureWarning: The CUDA-Q `sample` and `observe` algorithmic primitives will change in a future release. Existing code may require updates. See https://nvidia.github.io/cuda-quantum/latest/using/migration/upcoming_changes.html for details.
+  import cudaq
+Traceback (most recent call last):
+  File ""/collection/collection.py"", line 341, in worker
+    check(execute())
+          ^^^^^^^^^
+  File ""/collection/collection.py"", line 290, in execute
+    return cudaq.sample(ghz,n,shots_count=spec['shots'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/util/trace.py"", line 77, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 202, in sample
+    raise e
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 175, in sample
+    result = cudaq_runtime.launch_sample(policy, ctx,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 176, in <lambda>
+    lambda: kernel(*args))
+            ^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/kernel/kernel_decorator.py"", line 616, in __call__
+    return cudaq_runtime.marshal_and_launch_module(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: State vector exceeds configured GPU and CPU memory.
+
+State vector exceeds configured GPU and CPU memory.",,,,
+0147,ghz,26,2,fp64,10000,ok,,,"[0.12351671400028863,0.12389374999929714,0.12414037600046868]",0.12389374999929714,0.12351671400028863,0.12414037600046868
+0148,ghz,27,2,fp64,10000,ok,,,"[0.2469124950002879,0.24657469800058607,0.24672639700020227]",0.24672639700020227,0.24657469800058607,0.2469124950002879
+0149,ghz,28,2,fp64,10000,ok,,,"[0.5019288969997433,0.4966973769996912,0.49677864699970087]",0.49677864699970087,0.4966973769996912,0.5019288969997433
+0150,ghz,29,2,fp64,10000,ok,,,"[1.0053435780000655,1.0054776090000814,1.0056856410001274]",1.0054776090000814,1.0053435780000655,1.0056856410001274
+0151,ghz,30,2,fp64,10000,ok,,,"[2.041822709999906,2.048891243000071,2.0423833419999937]",2.0423833419999937,2.041822709999906,2.048891243000071
+0152,ghz,31,2,fp64,10000,ok,,,"[4.146016849000262,4.14596026000072,4.1460697969996545]",4.146016849000262,4.14596026000072,4.1460697969996545
+0153,ghz,32,2,fp64,10000,error,other,"elease. Existing code may require updates. See https://nvidia.github.io/cuda-quantum/latest/using/migration/upcoming_changes.html for details.
+  import cudaq
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File ""/collection/collection.py"", line 341, in worker
+    check(execute())
+          ^^^^^^^^^
+  File ""/collection/collection.py"", line 290, in execute
+    return cudaq.sample(ghz,n,shots_count=spec['shots'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/util/trace.py"", line 77, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File ""/collection/collection.py"", line 341, in worker
+    check(execute())
+          ^^^^^^^^^
+  File ""/collection/collection.py"", line 290, in execute
+    return cudaq.sample(ghz,n,shots_count=spec['shots'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/util/trace.py"", line 77, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 202, in sample
+    raise e
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 202, in sample
+    raise e
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 175, in sample
+    result = cudaq_runtime.launch_sample(policy, ctx,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 176, in <lambda>
+    lambda: kernel(*args))
+            ^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/kernel/kernel_decorator.py"", line 616, in __call__
+    return cudaq_runtime.marshal_and_launch_module(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 175, in sample
+    result = cudaq_runtime.launch_sample(policy, ctx,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 176, in <lambda>
+    lambda: kernel(*args))
+            ^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/kernel/kernel_decorator.py"", line 616, in __call__
+    return cudaq_runtime.marshal_and_launch_module(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: [custatevec] invalid configuration in addWires (line 486)
+RuntimeError: [custatevec] invalid configuration in addWires (line 486)
+--------------------------------------------------------------------------
+Primary job  terminated normally, but 1 process returned
+a non-zero exit code. Per user-direction, the job has been aborted.
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+mpiexec detected that one or more processes exited with non-zero status, thus causing
+the job to be terminated. The first process to do so was:
+
+  Process name: [[25326,1],0]
+  Exit code:    1
+--------------------------------------------------------------------------
+
+[custatevec] invalid configuration in addWires (line 486)",,,,
+0154,ghz,26,4,fp64,10000,ok,,,"[0.07901741900059278,0.0791025050002645,0.07921924400034186]",0.0791025050002645,0.07901741900059278,0.07921924400034186
+0155,ghz,27,4,fp64,10000,ok,,,"[0.1545525629999247,0.15456316800009517,0.15495728599944414]",0.15456316800009517,0.1545525629999247,0.15495728599944414
+0156,ghz,28,4,fp64,10000,ok,,,"[0.3081651560005412,0.30838797299929865,0.30835702500007756]",0.30835702500007756,0.3081651560005412,0.30838797299929865
+0157,ghz,29,4,fp64,10000,ok,,,"[0.6173119149998456,0.6182612689999587,0.6194460239994442]",0.6182612689999587,0.6173119149998456,0.6194460239994442
+0158,ghz,30,4,fp64,10000,ok,,,"[1.248209020000104,1.2457345889997669,1.2481314790002216]",1.2481314790002216,1.2457345889997669,1.248209020000104
+0159,ghz,31,4,fp64,10000,ok,,,"[2.523629608000192,2.5236399420000453,2.51710098500007]",2.523629608000192,2.51710098500007,2.5236399420000453
+0160,ghz,32,4,fp64,10000,ok,,,"[5.109695232999911,5.109673353999824,5.102450289999979]",5.109673353999824,5.102450289999979,5.109695232999911
+0161,ghz,33,4,fp64,10000,error,other,"e
+    result = cudaq_runtime.launch_sample(policy, ctx,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/util/trace.py"", line 77, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 202, in sample
+    raise e
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 175, in sample
+    result = cudaq_runtime.launch_sample(policy, ctx,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 176, in <lambda>
+    lambda: kernel(*args))
+            ^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/kernel/kernel_decorator.py"", line 616, in __call__
+    return cudaq_runtime.marshal_and_launch_module(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: [custatevec] invalid configuration in addWires (line 486)
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 176, in <lambda>
+    lambda: kernel(*args))
+            ^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/kernel/kernel_decorator.py"", line 616, in __call__
+    return cudaq_runtime.marshal_and_launch_module(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: [custatevec] invalid configuration in addWires (line 486)
+  File ""/collection/collection.py"", line 341, in worker
+    check(execute())
+          ^^^^^^^^^
+  File ""/collection/collection.py"", line 290, in execute
+    return cudaq.sample(ghz,n,shots_count=spec['shots'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/util/trace.py"", line 77, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 202, in sample
+    raise e
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 175, in sample
+    result = cudaq_runtime.launch_sample(policy, ctx,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/runtime/sample.py"", line 176, in <lambda>
+    lambda: kernel(*args))
+            ^^^^^^^^^^^^^
+  File ""/opt/nvidia/cudaq/cudaq/kernel/kernel_decorator.py"", line 616, in __call__
+    return cudaq_runtime.marshal_and_launch_module(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: [custatevec] invalid configuration in addWires (line 486)
+--------------------------------------------------------------------------
+Primary job  terminated normally, but 1 process returned
+a non-zero exit code. Per user-direction, the job has been aborted.
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+mpiexec detected that one or more processes exited with non-zero status, thus causing
+the job to be terminated. The first process to do so was:
+
+  Process name: [[29589,1],0]
+  Exit code:    1
+--------------------------------------------------------------------------
+
+[custatevec] invalid configuration in addWires (line 486)",,,,

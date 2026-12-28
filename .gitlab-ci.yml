@@ -598,6 +598,9 @@ test:notebooks:gpu:
       chemistry-simulations|chemistry-simulations/solutions|*.ipynb
       qec101|qec101/Solutions|*.ipynb
       simulation|simulation/solutions|*.ipynb
+      simulation|simulation/00-overview|simulation-overview.ipynb
+      simulation|simulation/01-running-and-scaling|running-and-scaling-quantum-simulations.ipynb
+      simulation|simulation/01-running-and-scaling/solutions|running-and-scaling-quantum-simulations_solutions.ipynb
       quantum-machine-learning-and-data-analysis|quantum-machine-learning-and-data-analysis/solutions|*.ipynb
   rules:
     # See test:notebooks:cpu for why this is scoped by pipeline source.
@@ -619,6 +622,9 @@ test:notebooks:gpu:
       - "chemistry-simulations/solutions/*.ipynb"
       - "qec101/Solutions/*.ipynb"
       - "simulation/solutions/*.ipynb"
+      - "simulation/00-overview/simulation-overview.ipynb"
+      - "simulation/01-running-and-scaling/running-and-scaling-quantum-simulations.ipynb"
+      - "simulation/01-running-and-scaling/solutions/running-and-scaling-quantum-simulations_solutions.ipynb"
       - "quantum-machine-learning-and-data-analysis/solutions/*.ipynb"
       # Crash post-mortems for notebooks whose kernel died.
       - "nb-logs/"
@@ -655,6 +661,9 @@ test:notebooks:nightly:
       chemistry-simulations|chemistry-simulations/solutions|*.ipynb
       qec101|qec101/Solutions|*.ipynb
       simulation|simulation/solutions|*.ipynb
+      simulation|simulation/00-overview|simulation-overview.ipynb
+      simulation|simulation/01-running-and-scaling|running-and-scaling-quantum-simulations.ipynb
+      simulation|simulation/01-running-and-scaling/solutions|running-and-scaling-quantum-simulations_solutions.ipynb
       quantum-machine-learning-and-data-analysis|quantum-machine-learning-and-data-analysis/solutions|*.ipynb
   rules:
     # Daily schedule: edit this schedule to point at staging and set RUN_NIGHTLY=true
@@ -677,6 +686,9 @@ test:notebooks:nightly:
       - "chemistry-simulations/solutions/*.ipynb"
       - "qec101/Solutions/*.ipynb"
       - "simulation/solutions/*.ipynb"
+      - "simulation/00-overview/simulation-overview.ipynb"
+      - "simulation/01-running-and-scaling/running-and-scaling-quantum-simulations.ipynb"
+      - "simulation/01-running-and-scaling/solutions/running-and-scaling-quantum-simulations_solutions.ipynb"
       - "quantum-machine-learning-and-data-analysis/solutions/*.ipynb"
       - "nb-logs/"
     expire_in: 1 week

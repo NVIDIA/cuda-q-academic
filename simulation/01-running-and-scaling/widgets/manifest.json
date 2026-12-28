@@ -1,0 +1,18 @@
+{
+  "configuration-summary": {
+    "title": "CPU, GPU, MGPU, and MQPU",
+    "message_id": "configuration-summary"
+  },
+  "ghz-timings": {
+    "title": "GHZ timings and speedup",
+    "message_id": "ghz-timings"
+  },
+  "h-pair-updates": {
+    "title": "Updating amplitudes in pairs",
+    "message_id": "parallel-amplitude-updates"
+  },
+  "workload-comparison": {
+    "title": "Same number of qubits, different workloads",
+    "message_id": "workload-comparison"
+  }
+}

@@ -22,7 +22,7 @@ All code in this project uses [CUDA-Q](https://github.com/NVIDIA/cuda-quantum), 
 
 Your Performance Optimization PIC is responsible for the backend migration and for documenting the backend selection in the project plan. Every other team member should understand what backend the code is running on and why.
 
-Before Milestone 3, the Performance Optimization PIC should work through the [CUDA-Q backends documentation](https://nvidia.github.io/cuda-quantum/latest/using/backends/backends.html) and the [Simulation 101 notebook](https://github.com/NVIDIA/cuda-q-academic/blob/main/simulation/01_simulation101.ipynb) — the notebook covers the trade-offs between statevector, tensor network, and GPU backends, and includes runnable code snippets for each. The backend selection is a planning decision recorded in the deliverable template, not something to decide mid-build.
+Before Milestone 3, the Performance Optimization PIC should work through the [CUDA-Q backends documentation](https://nvidia.github.io/cuda-quantum/latest/using/backends/backends.html) and the [Choosing the Right Simulator notebook](https://github.com/NVIDIA/cuda-q-academic/blob/main/simulation/01_simulation101.ipynb) — the notebook covers the trade-offs between statevector, tensor network, and GPU backends, and includes runnable code snippets for each. The backend selection is a planning decision recorded in the deliverable template, not something to decide mid-build.
 
 ### Setting up your AI agent
 

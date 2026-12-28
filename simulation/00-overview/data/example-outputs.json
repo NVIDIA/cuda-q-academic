@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "recorded_on": "2026-11-25",
+  "environment": {
+    "cudaq": "0.17.0",
+    "python": "3.12.3",
+    "gpu": "NVIDIA L4 (GPU example)"
+  },
+  "description": "Selected standard output from verified notebook executions. Execution counts are cleared because the build does not run cells. Sampling is unseeded. Runtime warnings are not included here; see the lesson compatibility note.",
+  "examples": {
+    "cpu-ghz-counts": {
+      "source_sha256": "158631a924b8389ead6b4d52cec3036d4079a52e7df7bcf46cebef3440db9214",
+      "preceding_code_sha256": [
+        "193be02eaf6cc404f331444d32a1c84e4d6e0038846cfd9a305f4d07a4face35"
+      ],
+      "input_sha256": {},
+      "target": "qpp-cpu",
+      "executed_notebook_sha256": "d2dc4b3ef0ff6414664100a3a057494f2331f66cc8bcc8e26d01f256bd703d9c",
+      "executed_cell_index": 32,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": "CPU: { 000:527 111:473 }\n\n"
+        }
+      ]
+    },
+    "gpu-ghz-counts": {
+      "source_sha256": "a36e012840a34c4f468b24da503a4ee537504e7cd4969e23726858db1187cdc3",
+      "preceding_code_sha256": [
+        "193be02eaf6cc404f331444d32a1c84e4d6e0038846cfd9a305f4d07a4face35"
+      ],
+      "input_sha256": {},
+      "target": "nvidia (fp64)",
+      "executed_notebook_sha256": "d2dc4b3ef0ff6414664100a3a057494f2331f66cc8bcc8e26d01f256bd703d9c",
+      "executed_cell_index": 35,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": "GPU: { 000:499 111:501 }\n\n"
+        }
+      ]
+    }
+  }
+}

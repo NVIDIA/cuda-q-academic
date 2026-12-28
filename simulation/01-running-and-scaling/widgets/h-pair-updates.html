@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Updating amplitudes in pairs</title>
+<style>
+:root{color-scheme:light}
+html,body{margin:0;background:#fff}
+body{color:#1a1d1f;font:14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#pau{--ink:#1a1d1f;--ink2:#465158;--muted:#616b72;--faint:#a3adb3;--rule:#dce2e5;--rule2:#edf0f2;--panel:#f4f6f7;--pill:#e6eaec;--green:#76b900;--green-ink:#457000;--green-soft:#eef6de;--err:#c43d31;--err-soft:#fdf1ef;--focus:#3d6a00;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#pau *{box-sizing:border-box}
+#pau button{font:inherit;color:inherit}
+#pau :focus{outline:none}
+#pau :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.paper{background:#fff;border:1px solid var(--rule);border-top:3px solid var(--green);border-radius:10px;padding:16px 20px 14px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.head h3{margin:0;font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-.02em}
+/* stepper */
+.steps{display:flex;gap:4px;flex-wrap:wrap}
+.stp{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 5px;border:1px solid var(--rule);border-radius:15px;background:#fff;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.stp .n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--panel);font-size:11px;color:var(--ink2)}
+.stp[aria-current=step]{border-color:var(--green-ink);color:var(--ink);background:var(--green-soft)}
+.stp[aria-current=step] .n{background:var(--green);color:#111}
+.stp.seen .n{background:#fff;box-shadow:inset 0 0 0 1px var(--green-ink);color:var(--green-ink)}
+.stp[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.055em;text-transform:uppercase;color:var(--muted)}
+/* context: circuit + starting state */
+.ctx{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:6px 22px;align-items:center;margin:12px 0 12px;padding:8px 16px;border-radius:8px;background:var(--panel)}
+.circ{display:block;width:100%;height:84px;overflow:visible}
+.circ .wire{stroke:#a7b0b5;stroke-width:1.25}
+.circ .wlab{font-size:11.5px;fill:#52616a}
+.circ .band{fill:var(--green-soft);stroke:#cfe3a6}
+.circ .hbox{fill:var(--green);stroke:#4f7d00;stroke-width:1.3}
+.circ .ht{font-size:13px;font-weight:700;fill:#111;text-anchor:middle}
+.circ .mu{stroke:#b5bdc2;stroke-width:1.3;fill:none}
+.circ .mud{fill:#b5bdc2}
+.circ .glab{font-size:10.5px;fill:#8a959b;text-anchor:middle}
+.circ .glab.on{fill:var(--ink);font-weight:700}
+.circ .marker{transition:transform .35s ease}
+.circ .marker line{stroke:var(--ink2);stroke-width:1.4;stroke-dasharray:4 3}
+.ctx-t p{margin:3px 0 0;font-size:13px;line-height:1.45;color:var(--ink2)}
+.ket{font-family:var(--mono);font-size:12.5px}
+/* digit styling: q0 underlined (and green); q1 q2 grouped in a gray pill */
+.lab{display:inline-flex;align-items:baseline;font:600 15px/1 var(--mono);letter-spacing:.03em}
+.lab .q0{color:var(--green-ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;padding:0 1px}
+.lab .rest{background:var(--pill);border-radius:4px;padding:2px 3px;margin-left:2px;color:var(--ink)}
+.u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;color:var(--green-ink);font-weight:600}
+/* state vector row */
+.vhead{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:6px;min-height:20px;line-height:20px}
+.vcap{font-size:13px;font-weight:600}
+.vcap .when{color:var(--green-ink)}
+.cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.cell{position:relative;height:52px;border:1px solid var(--rule);border-radius:7px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px 2px;min-width:0;transition:opacity .25s,background-color .2s,border-color .2s;cursor:default}
+.cell .amp{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell .amp .new{color:var(--green-ink);font-weight:700}
+.cell .mk{position:absolute;right:5px;top:3px;font-size:11px;font-weight:700}
+.cell.dim{opacity:.38}
+.cell.focus{border-color:var(--green-ink);box-shadow:inset 0 0 0 1.5px var(--green-ink)}
+.cell.prompt{background:var(--green-soft);border-color:var(--green-ink);box-shadow:inset 0 0 0 2px var(--green-ink)}
+.cell.pick{cursor:pointer}
+.cell.pick:hover{border-color:#8f9aa1}
+.cell.wrong{border-color:var(--err);box-shadow:inset 0 0 0 1.5px var(--err);background:var(--err-soft)}
+.cell.wrong .mk{color:var(--err)}
+.cell.right{border-color:var(--green-ink);box-shadow:inset 0 0 0 2px var(--green-ink)}
+.cell.right .mk{color:var(--green-ink)}
+.cell.rd{border-color:var(--green-ink);border-style:dashed;box-shadow:inset 0 0 0 1.5px var(--green-ink)}
+.cell.wr{background:var(--green-soft);border-color:var(--green-ink);box-shadow:inset 0 0 0 1.5px var(--green-ink)}
+/* stage: the three steps share one frame so the height stays the same */
+.stage{display:grid;margin-top:12px}
+.pane{grid-area:1/1;min-width:0;display:flex;flex-direction:column;gap:9px}
+.pane.off,.pane.off *{visibility:hidden!important}
+.pane h4{margin:0;font-size:11px;font-weight:600;letter-spacing:.055em;text-transform:uppercase;color:var(--muted)}
+.pane h4:focus-visible{outline-offset:3px}
+.explain{margin:0;font-size:14px;line-height:1.5;max-width:760px}
+.explain b{font-family:var(--mono)}
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:auto}
+.ctl .grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.btn{height:32px;padding:0 13px;border-radius:6px;border:1px solid #b9c3c8;background:#fff;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#8f9aa1}
+.btn.primary{background:var(--green);border-color:#6aa600;color:#111}
+.btn.primary:hover{background:#6aa600}
+.btn.ghost{border-color:transparent;background:none;color:var(--ink2);font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b9c3c8;padding:0 6px}
+.btn[aria-disabled=true]{opacity:.42;cursor:not-allowed}
+.btn.now{box-shadow:inset 0 0 0 1.5px var(--green-ink);border-color:var(--green-ink)}
+/* step 1: worked pair */
+.worked{display:grid;grid-template-columns:auto 56px 58px auto 22px 92px;justify-content:start;grid-template-rows:32px 34px 34px 16px;column-gap:10px;align-items:center;padding:8px 14px;border:1px solid var(--rule);border-radius:8px;background:#fff}
+.worked .wh{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);transition:color .2s}
+.worked .wh.on{color:var(--green-ink)}
+.pairlab{grid-column:1;grid-row:2/span 2;display:grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr;align-items:center;column-gap:2px;font:600 17px/1 var(--mono)}
+.pairlab .pq{color:var(--green-ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-align:center;padding:0 2px}
+.pairlab .pr{grid-column:2;grid-row:1/span 2;align-self:stretch;display:flex;flex-direction:column;justify-content:space-around;background:var(--pill);border-radius:6px;padding:2px 5px;letter-spacing:.03em}
+.fixed{grid-column:1;grid-row:4;font-size:11px;color:var(--muted);white-space:nowrap}
+.wv{font-size:14px;font-variant-numeric:tabular-nums;padding:3px 7px;border-radius:5px;justify-self:start;transition:background-color .2s,box-shadow .2s}
+.wv.on{background:var(--green-soft);box-shadow:inset 0 0 0 1.5px var(--green-ink)}
+.wv.out{font-weight:700;color:var(--green-ink)}
+.wv.out.pending{color:var(--faint);font-weight:500}
+.mix{grid-column:3;grid-row:2/span 2;width:58px;height:68px}
+.mix path{fill:none;stroke:#c3ccd1;stroke-width:1.6;transition:stroke .2s}
+.mix.on path{stroke:var(--green-ink)}
+.mix .ah{fill:#c3ccd1;transition:fill .2s}
+.mix.on .ah{fill:var(--green-ink)}
+.wf{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:3px 7px;border-radius:5px;justify-self:start;transition:background-color .2s,box-shadow .2s}
+.wf.on{background:var(--green-soft);box-shadow:inset 0 0 0 1.5px var(--green-ink)}
+.wf .res{visibility:hidden}
+.wf.shown .res{visibility:visible}
+.wf .dec{color:var(--muted)}
+.wa{color:var(--faint);font-weight:700;text-align:center;transition:color .2s}
+.wa.on{color:var(--green-ink)}
+.mixnote{grid-column:3/span 2;grid-row:4;font-size:11px;color:var(--muted);white-space:nowrap}
+/* step 2: try one */
+.ask{margin:0;font-size:16px;font-weight:600}
+.ask .lab{font-size:17px}
+.hint{margin:0;font-size:13px;color:var(--muted)}
+.fb{margin:0;min-height:22px;font-size:14px;font-weight:500}
+.fb.bad{color:var(--err)}
+.fb.ok{color:var(--green-ink)}
+.reveal{display:flex;flex-direction:column;gap:5px}
+.reveal.hide{visibility:hidden}
+.pairs4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pchip{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:#fff}
+.pchip .two{display:flex;gap:10px}
+.pchip small{font-size:11px;color:var(--muted)}
+.pchip.mine{border-color:var(--green-ink);box-shadow:inset 0 0 0 1px var(--green-ink)}
+/* step 3: four groups */
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gc{display:grid;grid-template-columns:60px minmax(0,1fr) minmax(0,1fr);grid-template-rows:24px 32px 22px 32px;align-items:center;column-gap:4px;padding:6px 8px;border:1px solid #c3ccd1;border-radius:8px;background:var(--panel);transition:border-color .2s,box-shadow .2s,background-color .2s}
+.gc .rl{font-size:10px;font-weight:700;letter-spacing:.02em;line-height:1.15;text-transform:uppercase;color:var(--muted);white-space:normal}
+.gc .v{justify-self:center;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:1px 5px;border-radius:4px}
+.gc .lab{justify-self:center;font-size:14px}
+.gc .mx{grid-column:2/span 2;justify-self:center;width:84px;height:20px}
+.gc .mx path{fill:none;stroke:#b9c3c8;stroke-width:1.4}
+.gc .mx .ah{fill:#b9c3c8;stroke:none}
+.gc .w{color:var(--faint)}
+.gc .w.out{color:var(--green-ink);font-weight:700}
+.gc.act{background:#fff;border-color:var(--green-ink);box-shadow:inset 0 0 0 2px var(--green-ink)}
+.gc.ph0 .r,.gc.ph2 .w{background:var(--green-soft);box-shadow:inset 0 0 0 1.5px var(--green-ink)}
+.gc.ph1 .mx path{stroke:var(--green-ink)}
+.gc.ph1 .mx .ah{fill:var(--green-ink)}
+.gc.ph0 .rl.r0,.gc.ph1 .rl.r1,.gc.ph2 .rl.r2{color:var(--green-ink)}
+.gc.done{background:#fff;border-color:#9fc65a}
+.status{font-size:13px;color:var(--ink2);min-height:20px}
+.status b{font-family:var(--mono);font-weight:600}
+.illus{margin:0;font-size:11.5px;color:var(--muted)}
+@media (max-width:660px){
+  .paper{padding:14px 14px 12px}
+  .ctx{grid-template-columns:minmax(0,1fr)}
+  .cells{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .worked{grid-template-columns:auto 46px 44px auto 16px 64px;padding:8px 10px;column-gap:6px}
+  .wf .dec{display:none}
+  .pairs4,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){.cell,.wv,.wf,.wa,.mix path,.gc,.circ .marker,.worked .wh{transition:none}}
+</style>
+</head>
+<body>
+<div id="pau">
+<section class="paper" aria-labelledby="pau-title">
+  <header class="head">
+    <h3 id="pau-title">Updating amplitudes in pairs</h3>
+    <nav class="steps" aria-label="Steps">
+      <button type="button" class="stp" data-step="0" aria-current="step"><span class="n" aria-hidden="true">1</span>Worked pair</button>
+      <button type="button" class="stp" data-step="1"><span class="n" aria-hidden="true">2</span>Try one</button>
+      <button type="button" class="stp" data-step="2" aria-disabled="true" title="Find the partner of 001 first"><span class="n" aria-hidden="true">3</span>Compare</button>
+    </nav>
+  </header>
+
+  <div class="ctx">
+    <svg id="circ" class="circ" role="img" aria-label="Three-qubit GHZ circuit: H on q0, then CNOT q0 to q1, then CNOT q1 to q2. H is highlighted; the state shown is the state at the marker."></svg>
+    <div class="ctx-t">
+      <div class="eyebrow">GHZ circuit · inside H on q0</div>
+      <p>Starting state <span class="ket">|000⟩</span>. Digits are in the order <b>q0 q1 q2</b>; H acts on <span class="u">q0</span>, the underlined digit.</p>
+    </div>
+  </div>
+
+  <div class="vhead">
+    <div class="vcap" id="vcap"></div>
+    <div class="ket" id="vket"></div>
+  </div>
+  <div class="cells" id="cells" role="group" aria-label="State vector: eight entries, digit order q0 q1 q2"></div>
+
+  <div class="stage">
+    <!-- Step 1 -->
+    <section class="pane" id="p0" aria-labelledby="h0">
+      <h4 id="h0" tabindex="-1">Step 1 · A worked pair</h4>
+      <p class="explain">H acts on q0. Within each pair, q1 and q2 stay fixed, so <b>000</b> pairs with <b>100</b>. Their two new amplitudes are calculated from their two previous amplitudes.</p>
+      <div class="worked" id="worked" role="group" aria-label="Worked pair: 000 and 100">
+        <span></span><span class="wh" data-ph="0">Read amplitudes</span><span></span><span class="wh" data-ph="1">Apply H</span><span></span><span class="wh" data-ph="2">Write new amplitudes</span>
+        <div class="pairlab" aria-hidden="true"><span class="pq">0</span><span class="pr"><span>00</span><span>00</span></span><span class="pq" style="grid-row:2">1</span></div>
+        <span class="wv in" data-ph="0" style="grid-column:2;grid-row:2" id="w-in0">1</span>
+        <span class="wv in" data-ph="0" style="grid-column:2;grid-row:3" id="w-in1">0</span>
+        <svg class="mix" id="mix" viewBox="0 0 58 68" aria-hidden="true">
+          <path d="M2 17 H48"></path><path d="M2 51 H48"></path><path d="M2 17 L48 49"></path><path d="M2 51 L48 19"></path>
+          <path class="ah" d="M48 13 L56 17 L48 21Z"></path><path class="ah" d="M48 47 L56 51 L48 55Z"></path>
+        </svg>
+        <span class="wf" data-ph="1" style="grid-column:4;grid-row:2" id="w-f0">(1 + 0)/√2<span class="res"> = 1/√2 <span class="dec">≈ 0.707</span></span></span>
+        <span class="wf" data-ph="1" style="grid-column:4;grid-row:3" id="w-f1">(1 − 0)/√2<span class="res"> = 1/√2 <span class="dec">≈ 0.707</span></span></span>
+        <span class="wa" style="grid-column:5;grid-row:2" aria-hidden="true">→</span>
+        <span class="wa" style="grid-column:5;grid-row:3" aria-hidden="true">→</span>
+        <span class="wv out pending" data-ph="2" style="grid-column:6;grid-row:2" id="w-out0">?</span>
+        <span class="wv out pending" data-ph="2" style="grid-column:6;grid-row:3" id="w-out1">?</span>
+        <span class="fixed">q1 q2 stay 00</span>
+        <span class="mixnote">each new value uses both</span>
+      </div>
+      <p class="sr-only" id="w-sr">Read: 000 has amplitude 1 and 100 has amplitude 0. Apply H: new 000 = (1 + 0)/√2 = 1/√2; new 100 = (1 − 0)/√2 = 1/√2, about 0.707. Write: both entries now hold 1/√2.</p>
+      <div class="ctl">
+        <div class="grp"><button type="button" class="btn primary" id="b-play">Play Read → Apply H → Write</button></div>
+        <div class="grp"><button type="button" class="btn" id="b-to1">Next: try one →</button></div>
+      </div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="pane off" id="p1" aria-labelledby="h1" inert>
+      <h4 id="h1" tabindex="-1">Step 2 · Try one</h4>
+      <p class="ask">Which entry pairs with <span class="lab" aria-hidden="true"><span class="q0">0</span><span class="rest">01</span></span><span class="sr-only">001</span>?</p>
+      <p class="hint">Select it in the state vector above.</p>
+      <p class="fb" id="fb"></p>
+      <div class="reveal hide" id="reveal">
+        <div class="eyebrow">All four pairs for H on q0</div>
+        <div class="pairs4" id="pairs4"></div>
+      </div>
+      <div class="ctl">
+        <div class="grp"><button type="button" class="btn ghost" id="b-back0">← Worked pair</button></div>
+        <div class="grp"><button type="button" class="btn primary" id="b-to2" hidden>Next: compare updates →</button></div>
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="pane off" id="p2" aria-labelledby="h2" inert>
+      <h4 id="h2" tabindex="-1">Step 3 · Compare independent updates</h4>
+      <p class="explain">No group needs another group’s result, so these updates can run in parallel. A group that reads two zeros writes two zeros.</p>
+      <div class="g4" id="g4"></div>
+      <div class="ctl">
+        <div class="grp">
+          <button type="button" class="btn primary" id="b-one">One at a time</button>
+          <button type="button" class="btn primary" id="b-tog">Together</button>
+          <button type="button" class="btn ghost" id="b-reset">Reset</button>
+        </div>
+        <div class="status" id="status" aria-hidden="true"></div>
+      </div>
+      <p class="illus">Illustrative schedules, not measured GPU performance. “One at a time” is a contrast, not a description of how CPU simulators run.</p>
+    </section>
+  </div>
+  <p class="sr-only" id="live" role="status" aria-live="polite" aria-atomic="true"></p>
+</section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const WIDGET_ID = 'parallel-amplitude-updates';
+  const root = document.getElementById('pau');
+  const $ = id => document.getElementById(id);
+
+  // ---------------- Model: H on q0 applied to |000⟩, digit order q0 q1 q2 ----------------
+  const N = 3, SIZE = 8, R = Math.SQRT1_2, PHASE_MS = 650, RUN_MS = 450;
+  const lab = i => i.toString(2).padStart(N, '0');
+  const Q0 = 1 << (N - 1);                                   // q0 is the leftmost digit
+  const BEFORE = [1, 0, 0, 0, 0, 0, 0, 0];
+  const GROUPS = [];                                         // [lo, hi]: lo has q0 = 0, hi has q0 = 1
+  for (let i = 0; i < SIZE; i++) if (!(i & Q0)) GROUPS.push([i, i | Q0]);
+  function applyH(a, b) { return [(a + b) * R, (a - b) * R]; }
+  const AFTER = BEFORE.slice();
+  GROUPS.forEach(([lo, hi]) => { const [x, y] = applyH(BEFORE[lo], BEFORE[hi]); AFTER[lo] = x; AFTER[hi] = y; });
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  function fa(v) {
+    const s = v < 0 ? '−' : '', x = Math.abs(v);
+    if (x < 1e-12) return '0';
+    if (near(x, 1)) return s + '1';
+    if (near(x, R)) return s + '1/√2';
+    return s + x.toFixed(3);
+  }
+  function ket(v) {
+    const nz = []; v.forEach((a, i) => { if (Math.abs(a) > 1e-12) nz.push(i); });
+    if (nz.length === 1 && near(v[nz[0]], 1)) return '|' + lab(nz[0]) + '⟩';
+    if (nz.length === 2 && nz.every(i => near(v[i], R))) return '(|' + lab(nz[0]) + '⟩ + |' + lab(nz[1]) + '⟩)/√2';
+    return nz.map(i => fa(v[i]) + '|' + lab(i) + '⟩').join(' + ');
+  }
+  function labHTML(i) { const s = lab(i); return '<span class="lab" aria-hidden="true"><span class="q0">' + s[0] + '</span><span class="rest">' + s.slice(1) + '</span></span>'; }
+  const PROMPT = 1, ANSWER = 5;                              // 001 pairs with 101
+
+  // ---------------- State ----------------
+  // step: 0 worked pair, 1 try one, 2 compare. wph: worked-pair phase (-1 idle, 0 read, 1 apply, 2 write, 3 done).
+  // run: 'idle' | 'running' | 'done' for step 3; mode 'one' | 'tog'; round and sub track the schedule.
+  const S = { step: 0, seen: new Set([0]), wph: -1, solved: false, wrong: null, run: 'idle', mode: 'one', round: 0, sub: 0, timer: null, focus: 0 };
+  const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let forceReduced = false;
+  const reduced = () => forceReduced || !!(mq && mq.matches);
+  const el = { cells: $('cells'), vcap: $('vcap'), vket: $('vket'), play: $('b-play'), fb: $('fb'), reveal: $('reveal'), to2: $('b-to2'),
+               g4: $('g4'), one: $('b-one'), tog: $('b-tog'), status: $('status'), live: $('live'), circ: $('circ') };
+  let liveTimer = 0;
+  function announce(t) { el.live.textContent = ''; clearTimeout(liveTimer); liveTimer = setTimeout(() => { el.live.textContent = t; }, 30); }
+  function stopTimer() { if (S.timer) { clearTimeout(S.timer); S.timer = null; } }
+
+  // ---------------- Circuit (context only) ----------------
+  let drawnW = 0, XS = [];
+  function drawCircuit() {
+    const svg = el.circ, w = Math.max(240, Math.round(svg.getBoundingClientRect().width) || 320);
+    if (w === drawnW && svg.firstChild) return;
+    drawnW = w;
+    const H = 84, left = 26, right = w - 6, ys = [18, 40, 62];
+    XS = [0.22, 0.52, 0.8].map(f => left + (right - left) * f);
+    let s = '<rect class="band" x="' + (XS[0] - 22) + '" y="5" width="44" height="66" rx="6"></rect>';
+    ys.forEach((y, q) => { s += '<line class="wire" x1="' + left + '" x2="' + right + '" y1="' + y + '" y2="' + y + '"></line><text class="wlab" x="2" y="' + (y + 4) + '">q' + q + '</text>'; });
+    s += '<rect class="hbox" x="' + (XS[0] - 11) + '" y="' + (ys[0] - 11) + '" width="22" height="22" rx="3"></rect><text class="ht" x="' + XS[0] + '" y="' + (ys[0] + 4.5) + '">H</text>';
+    [[1, 0, 1], [2, 1, 2]].forEach(([k, c, t]) => {
+      const x = XS[k];
+      s += '<line class="mu" x1="' + x + '" x2="' + x + '" y1="' + ys[c] + '" y2="' + (ys[t] + 8) + '"></line><circle class="mud" cx="' + x + '" cy="' + ys[c] + '" r="3.5"></circle>' +
+           '<circle class="mu" cx="' + x + '" cy="' + ys[t] + '" r="8" style="fill:#fff"></circle><line class="mu" x1="' + (x - 8) + '" x2="' + (x + 8) + '" y1="' + ys[t] + '" y2="' + ys[t] + '"></line>';
+    });
+    ['H on q0', 'CNOT q0→q1', 'CNOT q1→q2'].forEach((t, k) => { s += '<text class="glab' + (k === 0 ? ' on' : '') + '" x="' + XS[k] + '" y="' + (H - 2) + '">' + t + '</text>'; });
+    s += '<g class="marker" id="marker"><line x1="0" x2="0" y1="4" y2="' + (ys[2] + 10) + '"></line></g>';
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + H);
+    svg.innerHTML = s;
+    updateMarker(true);
+  }
+  function updateMarker(instant) {
+    const mk = el.circ.querySelector('#marker'); if (!mk || !XS.length) return;
+    const after = S.step === 2 && S.run === 'done';
+    if (instant) mk.style.transition = 'none';
+    mk.style.transform = 'translateX(' + (XS[0] + (after ? 27 : -27)) + 'px)';
+    if (instant) { mk.getBoundingClientRect(); mk.style.transition = ''; }
+  }
+
+  // ---------------- Structure ----------------
+  function build() {
+    let h = '';
+    for (let i = 0; i < SIZE; i++) h += '<button type="button" class="cell" data-i="' + i + '" tabindex="-1">' + labHTML(i) + '<span class="amp" aria-hidden="true"></span><span class="mk" aria-hidden="true"></span></button>';
+    el.cells.innerHTML = h;
+    $('pairs4').innerHTML = GROUPS.map(([lo, hi], k) => '<div class="pchip' + (k === 1 ? ' mine' : '') + '"><span class="two">' + labHTML(lo) + labHTML(hi) + '</span><small>' +
+      (k === 0 ? 'worked example' : k === 1 ? 'your pair' : 'same rule') + '</small><span class="sr-only">' + lab(lo) + ' and ' + lab(hi) + '</span></div>').join('');
+    const mx = '<svg class="mx" viewBox="0 0 84 20" aria-hidden="true"><path d="M14 2 L14 12"></path><path d="M70 2 L70 12"></path><path d="M14 2 L66 13"></path><path d="M70 2 L18 13"></path>' +
+               '<path class="ah" d="M10 12 L18 12 L14 18Z"></path><path class="ah" d="M66 12 L74 12 L70 18Z"></path></svg>';
+    el.g4.innerHTML = GROUPS.map(([lo, hi], k) => '<div class="gc" data-k="' + k + '" role="group" aria-label="Group ' + lab(lo) + ' and ' + lab(hi) + '">' +
+      '<span></span>' + labHTML(lo) + labHTML(hi) +
+      '<span class="rl r0">Read amplitudes</span><span class="v r">' + fa(BEFORE[lo]) + '</span><span class="v r">' + fa(BEFORE[hi]) + '</span>' +
+      '<span class="rl r1">Apply H</span>' + mx +
+      '<span class="rl r2">Write new amplitudes</span><span class="v w">—</span><span class="v w">—</span>' +
+      '<span class="sr-only gsr"></span></div>').join('');
+  }
+
+  // ---------------- Step 3 schedule ----------------
+  const PH = ['read', 'apply', 'write'];
+  function groupPhase(k) {                                   // -1 idle, 0..2 active phase, 3 written
+    if (S.run === 'done') return 3;
+    if (S.run !== 'running') return -1;
+    if (S.mode === 'tog') return S.sub;
+    if (k < S.round) return 3;
+    if (k > S.round) return -1;
+    return S.sub;
+  }
+  function shownVector() {
+    if (S.step === 0) { const v = BEFORE.slice(); if (S.wph >= 2) { v[0] = AFTER[0]; v[4] = AFTER[4]; } return v; }
+    if (S.step === 1) return BEFORE.slice();
+    const v = BEFORE.slice();
+    GROUPS.forEach(([lo, hi], k) => { if (groupPhase(k) >= 2) { v[lo] = AFTER[lo]; v[hi] = AFTER[hi]; } });
+    return v;
+  }
+
+  // ---------------- Render ----------------
+  function render() {
+    const v = shownVector();
+    // stepper
+    document.querySelectorAll('.stp').forEach(b => {
+      const k = Number(b.getAttribute('data-step'));
+      if (k === S.step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      b.classList.toggle('seen', S.seen.has(k) && k !== S.step);
+      b.setAttribute('aria-disabled', String(k === 2 && !S.solved));
+    });
+    ['p0', 'p1', 'p2'].forEach((id, k) => { const p = $(id); p.classList.toggle('off', k !== S.step); if (k === S.step) p.removeAttribute('inert'); else p.setAttribute('inert', ''); });
+    // caption
+    let cap, k = '';
+    if (S.step === 0) {
+      cap = S.wph >= 2 ? 'State vector: <span class="when">000 and 100 written</span>; the other pairs are not updated yet' : 'State vector <span class="when">before</span> H';
+      k = S.wph >= 2 ? '' : ket(BEFORE);
+    } else if (S.step === 1) { cap = 'State vector <span class="when">before</span> H'; k = ket(BEFORE); }
+    else if (S.run === 'running') cap = 'State vector <span class="when">while H runs</span>';
+    else if (S.run === 'done') { cap = 'State vector <span class="when">after</span> H'; k = ket(AFTER); }
+    else { cap = 'State vector <span class="when">before</span> H'; k = ket(BEFORE); }
+    el.vcap.innerHTML = cap; el.vket.textContent = k || '\u00a0';
+    // cells
+    el.cells.querySelectorAll('.cell').forEach(c => {
+      const i = Number(c.getAttribute('data-i'));
+      let amp = fa(v[i]), cls = { dim: false, focus: false, prompt: false, pick: false, wrong: false, right: false, rd: false, wr: false }, mk = '';
+      if (S.step === 0) {
+        const inPair = i === 0 || i === 4;
+        cls.dim = !inPair; cls.focus = inPair && S.wph < 0;
+        cls.rd = inPair && (S.wph === 0 || S.wph === 1); cls.wr = inPair && S.wph === 2;
+        if (inPair && S.wph >= 2) amp = fa(BEFORE[i]) + ' → <span class="new">' + fa(v[i]) + '</span>';
+      } else if (S.step === 1) {
+        cls.prompt = i === PROMPT; cls.pick = !S.solved && i !== PROMPT;
+        cls.wrong = S.wrong === i; cls.right = S.solved && i === ANSWER;
+        mk = cls.wrong ? '✗' : cls.right ? '✓' : '';
+        cls.dim = S.solved && i !== PROMPT && i !== ANSWER;
+      } else {
+        const gk = GROUPS.findIndex(p => p.includes(i)), ph = groupPhase(gk);
+        cls.rd = ph === 0 || ph === 1; cls.wr = ph === 2;
+        if (ph >= 2) amp = fa(BEFORE[i]) + ' → <span class="new">' + fa(v[i]) + '</span>';
+      }
+      const a = c.querySelector('.amp'); if (a.innerHTML !== amp) a.innerHTML = amp;
+      c.querySelector('.mk').textContent = mk;
+      Object.keys(cls).forEach(n => c.classList.toggle(n, cls[n]));
+      const interactive = S.step === 1 && !S.solved;
+      c.disabled = !interactive;
+      c.tabIndex = interactive && i === S.focus ? 0 : -1;
+      let label = 'Entry ' + lab(i) + ', amplitude ' + fa(v[i]);
+      if (S.step === 1 && i === PROMPT) label += ', the entry to pair';
+      if (cls.wrong) label += ', not its partner';
+      if (cls.right) label += ', correct partner';
+      c.setAttribute('aria-label', label);
+    });
+    // step 1 worked pair
+    const wph = S.wph;
+    document.querySelectorAll('#worked [data-ph]').forEach(n => { const p = Number(n.getAttribute('data-ph')); n.classList.toggle('on', p === wph); });
+    $('mix').classList.toggle('on', wph === 1);
+    document.querySelectorAll('#worked .wa').forEach(n => n.classList.toggle('on', wph === 2));
+    ['w-f0', 'w-f1'].forEach(id => $(id).classList.toggle('shown', wph >= 1));
+    ['w-out0', 'w-out1'].forEach(id => { const n = $(id), on = wph >= 2; n.textContent = on ? '1/√2' : '?'; n.classList.toggle('pending', !on); });
+    el.play.textContent = wph === 3 ? 'Replay' : 'Play Read → Apply H → Write';
+    el.play.setAttribute('aria-disabled', String(wph >= 0 && wph < 3));
+    // step 2
+    el.to2.hidden = !S.solved;
+    el.reveal.classList.toggle('hide', !S.solved);
+    el.reveal.setAttribute('aria-hidden', String(!S.solved));
+    // step 3 groups
+    el.g4.querySelectorAll('.gc').forEach(g => {
+      const k = Number(g.getAttribute('data-k')), ph = groupPhase(k), [lo, hi] = GROUPS[k];
+      g.classList.toggle('act', ph >= 0 && ph <= 2);
+      g.classList.toggle('done', ph === 3);
+      [0, 1, 2].forEach(p => g.classList.toggle('ph' + p, ph === p));
+      const ws = g.querySelectorAll('.w'), wrote = ph >= 2;
+      ws[0].textContent = wrote ? fa(AFTER[lo]) : '—'; ws[1].textContent = wrote ? fa(AFTER[hi]) : '—';
+      ws[0].classList.toggle('out', wrote); ws[1].classList.toggle('out', wrote);
+      g.querySelector('.gsr').textContent = 'Reads ' + fa(BEFORE[lo]) + ' and ' + fa(BEFORE[hi]) + (wrote ? '; writes ' + fa(AFTER[lo]) + ' and ' + fa(AFTER[hi]) + '.' : '.');
+    });
+    const running = S.run === 'running';
+    [el.one, el.tog].forEach(b => {
+      b.setAttribute('aria-disabled', String(running));
+      b.classList.toggle('primary', S.run === 'idle');
+      b.classList.toggle('now', S.run !== 'idle' && ((b === el.one) === (S.mode === 'one')));
+    });
+    let st = '';
+    if (running) st = S.mode === 'one' ? 'One at a time · group ' + (S.round + 1) + ' of 4 · ' + ['Read', 'Apply H', 'Write'][S.sub] : 'Together · all four groups · ' + ['Read', 'Apply H', 'Write'][S.sub];
+    else if (S.run === 'done') st = 'Final state <b>' + ket(AFTER) + '</b>, the same with either schedule.';
+    else st = 'Choose a schedule to run the four groups.';
+    el.status.innerHTML = st;
+    updateMarker(false);
+  }
+
+  // ---------------- Step 1: worked pair animation ----------------
+  function playWorked() {
+    if (S.wph >= 0 && S.wph < 3) return;
+    stopTimer();
+    if (reduced()) { S.wph = 3; render(); announce($('w-sr').textContent); return; }
+    S.wph = 0; render(); announce('Read: 000 has amplitude 1 and 100 has amplitude 0.');
+    const next = () => {
+      S.wph++;
+      render();
+      if (S.wph === 1) announce('Apply H: new 000 = (1 + 0)/√2 = 1/√2; new 100 = (1 − 0)/√2 = 1/√2.');
+      if (S.wph === 2) announce('Write: both entries now hold 1/√2, about 0.707.');
+      S.timer = S.wph < 3 ? setTimeout(next, PHASE_MS) : null;
+    };
+    S.timer = setTimeout(next, PHASE_MS);
+  }
+
+  // ---------------- Step 2: try one ----------------
+  function choose(i) {
+    if (S.step !== 1 || S.solved) return;
+    S.focus = i;
+    if (i === ANSWER) {
+      S.solved = true; S.wrong = null;
+      el.fb.textContent = '✓ 101 pairs with 001: only q0 changes, and q1 q2 stay 01. Here are all four pairs.';
+      el.fb.className = 'fb ok';
+      render(); announce(el.fb.textContent.replace('✓ ', 'Correct. ') + ' 000 with 100, 001 with 101, 010 with 110, and 011 with 111.');
+      el.to2.focus();
+      return;
+    }
+    S.wrong = i;
+    el.fb.textContent = 'Keep q1 and q2 as 01. Only q0 changes.';
+    el.fb.className = 'fb bad';
+    render(); announce(lab(i) + ' is not the partner. Keep q1 and q2 as 01. Only q0 changes.');
+  }
+
+  // ---------------- Step 3: schedules ----------------
+  function runSchedule(mode) {
+    if (S.run === 'running') return;
+    stopTimer();
+    S.mode = mode; S.round = 0; S.sub = 0;
+    if (reduced()) { S.run = 'done'; render(); announce(doneSpeech()); return; }
+    S.run = 'running'; render();
+    announce(mode === 'one' ? 'One at a time: each group reads, applies H, and writes before the next starts.' : 'Together: all four groups read, apply H, and write at the same time.');
+    S.timer = setTimeout(tick, RUN_MS);
+  }
+  function tick() {
+    S.timer = null;
+    if (S.sub < 2) { S.sub++; render(); S.timer = setTimeout(tick, RUN_MS); return; }
+    if (S.mode === 'one' && S.round < GROUPS.length - 1) { S.round++; S.sub = 0; render(); S.timer = setTimeout(tick, RUN_MS); return; }
+    S.run = 'done'; render(); announce(doneSpeech());
+  }
+  function doneSpeech() { return 'Done. Final state ' + ket(AFTER) + ', the same with either schedule. 000 and 100 hold 1/√2; the six other entries are 0.'; }
+  function resetSchedule(sayIt) { stopTimer(); S.run = 'idle'; S.round = 0; S.sub = 0; render(); if (sayIt) announce('Reset. The state is back to |000⟩, before H.'); }
+
+  // ---------------- Navigation ----------------
+  function go(step, focusHeading) {
+    if (step === 2 && !S.solved) return;
+    stopTimer();
+    if (S.step === 0 && S.wph >= 0 && S.wph < 3) S.wph = -1;  // leaving mid-animation rewinds it
+    if (step === 2) { S.run = 'idle'; S.round = 0; S.sub = 0; }
+    S.step = step; S.seen.add(step);
+    render();
+    if (focusHeading) $('h' + step).focus();
+    announce(['Step 1 of 3: a worked pair.', 'Step 2 of 3: which entry pairs with 001?', 'Step 3 of 3: compare independent updates.'][step]);
+  }
+
+  // ---------------- Events ----------------
+  document.querySelector('.steps').addEventListener('click', e => {
+    const b = e.target.closest('.stp'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
+    const k = Number(b.getAttribute('data-step')); if (k !== S.step) go(k, true);
+  });
+  el.play.addEventListener('click', playWorked);
+  $('b-to1').addEventListener('click', () => go(1, true));
+  $('b-back0').addEventListener('click', () => go(0, true));
+  el.to2.addEventListener('click', () => go(2, true));
+  el.one.addEventListener('click', () => runSchedule('one'));
+  el.tog.addEventListener('click', () => runSchedule('tog'));
+  $('b-reset').addEventListener('click', () => resetSchedule(true));
+  el.cells.addEventListener('click', e => { const c = e.target.closest('.cell'); if (c && !c.disabled) choose(Number(c.getAttribute('data-i'))); });
+  el.cells.addEventListener('keydown', e => {
+    const items = Array.from(el.cells.querySelectorAll('.cell')), cur = items.indexOf(e.target.closest('.cell'));
+    if (cur < 0) return;
+    let to = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') to = Math.min(SIZE - 1, cur + 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') to = Math.max(0, cur - 1);
+    else if (e.key === 'Home') to = 0; else if (e.key === 'End') to = SIZE - 1;
+    if (to === null) return;
+    e.preventDefault(); S.focus = to; items.forEach((n, j) => { n.tabIndex = j === to ? 0 : -1; }); items[to].focus();
+  });
+  root.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (S.step === 0 && S.wph >= 0 && S.wph < 3) { stopTimer(); S.wph = -1; render(); announce('Stopped.'); }
+    else if (S.step === 2 && S.run === 'running') resetSchedule(true);
+  });
+  if (mq && mq.addEventListener) mq.addEventListener('change', () => {
+    if (!reduced()) return;
+    if (S.step === 0 && S.wph >= 0 && S.wph < 3) { stopTimer(); S.wph = 3; render(); }
+    if (S.step === 2 && S.run === 'running') { stopTimer(); S.run = 'done'; render(); }
+  });
+
+  // ---------------- Height reporting (cudaq-widget-height contract) ----------------
+  let lastH = -1, rafId = 0;
+  function contentHeight() { return Math.ceil(root.getBoundingClientRect().height); }
+  function postHeight(force) {
+    if (window.parent === window) return;
+    const h = contentHeight();
+    if (h <= 0 || (h === lastH && !force)) return;
+    lastH = h;
+    try { window.parent.postMessage({ type: 'cudaq-widget-height', id: WIDGET_ID, height: h }, '*'); } catch (err) { /* no listener */ }
+  }
+  window.addEventListener('message', e => { if (e.source === window.parent && e.data && e.data.type === 'cudaq-widget-measure') postHeight(true); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => { cancelAnimationFrame(rafId); rafId = requestAnimationFrame(() => postHeight(false)); }).observe(root);
+    new ResizeObserver(() => drawCircuit()).observe(el.circ);
+  } else window.addEventListener('resize', () => { drawCircuit(); postHeight(false); });
+  window.addEventListener('load', () => postHeight(true));
+
+  build(); drawCircuit(); render(); postHeight(false);
+  root.pau = { S, GROUPS, BEFORE, AFTER, applyH, fa, ket, shownVector, go, choose, setReducedMotion: v => { forceReduced = !!v; render(); }, contentHeight };
+})();
+</script>
+</body>
+</html>

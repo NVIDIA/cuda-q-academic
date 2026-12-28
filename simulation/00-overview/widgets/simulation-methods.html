@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Ways to simulate a quantum circuit</title>
+<style>html,body{margin:0;background:#fff}body{padding:0}</style>
+<style>
+#simulation-methods-map .mm-mps .mm-mps-glyph{display:block;width:76px;height:44px;margin:0 auto 4px}#simulation-methods-map .mm-mps{min-height:100px}@media(max-width:650px){#simulation-methods-map .mm-mps{display:flex;align-items:center;gap:10px;min-height:64px}#simulation-methods-map .mm-mps .mm-mps-glyph{flex:0 0 65px;width:65px;height:44px;margin:0}}
+</style></head>
+<body>
+<div id="simulation-methods-map">
+  <style>
+    #simulation-methods-map { --mm-ink:#19272e;--mm-muted:#61717a;--mm-rule:#d9e2e6;--mm-green:#76b900;--mm-dark-green:#416500;--mm-soft:#f3f8e9;--mm-panel:#f6f8f9;color-scheme:light;font:14px/1.5 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--mm-ink); }
+    #simulation-methods-map * { box-sizing:border-box; }
+    #simulation-methods-map .mm-paper { background:#fff;border:1px solid var(--mm-rule);border-top:3px solid var(--mm-green);border-radius:10px;padding:26px 26px 20px; }
+    #simulation-methods-map h3 { margin:0;font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.025em; }
+    #simulation-methods-map .mm-intro { margin:7px 0 0;color:var(--mm-muted);font-size:13px; }
+    #simulation-methods-map .mm-map { position:relative;margin:23px 0 22px; }
+    #simulation-methods-map .mm-connectors { position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible; }
+    #simulation-methods-map .mm-hub { position:relative;z-index:1;display:table;margin:0 auto 32px;padding:6px 16px;border:1px solid var(--mm-rule);border-radius:999px;background:#fff;font-size:12px;font-weight:500; }
+    #simulation-methods-map .mm-families { position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:start; }
+    #simulation-methods-map .mm-family { min-width:0; }
+    #simulation-methods-map .mm-node { display:block;width:100%;min-height:154px;padding:13px 5px 11px;background:#fff;border:1.5px solid transparent;border-radius:8px;font:inherit;color:inherit;text-align:center;transition:background 120ms ease,border-color 120ms ease; }
+    #simulation-methods-map .mm-node:hover { background:#f8faf5; }
+    #simulation-methods-map .mm-node[aria-pressed="true"] { background:var(--mm-soft);border-color:var(--mm-green); }
+    #simulation-methods-map .mm-node:focus-visible,#simulation-methods-map .mm-mps:focus-visible { outline:2px solid var(--mm-green);outline-offset:3px; }
+    #simulation-methods-map .mm-node.mm-related .mm-name { color:var(--mm-dark-green);font-weight:600; }
+    #simulation-methods-map .mm-glyph { display:block;width:84px;height:56px;margin:0 auto 10px;overflow:visible; }
+    #simulation-methods-map .mm-name { display:block;min-height:38px;font-size:14px;font-weight:500;line-height:1.35; }
+    #simulation-methods-map .mm-node[aria-pressed="true"] .mm-name { color:var(--mm-dark-green);font-weight:600; }
+    #simulation-methods-map .mm-hint { display:block;color:var(--mm-muted);font-size:11.5px;line-height:1.4;margin-top:5px; }
+    #simulation-methods-map .mm-mps { position:relative;display:block;width:calc(100% - 8px);margin:15px 4px 0;padding:8px 5px;min-height:48px;background:#fff;border:1px solid var(--mm-rule);border-radius:8px;color:var(--mm-muted);font:inherit;text-align:center; }
+    #simulation-methods-map .mm-mps span { display:block;font-size:12px;line-height:1.35; }
+    #simulation-methods-map .mm-mps[aria-pressed="true"] { border-color:var(--mm-green);background:var(--mm-soft);color:var(--mm-dark-green);font-weight:600; }
+    #simulation-methods-map .mm-detail { background:var(--mm-panel);border-radius:8px;border-left:3px solid var(--mm-green);padding:20px 22px;min-height:274px; }
+    #simulation-methods-map .mm-detail-header { display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap; }
+    #simulation-methods-map .mm-detail h4 { margin:0;font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.015em; }
+    #simulation-methods-map .mm-summary { font-size:12px;color:var(--mm-muted); }
+    #simulation-methods-map .mm-representation { margin:9px 0 17px;font-size:13.5px;line-height:1.6; }
+    #simulation-methods-map .mm-facts { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px; }
+    #simulation-methods-map .mm-facts h5 { margin:0 0 5px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mm-muted); }
+    #simulation-methods-map .mm-facts p { margin:0;font-size:13px;line-height:1.55; }
+    #simulation-methods-map .mm-example { margin-top:17px;padding-top:12px;border-top:1px solid var(--mm-rule);font-size:12.5px;line-height:1.55; }
+    #simulation-methods-map .mm-example strong { font-weight:600; }
+    #simulation-methods-map .mm-link { display:inline-block;margin-top:9px;color:var(--mm-dark-green);font-size:12.5px;font-weight:500;text-decoration:underline;text-underline-offset:3px; }
+    #simulation-methods-map .mm-footer { margin:14px 0 0;font-size:11.5px;color:var(--mm-muted); }
+    #simulation-methods-map .mm-sr { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
+    @media(max-width:650px) {
+      #simulation-methods-map .mm-paper { padding:21px 17px 17px; }
+      #simulation-methods-map h3 { font-size:20px; }
+      #simulation-methods-map .mm-map { margin:20px 0; }
+      #simulation-methods-map .mm-hub { margin:0 0 22px 24px; }
+      #simulation-methods-map .mm-families { grid-template-columns:minmax(0,1fr);gap:10px;padding-left:24px; }
+      #simulation-methods-map .mm-node { display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:12px;min-height:86px;padding:10px 8px;text-align:left;border-radius:7px; }
+      #simulation-methods-map .mm-glyph { grid-column:1;grid-row:1/3;margin:0; }
+      #simulation-methods-map .mm-name { grid-column:2;min-height:0;align-self:end; }
+      #simulation-methods-map .mm-hint { grid-column:2;margin-top:4px;align-self:start; }
+      #simulation-methods-map .mm-mps { width:calc(100% - 73px);max-width:195px;margin:10px 0 0 73px;padding:8px 10px;text-align:left; }
+      #simulation-methods-map .mm-detail { padding:18px 16px;min-height:0; }
+      #simulation-methods-map .mm-facts { grid-template-columns:minmax(0,1fr);gap:15px; }
+      #simulation-methods-map .mm-detail h4 { font-size:19px; }
+      #simulation-methods-map .mm-link { min-height:44px;padding-top:10px;margin-top:0; }
+    }
+    @media(max-width:360px) {
+      #simulation-methods-map .mm-paper { padding:18px 11px 14px; }
+      #simulation-methods-map .mm-node { column-gap:7px;padding-left:4px;padding-right:4px; }
+      #simulation-methods-map .mm-detail { padding:17px 13px; }
+    }
+    @media(prefers-reduced-motion:reduce) { #simulation-methods-map .mm-node { transition:none; } }
+  </style>
+  <section class="mm-paper" aria-label="Explore selected methods for simulating quantum circuits">
+    <header><h3>Ways to simulate a quantum circuit</h3><p class="mm-intro">Select a method to explore how it works and where it can help.</p></header>
+    <div class="mm-map">
+      <svg class="mm-connectors" aria-hidden="true"></svg>
+      <div class="mm-hub">Circuit simulation methods</div>
+      <div class="mm-families" role="group" aria-label="Simulation methods; matrix product states are within tensor networks">
+        <div class="mm-family" data-family="state-vector">
+          <button class="mm-node" id="mm-choice-state-vector" data-method="state-vector" type="button" aria-pressed="true" aria-controls="mm-detail"><svg class="mm-glyph" data-diagram="state-vector" viewBox="0 0 84 56" aria-hidden="true"></svg><span class="mm-name">State vector</span><span class="mm-hint">Every amplitude</span></button>
+        </div>
+        <div class="mm-family" data-family="tensor-networks">
+          <button class="mm-node" id="mm-choice-tensor-networks" data-method="tensor-networks" type="button" aria-pressed="false" aria-controls="mm-detail"><svg class="mm-glyph" data-diagram="tensor-networks" viewBox="0 0 84 56" aria-hidden="true"></svg><span class="mm-name">Tensor<br>networks</span><span class="mm-hint">Connected tensors</span></button>
+          <button class="mm-mps" id="mm-choice-mps" data-method="mps" type="button" aria-pressed="false" aria-controls="mm-detail"><svg class="mm-glyph mm-mps-glyph" data-diagram="mps" viewBox="0 0 84 56" aria-hidden="true"></svg><span>Matrix product<br>states (MPS)</span></button>
+        </div>
+        <div class="mm-family" data-family="density-matrix">
+          <button class="mm-node" id="mm-choice-density-matrix" data-method="density-matrix" type="button" aria-pressed="false" aria-controls="mm-detail"><svg class="mm-glyph" data-diagram="density-matrix" viewBox="0 0 84 56" aria-hidden="true"></svg><span class="mm-name">Density<br>matrix</span><span class="mm-hint">States and mixtures</span></button>
+        </div>
+        <div class="mm-family" data-family="stabilizer">
+          <button class="mm-node" id="mm-choice-stabilizer" data-method="stabilizer" type="button" aria-pressed="false" aria-controls="mm-detail"><svg class="mm-glyph" data-diagram="stabilizer" viewBox="0 0 84 56" aria-hidden="true"></svg><span class="mm-name">Stabilizer</span><span class="mm-hint">Compact constraints</span></button>
+        </div>
+        <div class="mm-family" data-family="pauli-propagation">
+          <button class="mm-node" id="mm-choice-pauli-propagation" data-method="pauli-propagation" type="button" aria-pressed="false" aria-controls="mm-detail"><svg class="mm-glyph" data-diagram="pauli-propagation" viewBox="0 0 84 56" aria-hidden="true"></svg><span class="mm-name">Pauli<br>propagation</span><span class="mm-hint">Evolving operators</span></button>
+        </div>
+      </div>
+    </div>
+    <section class="mm-detail" id="mm-detail" aria-labelledby="mm-detail-title">
+      <div class="mm-detail-header"><h4 id="mm-detail-title">State-vector simulation</h4><span class="mm-summary" id="mm-summary">All amplitudes</span></div>
+      <p class="mm-representation" id="mm-representation">Store one complex amplitude for every computational-basis state, and update the vector as gates are applied.</p>
+      <div class="mm-facts">
+        <div><h5>Useful for</h5><p id="mm-useful">General circuit studies and reference calculations at sizes that fit in memory.</p></div>
+        <div><h5>Limitations</h5><p id="mm-limit">The number of stored amplitudes doubles with every additional qubit.</p></div>
+      </div>
+      <div class="mm-example"><strong>Example: </strong><span id="mm-example-text">Apply a Hadamard gate to one qubit and check its measurement probabilities.</span></div>
+      <a class="mm-link" id="mm-link" href="https://nvidia.github.io/cuda-quantum/0.16.0/using/backends/sims/svsims.html" target="_blank" rel="noopener noreferrer">Explore state-vector simulation →</a>
+    </section>
+    <p class="mm-footer">Selected approaches. Noise can be modeled using several of these methods.</p>
+    <output class="mm-sr" id="mm-announcement" aria-live="polite"></output>
+  </section>
+  <script>
+    (()=>{
+      const root=document.getElementById('simulation-methods-map');
+      const definitions={
+        'state-vector':{
+          title:'State-vector simulation',summary:'All amplitudes',
+          representation:'Store one complex amplitude for every computational-basis state, and update the vector as gates are applied.',
+          useful:'General circuit studies and reference calculations at sizes that fit in memory.',
+          limit:'The number of stored amplitudes doubles with every additional qubit.',
+          example:'Apply a Hadamard gate to one qubit and check its measurement probabilities.',
+          link:'https://nvidia.github.io/cuda-quantum/0.16.0/using/backends/sims/svsims.html',linkText:'Explore state-vector simulation →'
+        },
+        'tensor-networks':{
+          title:'Tensor-network simulation',summary:'Connected tensors',
+          representation:'Represent states and operations as connected tensors. Calculate the requested result by multiplying and summing their entries.',
+          useful:'Calculations whose circuit structure and requested output allow smaller intermediate arrays.',
+          limit:'Cost depends on the network and contraction order. Producing a full state vector can still require exponential storage.',
+          example:'Calculate the probability of measuring a particular bitstring without constructing the full state vector.',
+          link:'https://nvidia.github.io/cuda-quantum/0.16.0/using/backends/sims/tnsims.html',linkText:'Explore tensor-network simulation →'
+        },
+        mps:{
+          title:'Matrix product states (MPS)',summary:'A type of tensor network',
+          representation:'Represent a quantum state as a chain of tensors. The links between them retain correlations between parts of the register.',
+          useful:'Circuits that generate limited entanglement across the chain.',
+          limit:'More entanglement can require larger bond dimensions, which set the sizes of the tensor links. Restricting them can introduce approximation.',
+          example:'Increase the bond dimension and compare an observable with a small state-vector reference.',
+          link:'https://nvidia.github.io/cuda-quantum/0.16.0/using/backends/sims/tnsims.html#matrix-product-state',linkText:'Explore matrix product states →'
+        },
+        'density-matrix':{
+          title:'Density-matrix simulation',summary:'States and mixtures',
+          representation:'Represent the quantum state with a matrix that can describe pure states and statistical mixtures. Apply the chosen operations and noise channels to this matrix.',
+          useful:'Small noisy simulations and reference checks for other noise-simulation approaches.',
+          limit:'A dense n-qubit density matrix contains 4ⁿ complex entries, so its memory requirements grow faster than those of a state vector.',
+          example:'Compare the measurement probabilities of a small circuit with and without noise.',
+          link:'https://nvidia.github.io/cuda-quantum/0.16.0/using/backends/sims/noisy.html#density-matrix',linkText:'Explore density-matrix simulation →'
+        },
+        stabilizer:{
+          title:'Stabilizer simulation',summary:'Compact state constraints',
+          representation:'Represent supported quantum states with a compact set of constraints, and update those constraints through the circuit.',
+          useful:'Circuits built from H, S and CNOT, including many quantum error-correction studies.',
+          limit:'Basic stabilizer simulation does not directly support general gates such as T. Those need additional techniques.',
+          example:'Describe a Bell state using its XX and ZZ stabilizer constraints.',
+          link:'https://nvidia.github.io/cuda-quantum/0.16.0/using/backends/sims/noisy.html#stim',linkText:'Explore stabilizer simulation →'
+        },
+        'pauli-propagation':{
+          title:'Pauli propagation',summary:'Evolving an observable',
+          representation:'Express an observable using Pauli operators, then propagate it backwards through the circuit to calculate its expectation value.',
+          useful:'Calculations of selected expectation values, such as a correlation or an energy term.',
+          limit:'The operator expansion can grow. Discarding terms to control cost introduces approximation that needs checking.',
+          example:'Propagate Z backwards through a Hadamard gate to obtain X.',
+          link:'https://nvidia.github.io/cuda-q-academic/interactive_widgets/pauli_prop_widget.html',linkText:'Try the Pauli-propagation example →'
+        }
+      };
+      const buttons=[...root.querySelectorAll('button[data-method]')];
+      const map=root.querySelector('.mm-map'),connectors=root.querySelector('.mm-connectors'),hub=root.querySelector('.mm-hub');
+      const ns='http://www.w3.org/2000/svg';
+      function valid(key){return typeof key==='string'&&Object.hasOwn(definitions,key);}
+      function restored(state){const data=state?.modelContent;return data?.map==='circuit-simulation-methods-v1'&&valid(data.selectedMethod)?data.selectedMethod:null;}
+      let selected=restored(window.openai?.widgetState)??'state-vector';
+      function element(parent,tag,attrs={}){const node=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([key,value])=>node.setAttribute(key,String(value)));parent.appendChild(node);return node;}
+      function label(parent,x,y,value,attrs={}){const node=element(parent,'text',{x,y,'text-anchor':'middle','font-family':'inherit','font-size':12,fill:'#52636b',...attrs});node.textContent=value;return node;}
+      function diagram(svg,kind){
+        const ink='#74848d',green='#76b900',soft='#edf6df',pale='#dfe7eb';
+        const stroke={stroke:ink,'stroke-width':1.25,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'};
+        if(kind==='state-vector'){
+          element(svg,'path',{d:'M24 3H18V53H24 M60 3H66V53H60',...stroke});
+          ['α₀','α₁','⋮','α₇'].forEach((v,i)=>label(svg,42,13+13*i,v,{fill:i===0||i===3?'#416500':ink,'font-size':13}));
+        }else if(kind==='tensor-networks'){
+          const pts=[[15,16],[42,10],[68,19],[26,43],[59,44]];
+          [[0,1],[1,2],[0,3],[1,3],[1,4],[2,4],[3,4]].forEach(([a,b])=>element(svg,'line',{x1:pts[a][0],y1:pts[a][1],x2:pts[b][0],y2:pts[b][1],...stroke}));
+          pts.forEach(([x,y],i)=>element(svg,'circle',{cx:x,cy:y,r:i===1?7:6,stroke:i===1?green:ink,'stroke-width':1.3,fill:i===1?soft:'#fff'}));
+        }else if(kind==='mps'){
+          const xs=[13,32,51,70];
+          element(svg,'line',{x1:13,x2:70,y1:20,y2:20,...stroke});
+          xs.forEach((x,i)=>{
+            element(svg,'line',{x1:x,x2:x,y1:25,y2:48,...stroke});
+            element(svg,'rect',{x:x-5,y:15,width:10,height:10,rx:2,stroke:i===1?green:ink,'stroke-width':1.3,fill:i===1?soft:'#fff'});
+          });
+        }else if(kind==='density-matrix'){
+          for(let row=0;row<4;row++)for(let col=0;col<4;col++)element(svg,'rect',{x:20+col*12,y:5+row*12,width:10,height:10,rx:1,fill:row===col?green:((row+col)%3===0?'#c7dba7':pale)});
+        }else if(kind==='stabilizer'){
+          ['XX','ZZ'].forEach((v,i)=>{element(svg,'line',{x1:15,x2:69,y1:14+i*25,y2:14+i*25,stroke:pale,'stroke-width':16});label(svg,42,19+i*25,v,{'font-size':14,fill:'#416500','font-family':'ui-monospace,monospace'});});
+        }else{
+          element(svg,'line',{x1:10,x2:74,y1:38,y2:38,...stroke});
+          element(svg,'rect',{x:31,y:27,width:22,height:22,rx:2,stroke:ink,'stroke-width':1.25,fill:'#fff'});label(svg,42,42,'H',{'font-size':12});
+          label(svg,13,42,'X',{fill:'#416500','font-size':13});label(svg,72,42,'Z',{fill:'#416500','font-size':13});
+          element(svg,'line',{x1:66,x2:18,y1:12,y2:12,stroke:green,'stroke-width':1.5});element(svg,'polyline',{points:'24,7 18,12 24,17',fill:'none',stroke:green,'stroke-width':1.5,'stroke-linejoin':'round'});
+        }
+      }
+      root.querySelectorAll('[data-diagram]').forEach(svg=>diagram(svg,svg.dataset.diagram));
+      function drawConnections(){
+        const bounds=map.getBoundingClientRect(),h=hub.getBoundingClientRect();
+        if(bounds.width<1||bounds.height<1)return;
+        connectors.setAttribute('viewBox',`0 0 ${bounds.width} ${bounds.height}`);connectors.replaceChildren();
+        const mobile=matchMedia('(max-width:650px)').matches;
+        const families=[...root.querySelectorAll('.mm-family')].map(f=>({key:f.dataset.family,node:f.querySelector('.mm-node').getBoundingClientRect()}));
+        const activeFamily=selected==='mps'?'tensor-networks':selected;
+        const path=(d,active=false)=>element(connectors,'path',{d,fill:'none',stroke:active?'#76b900':'#d4dfe4','stroke-width':active?1.6:1.2,'stroke-linecap':'round','stroke-linejoin':'round'});
+        const local=r=>({left:r.left-bounds.left,right:r.right-bounds.left,top:r.top-bounds.top,bottom:r.bottom-bounds.top,cx:(r.left+r.right)/2-bounds.left,cy:(r.top+r.bottom)/2-bounds.top});
+        const a=local(h),rows=families.map(f=>({key:f.key,...local(f.node)}));
+        if(mobile){
+          const rail=8,join=a.bottom+10;
+          path(`M${a.cx} ${a.bottom}V${join}H${rail}V${rows.at(-1).cy}`);
+          rows.forEach(r=>path(`M${rail} ${r.cy}H${r.left-2}`,r.key===activeFamily));
+          const active=rows.find(r=>r.key===activeFamily);path(`M${a.cx} ${a.bottom}V${join}H${rail}V${active.cy}H${active.left-2}`,true);
+        }else{
+          const join=(a.bottom+rows[0].top)/2;
+          path(`M${a.cx} ${a.bottom}V${join} M${rows[0].cx} ${join}H${rows.at(-1).cx}`);
+          rows.forEach(r=>path(`M${r.cx} ${join}V${r.top}`,r.key===activeFamily));
+          const active=rows.find(r=>r.key===activeFamily);path(`M${a.cx} ${a.bottom}V${join}H${active.cx}V${active.top}`,true);
+        }
+        const tensor=rows.find(r=>r.key==='tensor-networks'),child=local(root.querySelector('.mm-mps').getBoundingClientRect());
+        if(mobile)path(`M${tensor.left+43} ${tensor.bottom}V${child.cy}H${child.left}`,selected==='mps');
+        else path(`M${tensor.cx} ${tensor.bottom}V${child.top}`,selected==='mps');
+      }
+      function render(){
+        const data=definitions[selected];
+        buttons.forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.method===selected));button.classList.toggle('mm-related',selected==='mps'&&button.dataset.method==='tensor-networks');});
+        for(const [id,key]of [['mm-detail-title','title'],['mm-summary','summary'],['mm-representation','representation'],['mm-useful','useful'],['mm-limit','limit'],['mm-example-text','example']])root.querySelector('#'+id).textContent=data[key];
+        const link=root.querySelector('#mm-link');link.href=data.link;link.textContent=data.linkText;
+        root.querySelector('#mm-announcement').textContent=`Selected ${data.title}. ${data.representation}`;
+        root.dataset.selectedMethod=selected;drawConnections();
+      }
+      buttons.forEach(button=>button.addEventListener('click',()=>{
+        selected=button.dataset.method;render();
+        const saved=window.openai?.setWidgetState?.({modelContent:{map:'circuit-simulation-methods-v1',selectedMethod:selected,selectedTitle:definitions[selected].title},privateContent:null});saved?.catch(()=>{});
+      }));
+      window.addEventListener('openai:set_globals',event=>{const key=restored(event.detail?.globals?.widgetState);if(key!==null){selected=key;render();}});
+      new ResizeObserver(drawConnections).observe(map);
+      root.methodsPreview={definitions,selectedMethod:()=>selected};
+      render();
+    })();
+  </script>
+</div>
+</body>
+</html>

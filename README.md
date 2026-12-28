@@ -50,7 +50,7 @@ The repository is organized into the learning path modules below. For machine-re
 | Module | Folder | Topic |
 |---|---|---|
 | Quick Start to Quantum Computing | [quick-start-to-quantum/](quick-start-to-quantum/) | From zero to a variational algorithm in CUDA-Q |
-| Quantum Algorithm Simulation 101 | [simulation/](simulation/) | Choosing between state vector, tensor network, MPS, Pauli propagation, and stabilizer simulation |
+| Quantum Algorithm Simulation | [simulation/](simulation/) | Simulation methods for quantum computing co-design, CPU and GPU performance, multi-GPU scaling, and simulator selection |
 | Quantum Information Science Examples | [qis-examples/](qis-examples/) | Foundational quantum algorithms to complement QIS courses |
 | Quantum Error Correction 101 | [qec101/](qec101/) | Classical and quantum codes, decoders, magic-state distillation |
 | Chemistry Simulations | [chemistry-simulations/](chemistry-simulations/) | VQE, ADAPT-VQE, QM/MM, Krylov methods, and more.
