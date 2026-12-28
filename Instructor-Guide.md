@@ -36,7 +36,7 @@ The builder shows all available modules. Select any subset — a single module f
 | :---- | :---- | :---- |
 | Quick Start to Quantum Computing | Intro | Single qubits through a first variational algorithm in CUDA-Q |
 | QIS Foundational Algorithms | Intro–Intermediate | Teleportation, oracle problems, QFT, phase estimation, Grover, Shor |
-| Quantum Algorithm Simulation 101 | Intermediate | State vector, tensor network, MPS, Pauli propagation, and stabilizer simulation tradeoffs |
+| Quantum Algorithm Simulation | Intro–Intermediate | Classical simulation for quantum computing co-design, CPU and GPU performance, multi-GPU and multi-QPU scaling, and choosing among state vector, tensor network, MPS, Pauli propagation, and stabilizer methods |
 | QEC 101 | Intermediate–Advanced | Repetition codes, stabilizers, surface codes, qLDPC, AI decoders, real-time decoding |
 | Chemistry Simulations | Intermediate–Advanced | VQE, ADAPT-VQE, QPE, Krylov methods, QM/MM workflows |
 | Applications to Finance | Intermediate–Advanced | Quantum walks, portfolio optimization, QAOA, Q-CHOP |
