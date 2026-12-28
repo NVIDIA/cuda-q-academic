@@ -127,7 +127,7 @@ What cudaq.set_target() backend is appropriate, and why?
 What assumptions does this estimate depend on?
 ```
 
-**Simulator backend selection (complete before building — read the [CUDA-Q backends documentation](https://nvidia.github.io/cuda-quantum/latest/using/backends/backends.html) and the [Simulation 101 notebook](https://github.com/NVIDIA/cuda-q-academic/blob/main/simulation/01_simulation101.ipynb) first):**
+**Simulator backend selection (complete before building — read the [CUDA-Q backends documentation](https://nvidia.github.io/cuda-quantum/latest/using/backends/backends.html) and the [Choosing the Right Simulator notebook](https://github.com/NVIDIA/cuda-q-academic/blob/main/simulation/01_simulation101.ipynb) first):**
 ```
 I am the Performance Optimization PIC. Our algorithm uses [N] qubits
 at problem size [X], with circuit depth approximately [D].

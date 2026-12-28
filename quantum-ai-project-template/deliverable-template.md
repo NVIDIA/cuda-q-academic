@@ -67,7 +67,7 @@ Fill this in as a team across all four milestones. Each section maps to a milest
 
 ### Simulator Backend Selection
 
-> Before you build, read the [CUDA-Q backends documentation](https://nvidia.github.io/cuda-quantum/latest/using/backends/backends.html) and the [Simulation 101 notebook](https://github.com/NVIDIA/cuda-q-academic/blob/main/simulation/01_simulation101.ipynb), then decide which backend is appropriate for each phase. Document your choice and the reasoning here — this is a planning decision, not a default.
+> Before you build, read the [CUDA-Q backends documentation](https://nvidia.github.io/cuda-quantum/latest/using/backends/backends.html) and the [Choosing the Right Simulator notebook](https://github.com/NVIDIA/cuda-q-academic/blob/main/simulation/01_simulation101.ipynb), then decide which backend is appropriate for each phase. Document your choice and the reasoning here — this is a planning decision, not a default.
 
 | Phase | `cudaq.set_target()` value | Why this backend for this phase |
 | :---- | :---- | :---- |
