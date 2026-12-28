@@ -44,7 +44,7 @@
         "intro",
         "intermediate"
       ],
-      "summary": "Explore classical simulation, compare CPU and GPU performance, and choose a simulation method for a quantum circuit.",
+      "summary": "Explore simulation methods for quantum computing co-design, compare their performance on CPUs and GPUs, and learn when to use each one.",
       "lesson_ids": [
         "simulation-classical-simulation",
         "simulation-running-and-scaling",
